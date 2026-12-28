@@ -84,7 +84,7 @@ class PdfDeFacturaTest {
         byte[] bytes = api.descargar(e.administrador, e.ruta + "/facturas/" + factura + "/pdf");
         try (var documento = Loader.loadPDF(bytes)) {
             var imagen = new PDFRenderer(documento).renderImageWithDPI(0, 150);
-            // La CI guarda estas imágenes para poder mirar el diseño.
+            // Para mirar el diseño en local. La CI no las publica: llevan NIF generados.
             ImageIO.write(imagen, "png", Files.createDirectories(Path.of("target/pdf")).resolve(nombre + ".png").toFile());
             int[] pixeles = imagen.getRGB(0, 0, imagen.getWidth(), imagen.getHeight(), null, 0, imagen.getWidth());
             var qr = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(imagen.getWidth(), imagen.getHeight(), pixeles))));
