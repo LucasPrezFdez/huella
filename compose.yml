@@ -1,0 +1,41 @@
+# La demo en local: docker compose up --build, y después http://localhost:8080
+# Para empezar de cero: docker compose down -v
+# Las contraseñas son públicas a propósito: la base de datos no sale de la red de Compose.
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: huella
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-en-local}
+      HUELLA_OWNER_PASSWORD: ${HUELLA_OWNER_PASSWORD:-solo-en-local}
+      HUELLA_APP_PASSWORD: ${HUELLA_APP_PASSWORD:-solo-en-local}
+    volumes:
+      - datos:/var/lib/postgresql
+      - ./docker/postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      # Por TCP: durante la inicialización, PostgreSQL solo escucha en el socket local.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "huella_app", "-d", "huella"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  huella:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ejemplo
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/huella
+      SPRING_DATASOURCE_USERNAME: huella_app
+      SPRING_DATASOURCE_PASSWORD: ${HUELLA_APP_PASSWORD:-solo-en-local}
+      SPRING_FLYWAY_URL: jdbc:postgresql://postgres:5432/huella
+      SPRING_FLYWAY_USER: huella_owner
+      SPRING_FLYWAY_PASSWORD: ${HUELLA_OWNER_PASSWORD:-solo-en-local}
+      # En local no hay HTTPS, y Safari no guarda cookies seguras en http://localhost.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  datos:
