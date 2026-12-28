@@ -127,6 +127,13 @@ public class Factura {
         this.emisorDireccion = emisor.getDomicilio() + ", " + emisor.getCodigoPostal() + " " + emisor.getMunicipio();
     }
 
+    void anular() {
+        if (estado != Estado.EMITIDA) {
+            throw new OperacionNoPermitida(estado == Estado.ANULADA ? "Esta factura ya está anulada" : "Solo se puede anular una factura emitida");
+        }
+        estado = Estado.ANULADA;
+    }
+
     void exigirBorrador() {
         if (estado != Estado.BORRADOR) {
             throw new OperacionNoPermitida("Esta factura ya no es un borrador");

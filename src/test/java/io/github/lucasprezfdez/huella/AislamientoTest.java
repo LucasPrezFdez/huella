@@ -46,6 +46,8 @@ class AislamientoTest {
             caso("PUT", "/facturas/{facturaId}", t -> t.facturaDeB, null),
             caso("POST", "/facturas/{facturaId}/descartar", t -> t.facturaDeB, null),
             caso("POST", "/facturas/{facturaId}/emitir", t -> t.facturaDeB, "{\"version\":0}"),
+            caso("POST", "/facturas/{facturaId}/anular", t -> t.facturaDeB, null),
+            caso("GET", "/registros/{registroId}/xml", t -> t.registroDeB, null),
             caso("POST", "/facturas/{facturaId}/rectificar", t -> t.facturaDeB, null));
 
     private static Map.Entry<String, Caso> caso(String metodo, String ruta, Function<AislamientoTest, UUID> deB, String cuerpo) {
@@ -63,6 +65,7 @@ class AislamientoTest {
     private UsuarioEnSesion administradorDeA;
     private UUID productoDeB;
     private UUID facturaDeB;
+    private UUID registroDeB;
 
     @BeforeEach
     void dosEmpresas() {
@@ -70,6 +73,8 @@ class AislamientoTest {
         deB = new Escenario(api, datos);
         administradorDeA = deA.administrador;
         productoDeB = api.crear(deB.administrador, deB.ruta + "/productos", PRODUCTO);
+        deB.emitida(deB.completa("0", Escenario.linea("1", "10", "21")));
+        registroDeB = UUID.fromString(api.get(deB.administrador, deB.ruta + "/registros").leer("$.elementos[0].id"));
         facturaDeB = deB.borrador(deB.completa("0", Escenario.linea("1", "10", "21")));
     }
 

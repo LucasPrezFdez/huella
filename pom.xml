@@ -128,6 +128,15 @@
           <include>nif-permitidos.txt</include>
         </includes>
       </resource>
+      <resource>
+        <!-- Los esquemas de la AEAT, sin copiarlos: son los mismos ficheros que se comprobaron en el M0 -->
+        <directory>m0/aeat/esquemas</directory>
+        <targetPath>aeat</targetPath>
+        <includes>
+          <include>SuministroInformacion.xsd</include>
+          <include>SuministroLR.xsd</include>
+        </includes>
+      </resource>
     </resources>
     <plugins>
       <plugin>

@@ -191,6 +191,11 @@ class FacturasApi {
         return FacturaResumen.de(emision.emitir(empresaId, facturaId, vista.version()));
     }
 
+    @PostMapping("/{facturaId}/anular")
+    public FacturaResumen anular(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
+        return FacturaResumen.de(emision.anular(facturaId));
+    }
+
     @PostMapping("/{facturaId}/rectificar")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
