@@ -42,6 +42,8 @@ class DatosDeEjemplo implements ApplicationRunner {
     /** Es pública: está en el README y solo abre la demo. */
     static final String CLAVE = "prueba-huella";
 
+    private static final String UNO = "89890001K";
+    private static final String DOS = "89890002E";
     private static final Logger LOG = LoggerFactory.getLogger(DatosDeEjemplo.class);
 
     private final Empresas empresas;
@@ -69,31 +71,48 @@ class DatosDeEjemplo implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments argumentos) {
-        if (empresas.count() > 0) {
-            return;
+        if (empresas.count() == 0) {
+            transaccion.executeWithoutResult(t -> darDeAlta());
         }
-        var uno = new Empresa(new Nif("89890001K"), "CERTIFICADO UNO TELEMATICAS", "Calle Mayor, 1", "28013", "Madrid", false);
-        var dos = new Empresa(new Nif("89890002E"), "CERTIFICADO DOS TELEMATICAS", "Rúa Real, 25", "15003", "A Coruña", true);
-        transaccion.executeWithoutResult(t -> {
-            empresas.saveAll(List.of(uno, dos));
-            var administracion = usuario("admin@ejemplo.test", "Administración");
-            var facturacion = usuario("facturacion@ejemplo.test", "Facturación");
-            var gestoria = usuario("consulta@ejemplo.test", "Gestoría");
-            pertenencias.saveAll(List.of(
-                    new Pertenencia(administracion, uno, Rol.ADMINISTRADOR), new Pertenencia(administracion, dos, Rol.ADMINISTRADOR),
-                    new Pertenencia(facturacion, uno, Rol.FACTURACION), new Pertenencia(facturacion, dos, Rol.CONSULTA),
-                    new Pertenencia(gestoria, uno, Rol.CONSULTA), new Pertenencia(gestoria, dos, Rol.CONSULTA)));
-        });
-        EmpresaActiva.en(uno.getId(), () -> facturar(uno, dos));
-        EmpresaActiva.en(dos.getId(), () -> facturar(dos, uno));
-        LOG.info("Datos de ejemplo cargados");
+        var uno = empresa(UNO);
+        var dos = empresa(DOS);
+        facturarSiFalta(uno, dos);
+        facturarSiFalta(dos, uno);
+    }
+
+    /** Todo o nada: si el primer arranque se corta a medias, el siguiente la rellena entera. */
+    private void facturarSiFalta(Empresa empresa, Empresa otra) {
+        EmpresaActiva.en(empresa.getId(), () -> transaccion.execute(t -> {
+            if (series.count() == 0) {
+                facturar(empresa, otra);
+                LOG.info("Datos de ejemplo cargados");
+            }
+            return null;
+        }));
+    }
+
+    private Empresa empresa(String nif) {
+        return empresas.findAll().stream().filter(e -> e.getNif().valor().equals(nif)).findFirst().orElseThrow();
+    }
+
+    private void darDeAlta() {
+        var uno = new Empresa(new Nif(UNO), "CERTIFICADO UNO TELEMATICAS", "Calle Mayor, 1", "28013", "Madrid", false);
+        var dos = new Empresa(new Nif(DOS), "CERTIFICADO DOS TELEMATICAS", "Rúa Real, 25", "15003", "A Coruña", true);
+        empresas.saveAll(List.of(uno, dos));
+        var administracion = usuario("admin@ejemplo.test", "Administración");
+        var facturacion = usuario("facturacion@ejemplo.test", "Facturación");
+        var gestoria = usuario("consulta@ejemplo.test", "Gestoría");
+        pertenencias.saveAll(List.of(
+                new Pertenencia(administracion, uno, Rol.ADMINISTRADOR), new Pertenencia(administracion, dos, Rol.ADMINISTRADOR),
+                new Pertenencia(facturacion, uno, Rol.FACTURACION), new Pertenencia(facturacion, dos, Rol.CONSULTA),
+                new Pertenencia(gestoria, uno, Rol.CONSULTA), new Pertenencia(gestoria, dos, Rol.CONSULTA)));
     }
 
     private Usuario usuario(String correo, String nombre) {
         return usuarios.save(new Usuario(correo, nombre, cifrador.encode(CLAVE)));
     }
 
-    private Void facturar(Empresa empresa, Empresa otra) {
+    private void facturar(Empresa empresa, Empresa otra) {
         var id = empresa.getId();
         UUID cliente = catalogo.nuevoCliente(id, otra.getNif(), otra.getRazonSocial(), otra.getDomicilio(), otra.getCodigoPostal(), otra.getMunicipio());
         catalogo.nuevoProducto(id, "Hora de consultoría", new BigDecimal("45"), "GENERAL");
@@ -121,7 +140,6 @@ class DatosDeEjemplo implements ApplicationRunner {
         emitir(id, borradores.rectificar(id, ticket.getId(), TipoFactura.R5, rectificativaSimplificada, "Devolución del pedido"));
         emision.anular(porError.getId());
         borradores.crear(id, completa(ordinaria, cliente, "0", web, linea("Hora de consultoría", "2.5", "45", "0", "21")));
-        return null;
     }
 
     private UUID serie(UUID empresa, String codigo, Serie.Tipo tipo) {

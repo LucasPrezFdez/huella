@@ -22,7 +22,7 @@ test('los números se enseñan en español sin perder cifras', () => {
 
 test('lo que escribe una persona se convierte en decimal, o se rechaza', () => {
   for (const [texto, decimal] of [
-    ['1,5', '1.5'], ['1.5', '1.5'], ['1.500', '1500'], ['1.500,25', '1500.25'], ['12', '12'], [' 1 000 ', '1000'],
+    ['1,5', '1.5'], ['1.5', '1.5'], ['1.500', '1500'], ['0.500', '0.500'], ['-0.125', '-0.125'], ['1.500,25', '1500.25'], ['12', '12'], [' 1 000 ', '1000'],
     [',5', '0.5'], ['-3', '-3'], ['0', '0'], ['3,', '3'], ['0.012345', '0.012345'],
   ] as const) assert.equal(aDecimal(texto), decimal, texto);
   for (const texto of ['', '-', 'abc', '1,2,3', '1.2.3', '1.50,2', '1e3', ',']) assert.equal(aDecimal(texto), null, texto);

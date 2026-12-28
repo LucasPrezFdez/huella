@@ -32,7 +32,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
           @if (rectificada(); as r) { <p>Corrige la factura {{ r.numero }} por diferencias: las cantidades en negativo abonan. Quita o cambia las líneas que no toquen.</p> }
         </div>
       </div>
-      <form class="pila" novalidate (submit)="$event.preventDefault(); guardar()">
+      <form class="pila" novalidate [inert]="form.enviando()" (submit)="$event.preventDefault(); guardar()">
         <section class="papel seccion pila" aria-label="Datos de la factura">
           @if (!rectificada()) {
             <fieldset class="opciones">
@@ -102,7 +102,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
         </section>
       </form>
       <h-dialogo #ventana titulo="Nuevo cliente" (cerrado)="creandoCliente.set(false)">
-        @if (creandoCliente()) { <h-formulario-cliente (guardado)="clienteCreado($event)" (cancelado)="ventana.cerrar()" /> }
+        @if (creandoCliente()) { <h-formulario-cliente [alGuardar]="clienteCreado" (cancelado)="ventana.cerrar()" /> }
       </h-dialogo>
     }
   `,
@@ -210,6 +210,7 @@ export class EditorFactura {
     JSON.stringify([this.tipo(), this.serieId(), this.clienteTexto(), this.fechaOperacion(), this.retencion(), this.motivo(), this.lineas()]),
   );
   private inicial = '';
+  private apartado = '';
 
   private readonly ventana = viewChild<Dialogo>('ventana');
   private readonly botonLinea = viewChild<ElementRef<HTMLButtonElement>>('botonLinea');
@@ -230,7 +231,10 @@ export class EditorFactura {
     });
     const alSalir = (evento: BeforeUnloadEvent) => this.hayCambios() && evento.preventDefault();
     addEventListener('beforeunload', alSalir);
-    inject(DestroyRef).onDestroy(() => removeEventListener('beforeunload', alSalir));
+    inject(DestroyRef).onDestroy(() => {
+      removeEventListener('beforeunload', alSalir);
+      this.apartar();
+    });
   }
 
   hayCambios(): boolean {
@@ -278,12 +282,12 @@ export class EditorFactura {
     this.ventana()?.abrir();
   }
 
-  protected clienteCreado(cliente: Cliente): void {
+  protected readonly clienteCreado = (cliente: Cliente): void => {
     this.clientesVistos.set(enLista(cliente), cliente.id);
     this.clienteTexto.set(enLista(cliente));
     this.ventana()?.cerrar();
     this.avisos.bien(`Guardado: ${cliente.nombre}`);
-  }
+  };
 
   protected guardar(): Promise<void> | void {
     const errores = this.revisar();
@@ -348,8 +352,37 @@ export class EditorFactura {
 
   private empezado(): void {
     this.inicial = this.estado();
+    this.recuperar();
     this.preparar(this.lineas());
     this.listo.set(true);
+  }
+
+  /** Si la sesión caduca a medias, lo escrito espera en esta pestaña a que la misma persona vuelva a entrar. */
+  private apartar(): void {
+    if (!this.listo() || this.sesion.datos() || this.estado() === this.inicial) return;
+    sessionStorage.setItem(this.apartado, JSON.stringify({ version: this.original.datos()?.version, clienteId: this.clienteId(), estado: this.estado() }));
+  }
+
+  private recuperar(): void {
+    this.apartado = ['huella', this.sesion.datos()?.correo, this.sesion.empresaId(), this.facturaId() ?? 'nueva'].join(' ');
+    const guardado = sessionStorage.getItem(this.apartado);
+    if (!guardado) return;
+    sessionStorage.removeItem(this.apartado);
+    const { version, clienteId, estado } = JSON.parse(guardado);
+    if (version !== this.original.datos()?.version) {
+      this.avisos.mal('Alguien ha cambiado este borrador mientras no estabas. Tus cambios sin guardar no se han recuperado.');
+      return;
+    }
+    const [tipo, serieId, clienteTexto, fechaOperacion, retencion, motivo, lineas] = JSON.parse(estado);
+    if (clienteId) this.clientesVistos.set(clienteTexto, clienteId);
+    this.tipo.set(tipo);
+    this.serieId.set(serieId);
+    this.clienteTexto.set(clienteTexto);
+    this.fechaOperacion.set(fechaOperacion);
+    this.retencion.set(retencion);
+    this.motivo.set(motivo);
+    this.lineas.set(lineas.map((l: LineaEditable) => ({ ...l, id: ++this.siguiente })));
+    this.avisos.bien('Hemos recuperado lo que tenías sin guardar');
   }
 
   private vacia(): LineaEditable {

@@ -135,3 +135,38 @@ test('quien consulta no ve cómo cambiar nada, y al salir hay que volver a entra
   await page.getByRole('button', { name: /^Consulta/ }).click();
   await expect(page).toHaveURL(dentro);
 });
+
+test('si la sesión caduca a medias, lo escrito sigue ahí al volver a entrar', async ({ page, context }) => {
+  await entrar(page, 'Facturación');
+  await page.getByRole('link', { name: 'Nueva factura' }).click();
+  await page.getByText('Simplificada, sin cliente').click();
+  await page.getByLabel('Descripción').fill('Algo largo de escribir');
+  await context.clearCookies({ name: 'JSESSIONID' });
+  await page.getByLabel('Precio sin IVA').fill('33');
+  await expect(page).toHaveURL(/\/entrar\?volver=/);
+  await page.getByRole('button', { name: /^Facturación/ }).click();
+  await expect(page.getByText('Hemos recuperado lo que tenías sin guardar')).toBeVisible();
+  await expect(page.getByLabel('Descripción')).toHaveValue('Algo largo de escribir');
+  await expect(page.getByLabel('Precio sin IVA')).toHaveValue('33');
+  await expect(page.getByLabel('Simplificada, sin cliente')).toBeChecked();
+});
+
+test('el motivo de un rechazo se ve dentro de la ventana', async ({ page }) => {
+  await entrar(page, 'Facturación');
+  await page.getByRole('link', { name: 'Sin número' }).first().click();
+  await page.route('**/emitir', (ruta) => ruta.fulfill({ status: 409, json: { detail: 'Alguien ha cambiado este borrador.' } }));
+  await page.getByRole('button', { name: 'Emitir', exact: true }).click();
+  await page.getByRole('button', { name: 'Emitir factura' }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Alguien ha cambiado este borrador.');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Emitir', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveCount(0);
+});
+
+test('la API se puede probar desde su documentación', async ({ page }) => {
+  await entrar(page, 'Facturación');
+  await page.goto('/api-docs');
+  const respuesta = await page.request.get('/swagger-ui/swagger-initializer.js');
+  expect(await respuesta.text()).toContain('X-XSRF-TOKEN');
+  await expect(page.getByText('API de huella').first()).toBeVisible();
+});
