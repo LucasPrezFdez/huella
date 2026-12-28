@@ -1,0 +1,22 @@
+name: Versión
+
+# Mantiene abierto un PR con la próxima versión y su CHANGELOG. Al fusionarlo se crean la etiqueta y la versión en GitHub.
+# Ese PR lo abre GITHUB_TOKEN, y GitHub no lanza la CI para lo que hace ese token: hay que cerrarlo y volver a abrirlo.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Preparar la próxima versión
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
