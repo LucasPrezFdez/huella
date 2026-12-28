@@ -1,6 +1,6 @@
 # ADR-005 · Numeración sin huecos: un contador por serie y año que se incrementa en la transacción que emite, con el año en la serie y la cadena siempre bloqueada antes
 
-- **Estado:** propuesta
+- **Estado:** propuesta. Con los resultados de abajo, se acepta al fusionar el PR #36
 - **Fecha:** 14-12-2026, al empezar el M1
 - **Deciden:** el usuario y el asistente
 
@@ -120,6 +120,15 @@ Opción elegida: **C con S2: un contador por serie y año, incrementado con una 
 - Pendiente: el ADR-013 fija la cabeza de la cadena y los reinicios de la demo. Respeta el orden de bloqueos de este ADR. Si los reinicios exigen un sufijo por instalación en la serie ([`m0/04-05`](../m0/04-05-multiempresa-y-fiscal.md) §A.4, punto 7), se decide allí.
 - Pendiente: leer las contestaciones de V2645-16 (números que se repiten en el mismo año) y V3637-13 (números que se saltan en un TPV). Solo he verificado sus hechos y su pregunta.
 - Pendiente: la zona horaria de la fecha de expedición por empresa. Canarias está fuera de la v1.
+
+### Resultado (28-12-2026)
+
+Los tests de abajo pasan contra el servicio real, en `EmisionTest` y `FacturasApiTest`: 50 hilos y 1000 facturas, tres repeticiones, sin huecos ni repetidos, también con 100 emisiones que fallan con el número ya tomado. El prototipo se ha borrado. Al escribirlo se concretó esto:
+
+- **La cabeza de la cadena** se bloquea con `INSERT … ON CONFLICT DO UPDATE` en vez de `SELECT … FOR UPDATE`: bloquea igual y crea la fila la primera vez.
+- **El borrador** se bloquea entre la cabeza de la cadena y el contador. Quien cambia o descarta un borrador solo bloquea el borrador, así que no hay ciclos.
+- **Dos personas con el mismo borrador:** cada cambio y cada emisión lleva la versión que se estaba viendo. Si no es la última, responde 409 y no toca nada. Emitir dos veces el mismo borrador da una sola factura.
+- **Una factura emitida** tampoco se puede cambiar con SQL desde el usuario de la aplicación: lo impide un trigger.
 
 ### Confirmación
 

@@ -5,7 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
-import io.github.lucasprezfdez.huella.empresas.Empresa;
+import io.github.lucasprezfdez.huella.empresas.Empresas;
 import io.github.lucasprezfdez.huella.empresas.Rol;
 import io.github.lucasprezfdez.huella.empresas.sesion.UsuarioEnSesion;
 import java.util.ArrayList;
@@ -30,51 +30,70 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @TestDeAplicacion
 class AislamientoTest {
 
-    /** Un identificador de la empresa B y un cuerpo válido para pedirlo bajo la ruta de A. */
+    private static final String PRODUCTO = "{\"nombre\":\"Algo\",\"precio\":\"1\",\"claseIva\":\"GENERAL\"}";
+
+    /** Un identificador de la empresa B y un cuerpo válido para pedirlo bajo la ruta de A. Sin cuerpo aquí, lo pone {@link #cuerpo}. */
     private record Caso(Function<AislamientoTest, UUID> deB, String cuerpo) { }
 
-    private static final Map<String, Caso> CASOS = Map.of(
-            "PUT /api/empresas/{empresaId}/usuarios/{usuarioId}", new Caso(t -> t.usuarioDeB.id(), "{\"rol\":\"CONSULTA\"}"),
-            "DELETE /api/empresas/{empresaId}/usuarios/{usuarioId}", new Caso(t -> t.usuarioDeB.id(), null));
+    private static final Map<String, Caso> CASOS = Map.ofEntries(
+            caso("PUT", "/usuarios/{usuarioId}", t -> t.deB.administrador.id(), "{\"rol\":\"CONSULTA\"}"),
+            caso("DELETE", "/usuarios/{usuarioId}", t -> t.deB.administrador.id(), null),
+            caso("GET", "/clientes/{clienteId}", t -> t.deB.cliente, null),
+            caso("PUT", "/clientes/{clienteId}", t -> t.deB.cliente, Escenario.cliente("89890002E", "Cambiado")),
+            caso("GET", "/productos/{productoId}", t -> t.productoDeB, null),
+            caso("PUT", "/productos/{productoId}", t -> t.productoDeB, PRODUCTO),
+            caso("GET", "/facturas/{facturaId}", t -> t.facturaDeB, null),
+            caso("PUT", "/facturas/{facturaId}", t -> t.facturaDeB, null),
+            caso("POST", "/facturas/{facturaId}/descartar", t -> t.facturaDeB, null),
+            caso("POST", "/facturas/{facturaId}/emitir", t -> t.facturaDeB, "{\"version\":0}"),
+            caso("POST", "/facturas/{facturaId}/rectificar", t -> t.facturaDeB, null));
+
+    private static Map.Entry<String, Caso> caso(String metodo, String ruta, Function<AislamientoTest, UUID> deB, String cuerpo) {
+        return Map.entry(metodo + " /api/empresas/{empresaId}" + ruta, new Caso(deB, cuerpo));
+    }
 
     @Autowired MockMvc mvc;
     @Autowired Datos datos;
+    @Autowired Api api;
+    @Autowired Empresas empresas;
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping rutas;
 
-    private Empresa a;
-    private Empresa b;
+    private Escenario deA;
+    private Escenario deB;
     private UsuarioEnSesion administradorDeA;
-    private UsuarioEnSesion usuarioDeB;
+    private UUID productoDeB;
+    private UUID facturaDeB;
 
     @BeforeEach
     void dosEmpresas() {
-        a = datos.empresa();
-        b = datos.empresa();
-        administradorDeA = datos.usuario(a, Rol.ADMINISTRADOR);
-        usuarioDeB = datos.usuario(b, Rol.ADMINISTRADOR);
+        deA = new Escenario(api, datos);
+        deB = new Escenario(api, datos);
+        administradorDeA = deA.administrador;
+        productoDeB = api.crear(deB.administrador, deB.ruta + "/productos", PRODUCTO);
+        facturaDeB = deB.borrador(deB.completa("0", Escenario.linea("1", "10", "21")));
     }
 
     @Test
     void nadieEntraEnUnaEmpresaAjena() throws Exception {
         for (var e : endpoints()) {
-            assertThat(estado(e, b.getId(), UUID.randomUUID(), administradorDeA, null)).as(e).isEqualTo(403);
+            assertThat(estado(e, deB.empresa, UUID.randomUUID(), administradorDeA, null)).as(e).isEqualTo(403);
         }
     }
 
     @Test
     void sinSesionNoSeEntra() throws Exception {
         for (var e : endpoints()) {
-            var peticion = request(HttpMethod.valueOf(e.split(" ")[0]), ruta(e, a.getId(), UUID.randomUUID())).with(csrf());
+            var peticion = request(HttpMethod.valueOf(e.split(" ")[0]), ruta(e, deA.empresa, UUID.randomUUID())).with(csrf());
             assertThat(mvc.perform(peticion).andReturn().getResponse().getStatus()).as(e).isEqualTo(401);
         }
     }
 
     @Test
     void consultaNoPuedeEscribir() throws Exception {
-        var consulta = datos.usuario(a, Rol.CONSULTA);
+        var consulta = datos.usuario(empresas.getReferenceById(deA.empresa), Rol.CONSULTA);
         for (var e : endpoints()) {
             if (!e.startsWith("GET ")) {
-                assertThat(estado(e, a.getId(), UUID.randomUUID(), consulta, null)).as(e).isEqualTo(403);
+                assertThat(estado(e, deA.empresa, UUID.randomUUID(), consulta, null)).as(e).isEqualTo(403);
             }
         }
     }
@@ -86,10 +105,19 @@ class AislamientoTest {
                 .containsExactlyInAnyOrderElementsOf(conIdentificador);
         for (var e : conIdentificador) {
             var caso = CASOS.get(e);
-            assertThat(estado(e, a.getId(), caso.deB().apply(this), administradorDeA, caso.cuerpo())).as(e).isEqualTo(404);
+            assertThat(estado(e, deA.empresa, caso.deB().apply(this), administradorDeA, cuerpo(e, caso))).as(e).isEqualTo(404);
         }
         // Lo de B sigue como estaba.
-        assertThat(estado("GET /api/empresas/{empresaId}/usuarios", b.getId(), null, usuarioDeB, null)).isEqualTo(200);
+        assertThat(deB.ver(facturaDeB).<String>leer("$.estado")).isEqualTo("BORRADOR");
+        assertThat(api.get(deB.administrador, deB.ruta + "/usuarios").<List<String>>leer("$[*].rol")).containsExactly("ADMINISTRADOR");
+    }
+
+    /** Los cuerpos que necesitan datos de A: así, si la respuesta es 404, es por el identificador de B. */
+    private String cuerpo(String endpoint, Caso caso) {
+        if (endpoint.startsWith("PUT") && endpoint.endsWith("{facturaId}")) {
+            return deA.completa("0", Escenario.linea("1", "10", "21"));
+        }
+        return endpoint.endsWith("/rectificar") ? deA.rectificativa("R1", deA.rectificativa) : caso.cuerpo();
     }
 
     private List<String> endpoints() {

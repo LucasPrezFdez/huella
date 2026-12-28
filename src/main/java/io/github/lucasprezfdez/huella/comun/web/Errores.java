@@ -2,6 +2,10 @@ package io.github.lucasprezfdez.huella.comun.web;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -17,6 +21,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @RestControllerAdvice
 class Errores extends ResponseEntityExceptionHandler {
 
+    private static final Logger LOG = LoggerFactory.getLogger(Errores.class);
+
     @ExceptionHandler
     ProblemDetail datoNoValido(DatoNoValido e) {
         return conCampos(Map.of(e.campo(), e.getMessage()));
@@ -30,6 +36,13 @@ class Errores extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ProblemDetail noPermitida(OperacionNoPermitida e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    /** Dos peticiones a la vez han pasado la misma comprobación, y la base de datos ha parado la segunda. */
+    @ExceptionHandler({DataIntegrityViolationException.class, OptimisticLockingFailureException.class})
+    ProblemDetail conflicto(Exception e) {
+        LOG.warn("Conflicto al guardar: {}", e.getClass().getSimpleName());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Otra persona acaba de cambiar estos datos. Vuelve a cargarlos.");
     }
 
     @Override

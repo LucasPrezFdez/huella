@@ -36,11 +36,11 @@ class ArquitecturaTest {
         JDBC_SOLO_DONDE_TOCA.check(clases);
     }
 
-    /** Control: el prototipo usa JdbcClient fuera de los paquetes permitidos, así que la regla tiene que saltar. */
+    /** Control: este test usa JdbcClient fuera de los paquetes permitidos, así que la regla tiene que saltar. */
     @Test
     void laReglaDetectaUnUsoProhibido() {
-        JavaClasses prototipo = new ClassFileImporter().importPackages("io.github.lucasprezfdez.prototipo");
-        assertThatThrownBy(() -> JDBC_SOLO_DONDE_TOCA.check(prototipo)).isInstanceOf(AssertionError.class)
-                .hasMessageContaining("EmisorJdbc");
+        JavaClasses prohibida = new ClassFileImporter().importClasses(EsquemaTest.class);
+        assertThatThrownBy(() -> JDBC_SOLO_DONDE_TOCA.check(prohibida)).isInstanceOf(AssertionError.class)
+                .hasMessageContaining("EsquemaTest");
     }
 }
