@@ -78,10 +78,7 @@ abstract class NumeracionPrototipoTest extends PostgresDePrueba {
 
     @RepeatedTest(10)
     void cincuentaHilosEmitenMilFacturasSinHuecos() throws Exception {
-        long inicio = System.nanoTime();
         enParalelo(FACTURAS, i -> emisor.emitir(empresa, serie, HOY, () -> { }));
-        System.out.println("MEDIDA " + getClass().getSimpleName() + " 1000 facturas en ms: "
-                + (System.nanoTime() - inicio) / 1_000_000);
         assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(FACTURAS));
     }
 
@@ -237,7 +234,5 @@ abstract class NumeracionPrototipoTest extends PostgresDePrueba {
         assertThat(log).contains(inicio, fin);
         String emision = log.substring(log.indexOf(inicio), log.indexOf(fin)).toLowerCase();
         assertThat(emision).containsSubsequence(ordenEsperado);
-        System.out.println("MEDIDA " + getClass().getSimpleName() + " sentencias por emisión: "
-                + emision.lines().filter(l -> l.contains("execute ") || l.contains("statement:")).count());
     }
 }
