@@ -53,9 +53,9 @@ for (const [nombre, ancho, tema] of [['escritorio', 1360, 'light'], ['oscuro', 1
 test('al cambiar de empresa cambian los datos', async ({ page }) => {
   await entrar(page, 'Administración');
   await page.getByRole('link', { name: 'Clientes', exact: true }).click();
-  await expect(page.getByRole('cell', { name: DOS })).toBeVisible();
+  await expect(page.getByRole('cell', { name: DOS, exact: true })).toBeVisible();
   await enEmpresa(page, DOS);
   await page.getByRole('link', { name: 'Clientes', exact: true }).click();
-  await expect(page.getByRole('cell', { name: UNO })).toBeVisible();
-  await expect(page.getByRole('cell', { name: DOS })).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: UNO, exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: DOS, exact: true })).toHaveCount(0);
 });

@@ -46,7 +46,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
         <h2 id="series">Series</h2>
         <h-espera [de]="series" />
         @if (series.datos(); as lista) {
-          <div class="tabla" tabindex="0" role="region" aria-labelledby="series">
+          <div class="tabla" tabindex="0" role="region" aria-label="Lista de series">
             <table>
               <thead><tr><th>Código</th><th>Para</th></tr></thead>
               <tbody>@for (s of lista; track s.id) { <tr><td class="num">{{ s.codigo }}</td><td>{{ nombreSerie[s.tipo] }}</td></tr> }</tbody>
@@ -67,7 +67,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
           <h2 id="accesos">Quién tiene acceso</h2>
           <h-espera [de]="usuarios" />
           @if (usuarios.datos(); as lista) {
-            <div class="tabla" tabindex="0" role="region" aria-labelledby="accesos">
+            <div class="tabla" tabindex="0" role="region" aria-label="Lista de accesos">
               <table>
                 <thead><tr><th>Nombre</th><th class="solo-ancho">Correo</th><th>Rol</th><th><span class="solo-lector">Acciones</span></th></tr></thead>
                 <tbody>

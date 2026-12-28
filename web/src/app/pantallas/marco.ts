@@ -51,7 +51,7 @@ const MENU = [
         <nav aria-label="Principal">
           <ul>
             @for (m of menu; track m.ruta) {
-              <li><a [routerLink]="['/e', sesion.empresaId(), m.ruta]" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ m.texto }}</a></li>
+              <li><a [routerLink]="['/e', sesion.empresaId(), m.ruta]" routerLinkActive="activo" ariaCurrentWhenActive="page" (click)="abierto.set(false)">{{ m.texto }}</a></li>
             }
           </ul>
         </nav>

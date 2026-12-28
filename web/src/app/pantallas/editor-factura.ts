@@ -178,6 +178,7 @@ export class EditorFactura {
   protected readonly llevaCliente = computed(() => this.tipo() !== 'F2' && this.tipo() !== 'R5');
   protected readonly seriesPosibles = computed(() =>
     (this.series.datos() ?? []).filter((s) => SERIES[this.tipo()].includes(s.tipo))
+      .sort((a, b) => Number(a.tipo === 'PRUEBAS') - Number(b.tipo === 'PRUEBAS')) // la de pruebas, nunca por defecto
       .map((s) => ({ valor: s.id, texto: s.tipo === 'PRUEBAS' ? `${s.codigo} (de pruebas)` : s.codigo })),
   );
   protected readonly ivas = computed(() => {
