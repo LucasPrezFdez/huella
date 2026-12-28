@@ -1,12 +1,12 @@
-# Huella
+# huella
 
-*Nombre provisional.*
+[Read it in English](README.en.md)
 
-Programa de facturación para pymes y autónomos, con varias empresas en la misma instalación. Genera los registros de facturación encadenados que exige el reglamento antifraude (Real Decreto 1007/2023), los guarda de forma inalterable y comprueba que nadie los ha tocado.
+Facturación para pymes y autónomos, con varias empresas en la misma instalación. Cada factura emitida deja un registro encadenado con el anterior, como describe el reglamento antifraude (Real Decreto 1007/2023), y la aplicación comprueba que nadie ha tocado ninguno.
 
-Es un proyecto de portfolio. Lo que quiero demostrar es cómo se construye software de gestión de empresa: un dominio regulado, concurrencia, roles, aislamiento entre empresas y auditoría.
+> **Es una demostración y no sirve para facturar.** Esta versión no envía los registros a la AEAT ni los firma, así que no cumple el reglamento en ninguna de sus modalidades, y no tiene declaración responsable.
 
-**Estado:** en desarrollo, en el M1, el núcleo de facturación. Ver el [plan](docs/plan.md).
+![Una factura emitida, con la huella de su registro](docs/capturas/factura.png)
 
 ## Pruébalo
 
@@ -18,31 +18,97 @@ cd huella
 docker compose up --build
 ```
 
-Cuando arranque, entra en <http://localhost:8080>. La API está documentada en <http://localhost:8080/api-docs>. Hay dos empresas de ejemplo y un usuario por rol, todos con la contraseña `prueba-huella`:
+La primera vez tarda unos minutos en compilar. Después abre <http://localhost:8080> y elige uno de los tres usuarios de ejemplo:
 
-| Usuario | Rol |
+| Usuario | Qué puede hacer |
 |---|---|
-| `admin@ejemplo.test` | Administrador en las dos empresas |
-| `facturacion@ejemplo.test` | Facturación en una y consulta en la otra |
-| `consulta@ejemplo.test` | Consulta en las dos |
+| `admin@ejemplo.test` | Todo, en las dos empresas |
+| `facturacion@ejemplo.test` | Emitir en una empresa y consultar la otra |
+| `consulta@ejemplo.test` | Ver las dos sin cambiar nada |
 
-La demo solo admite los NIF de ejemplo de la AEAT: no escribas uno real. `docker compose down -v` borra los datos.
+La contraseña es `prueba-huella`. Solo se admiten los NIF de ejemplo de la AEAT: no escribas uno real. `docker compose down -v` borra los datos.
 
-## Documentación
+**Qué mirar en cinco minutos:** emite el borrador que ya está preparado, descarga su PDF, busca su registro en «Registros» y pulsa «Comprobar la cadena». Después entra como consulta y verás qué desaparece.
 
-| Documento | Qué contiene |
+## Lo que hace
+
+- Facturas completas, simplificadas y rectificativas por diferencias, con IVA del 21, 10 y 4 % y retención de IRPF.
+- PDF con el código QR tributario.
+- Un registro de alta o de anulación por cada operación, con su huella y su XML.
+- Libro de facturas emitidas, con descarga en CSV.
+- Clientes, productos, series, tres roles por empresa y una auditoría de quién hizo qué.
+
+## Lo que garantiza, y cómo se comprueba
+
+Cada afirmación tiene un test que se ejecuta en cada cambio contra un PostgreSQL real.
+
+| Garantía | Cómo se comprueba |
 |---|---|
-| [`docs/propuesta.md`](docs/propuesta.md) | Problema, usuarios, funciones, retos técnicos, stack propuesto y riesgos |
-| [`docs/plan.md`](docs/plan.md) | Forma de trabajar e hitos M0–M4 con entregables, criterios de cierre medibles y decisiones pendientes |
-| [`docs/m0-validacion.md`](docs/m0-validacion.md) | Lo que hay que comprobar antes de escribir código, con sus resultados |
-| [`docs/m0/`](docs/m0/) | Anexos del M0, uno por punto, con las fuentes y lo que no se pudo comprobar |
-| [`docs/m1/`](docs/m1/) | Fuentes y dudas abiertas de los ADR del M1 |
-| [`docs/adr/`](docs/adr/) | Registro de decisiones de arquitectura (MADR 4.0) |
-| [`docs/fuentes.md`](docs/fuentes.md) | Normativa y documentación técnica de la AEAT, con lo que está verificado y lo que no |
-| [`m0/`](m0/) | Scripts del M0 (las huellas oficiales en Node y en Java) y copias del WSDL, los XSD y el catálogo de errores de la AEAT |
+| La numeración no tiene huecos ni repetidos | 50 hilos emiten 1.000 facturas a la vez, y otra vez haciendo fallar una de cada diez ([`EmisionTest`](src/test/java/io/github/lucasprezfdez/huella/facturacion/EmisionTest.java)) |
+| Una empresa nunca ve los datos de otra | Se prueba cada endpoint con identificadores ajenos. Si se añade uno sin su prueba, el test falla ([`AislamientoTest`](src/test/java/io/github/lucasprezfdez/huella/AislamientoTest.java)) |
+| Nadie cambia un registro sin que se note | La base de datos rechaza el cambio. Si un superusuario se la salta, el verificador encuentra cualquier campo alterado ([`RegistrosTest`](src/test/java/io/github/lucasprezfdez/huella/registro/RegistrosTest.java)) |
+| La huella es la que define la AEAT | Coincide con los ejemplos oficiales, y el XML valida contra los esquemas de la AEAT ([`HuellaTest`](src/test/java/io/github/lucasprezfdez/huella/registro/HuellaTest.java)) |
+| Los totales cuadran al céntimo | Tests de propiedades con importes generados ([`TotalesTest`](src/test/java/io/github/lucasprezfdez/huella/facturacion/calculo/TotalesTest.java)) |
+| La interfaz es accesible | Playwright recorre todas las pantallas en escritorio, en oscuro y en móvil, y axe no encuentra ningún fallo ([`web/e2e`](web/e2e)) |
 
-## Aviso
+Nada de esto demuestra que la AEAT aceptaría los registros: sin certificado no se puede probar ([ADR-002](docs/adr/002-entorno-de-pruebas-y-simulador.md)).
 
-No es un sistema de facturación certificado y no sirve para facturar. **La versión 1.0.0 no envía los registros a la AEAT ni a ningún simulador, y tampoco los firma, así que no cumple el reglamento en ninguna modalidad.** El envío a un simulador propio llegará en la 1.1.0. Quien fabrica o comercializa un sistema de facturación tiene que firmar una declaración responsable, y este proyecto no la tiene.
+![La cadena de registros](docs/capturas/registros.png)
 
-Todos los datos de la demo son inventados.
+## Cómo está hecho
+
+Java 25, Spring Boot 4, PostgreSQL 19 y Angular 22. Una sola aplicación, separada en módulos que Spring Modulith vigila.
+
+```mermaid
+flowchart TB
+    persona(["<b>Persona</b><br/>administra, factura o consulta"])
+    subgraph instalacion ["huella"]
+        web["<b>Interfaz</b><br/>[Angular]<br/>No hace cuentas: se las pide a la API"]
+        subgraph app ["Aplicación [Java, Spring Boot]"]
+            facturacion["<b>facturacion</b><br/>borradores, numeración, PDF y libro"]
+            registro["<b>registro</b><br/>huella, cadena, XML y verificador"]
+            catalogo["<b>catalogo</b><br/>clientes, productos e IVA"]
+            empresas["<b>empresas</b><br/>sesión, roles y empresa activa"]
+            auditoria["<b>auditoria</b><br/>quién hizo qué"]
+        end
+        bd[("<b>PostgreSQL</b><br/>aislamiento por filas y registros<br/>que no se pueden cambiar")]
+    end
+    persona -->|HTTPS| web
+    web -->|JSON| app
+    facturacion --> registro
+    facturacion --> catalogo
+    app -->|SQL| bd
+```
+
+Las decisiones difíciles, con las opciones que se descartaron:
+
+- [Cómo numerar sin huecos cuando dos personas emiten a la vez](docs/adr/005-numeracion-sin-huecos.md)
+- [Cómo aislar las empresas aunque a alguien se le olvide un filtro](docs/adr/004-aislamiento-entre-empresas.md)
+- [Cómo hacer que un registro no se pueda cambiar](docs/adr/007-inmutabilidad-de-los-registros.md)
+- [Dónde se redondea](docs/adr/006-redondeo-de-importes.md)
+
+El resto está en [`docs/adr`](docs/adr/). La API se puede probar en `/api-docs` con la aplicación en marcha, y su contrato está en [`docs/openapi.json`](docs/openapi.json).
+
+## Desarrollo
+
+```sh
+./mvnw verify                        # hacen falta el JDK 25 y Docker
+cd web && npm ci && npm test         # hace falta Node 24
+npm start                            # la interfaz en :4200, contra la API en :8080
+```
+
+## Qué falta
+
+- Enviar los registros a un simulador propio de la AEAT, en la versión 1.1.0.
+- Registro de usuarios y recuperación de la contraseña: hoy los usuarios se crean en la base de datos.
+- Todo lo que la [propuesta](docs/propuesta.md#fuera-de-alcance) deja fuera a propósito.
+
+Ya existe [lacre](https://github.com/manuel-umu/lacre), un componente en Java para los registros de VERI\*FACTU. huella es una aplicación completa, con sus usuarios y sus facturas.
+
+## Más documentación
+
+La [propuesta](docs/propuesta.md), el [plan](docs/plan.md), las [fuentes normativas](docs/fuentes.md) con lo que está verificado y lo que no, y las [comprobaciones previas](docs/m0-validacion.md).
+
+## Uso de IA
+
+Este proyecto se ha hecho con ayuda de Claude Code. Cada PR dice qué hizo la IA y cómo se ha revisado.

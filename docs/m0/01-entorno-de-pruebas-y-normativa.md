@@ -272,6 +272,7 @@ Antes de cada envío, **validar el XML contra los XSD** de pruebas (están desca
 - **Orden HAC/1028/2026, de 2 de octubre** (solución pública de facturación electrónica): BOE-A-2026-20587, BOE núm. 247, de 05-10-2026, **en vigor desde el 06-10-2026** (verificado). De aquí sale el plazo: 06-10-2026 + 24 meses = **6-10-2028**.
 - **AEAT, «NOTA INFORMATIVA: Ampliación del plazo de adaptación de los sistemas informáticos de facturación (SIF)»**, página actualizada el 10-12-2026 (verificado): «De acuerdo con la modificación introducida por el Real Decreto-ley 43/2026, de 24 de noviembre … los obligados tributarios deberán tener adaptados sus SIF **antes del 6 de octubre de 2028**.» https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/nota-informativa-ampliacion-plazo-adaptacion-facturacion.html
 - RD 1007/2023, texto consolidado en el BOE (verificado): «Última actualización, publicada el 25/11/2026, en vigor a partir del 26/11/2026». En sus referencias posteriores, el último cambio es el del RDL 43/2026.
+- **Convalidado, comprobado el 28-12-2026:** resolución de 22-12-2026, publicada el 24-12-2026 ([BOE-A-2026-27040](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27040)). Lo que sigue es lo que se sabía el 14-12-2026.
 - **Convalidación:** la página del BOE del RDL 43/2026 **no tiene referencias posteriores** (ni convalidación ni derogación) a 14-12-2026. Un real decreto-ley tiene que convalidarse en los 30 días siguientes a su promulgación (art. 86.2 CE); no calculo la fecha límite exacta. El orden del día de la Diputación Permanente del 26-11-2026 trataba los RDL 37 a 41/2026, no el 43 (leído con WebFetch). Cuatrecasas y elderecho.com lo dan como pendiente de convalidación (**según la búsqueda**). Si el Congreso lo derogara, volverían las fechas del RDL 15/2025.
 - Contexto: TeamSystem (07-10-2026, ya en fuentes.md) recogía el anuncio de octubre. Xataka, Fieldfisher y otros hablan de «octubre de 2028» (**según la búsqueda**). La consulta DGT V1042/2026 (13-05-2026) todavía citaba las fechas del 1-1-2027 y del 1-7-2027.
 
@@ -286,7 +287,7 @@ Antes de cada envío, **validar el XML contra los XSD** de pruebas (están desca
 3. La interfaz del cliente web del portal de pruebas (da 403 sin certificado).
 4. La nueva versión de las FAQ de desarrolladores «actualizado 14-12-2026»: el PDF servido sigue siendo la v1.3. *Resuelto en el punto 4:* la v1.4 se sirve en `sede.agenciatributaria.gob.es` y cambia la numeración (la nº 16 que se cita aquí es la nº 15 de la v1.4).
 5. El periodo de validez del certificado de la FNMT, y que el `cacerts` del JDK confíe en USERTrust RSA (no hay JDK instalado).
-6. La convalidación del RDL 43/2026: el BOE no la recoge y el Congreso bloquea curl (403).
+6. ~~La convalidación del RDL 43/2026.~~ Resuelta el 28-12-2026: está convalidado (ver arriba).
 7. La consulta V1042/2026 solo la leí en una reproducción de un tercero, no en la base de datos de la DGT.
 8. El hilo de verifactu-php sobre preproducción (la página daba 404) y el hilo de Sage sobre «NIF del certificado» (no lo abrí).
 
