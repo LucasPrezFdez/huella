@@ -1,0 +1,31 @@
+# Secretos y certificados: nunca en el repositorio (ADR-002)
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.jks
+*.pem
+*.key
+
+# Java y Maven
+target/
+*.class
+*.log
+hs_err_pid*
+
+# Node y Angular
+node_modules/
+dist/
+.angular/
+coverage/
+playwright-report/
+test-results/
+
+# Editores y sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

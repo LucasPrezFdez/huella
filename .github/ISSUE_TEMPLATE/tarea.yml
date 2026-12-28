@@ -1,0 +1,31 @@
+name: Tarea
+description: Un cambio que cabe en un solo pull request
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Qué falta y por qué hace falta. Enlaza el ADR o el punto del plan.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Cada uno se tiene que poder comprobar con un test, un comando o una captura.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias
+      description: Issues que tienen que estar cerrados antes. Si no hay, escribe «ninguna».
+    validations:
+      required: true
+  - type: textarea
+    id: fuera
+    attributes:
+      label: Fuera de esta tarea
+      description: Lo que alguien podría esperar aquí y se hace en otro issue.
