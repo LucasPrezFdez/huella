@@ -8,8 +8,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -39,8 +37,6 @@ class Seguridad {
     /** Angular pone los estilos de cada componente en la página, y por eso los admite. Los scripts, solo los propios. */
     private static final String POLITICA = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
             + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-
-    private static final Logger LOG = LoggerFactory.getLogger(Seguridad.class);
 
     private final JsonMapper json;
 
@@ -83,7 +79,6 @@ class Seguridad {
                         // El mismo mensaje si el usuario no existe que si la contraseña está mal.
                         .failureHandler((peticion, respuesta, error) -> {
                             if (error instanceof InternalAuthenticationServiceException) {
-                                LOG.error("No se ha podido comprobar quién entra", error);
                                 limite.devolver(origen(peticion));
                                 responder(respuesta, HttpStatus.SERVICE_UNAVAILABLE, "Ahora mismo no se puede entrar. Prueba dentro de un momento.");
                                 return;
