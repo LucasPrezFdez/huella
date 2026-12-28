@@ -104,6 +104,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
     form.filtros h-campo { flex: 0 1 17rem; }
     form.filtros .boton { margin-top: 1.6rem; }
     td { vertical-align: middle; }
+    td h-campo { min-width: 9rem; }
     .seccion .tabla { margin-inline: -1rem; }
     h-dialogo .botones { margin-top: 1.25rem; }
   `,

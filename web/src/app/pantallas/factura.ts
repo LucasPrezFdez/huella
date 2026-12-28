@@ -73,14 +73,17 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
           <div class="tabla" tabindex="0" role="region" aria-label="Líneas">
             <table>
               <thead>
-                <tr><th>Descripción</th><th class="derecha">Cantidad</th><th class="derecha">Precio</th><th class="derecha solo-ancho">Dto.</th><th class="derecha solo-ancho">IVA</th><th class="derecha">Importe</th></tr>
+                <tr><th>Descripción</th><th class="derecha solo-ancho">Cantidad</th><th class="derecha solo-ancho">Precio</th><th class="derecha solo-ancho">Dto.</th><th class="derecha solo-ancho">IVA</th><th class="derecha">Importe</th></tr>
               </thead>
               <tbody>
                 @for (l of f.lineas; track $index) {
                   <tr>
-                    <td class="descripcion">{{ l.descripcion }}</td>
-                    <td class="derecha num">{{ numero(l.cantidad) }}</td>
-                    <td class="derecha num">{{ precio(l.precio) }}</td>
+                    <td class="descripcion">
+                      {{ l.descripcion }}
+                      <span class="solo-movil suave chico">{{ numero(l.cantidad) }} × {{ precio(l.precio) }}{{ l.descuento === '0' ? '' : ' − ' + porcentaje(l.descuento) }}, IVA {{ porcentaje(l.tipoIva) }}</span>
+                    </td>
+                    <td class="derecha num solo-ancho">{{ numero(l.cantidad) }}</td>
+                    <td class="derecha num solo-ancho">{{ precio(l.precio) }}</td>
                     <td class="derecha num solo-ancho">{{ porcentaje(l.descuento) }}</td>
                     <td class="derecha num solo-ancho">{{ porcentaje(l.tipoIva) }}</td>
                     <td class="derecha num">{{ euros(l.importe) }}</td>

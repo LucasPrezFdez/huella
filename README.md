@@ -18,7 +18,7 @@ cd huella
 docker compose up --build
 ```
 
-Cuando arranque, la API está en <http://localhost:8080/api-docs>. Hay dos empresas de ejemplo y un usuario por rol, todos con la contraseña `prueba-huella`:
+Cuando arranque, entra en <http://localhost:8080>. La API está documentada en <http://localhost:8080/api-docs>. Hay dos empresas de ejemplo y un usuario por rol, todos con la contraseña `prueba-huella`:
 
 | Usuario | Rol |
 |---|---|

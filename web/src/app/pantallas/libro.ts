@@ -33,15 +33,15 @@ import { Libro } from '../comun/tipos';
       @if (l.filas.length) {
         <div class="papel tabla" tabindex="0" role="region" aria-label="Libro de facturas">
           <table>
-            <thead><tr><th class="solo-ancho">Fecha</th><th>Número</th><th class="solo-ancho">Cliente</th><th class="derecha">Base</th><th class="derecha">IVA</th><th class="derecha">Cuota</th></tr></thead>
+            <thead><tr><th class="solo-ancho">Fecha</th><th>Número</th><th class="solo-ancho">Cliente</th><th class="derecha">Base</th><th class="derecha solo-ancho">IVA</th><th class="derecha">Cuota</th></tr></thead>
             <tbody>
               @for (f of l.filas; track $index) {
                 <tr [class.anulada]="f.anulada">
                   <td class="num solo-ancho">{{ fecha(f.fecha) }}</td>
-                  <td class="num"><a [routerLink]="['../facturas', f.facturaId]">{{ f.numero }}</a> @if (f.anulada) { <span class="etiqueta ANULADA">Anulada</span> }<span class="solo-movil suave chico">{{ fecha(f.fecha) }}</span></td>
+                  <td class="num"><a [routerLink]="['../facturas', f.facturaId]">{{ f.numero }}</a> @if (f.anulada) { <span class="etiqueta ANULADA">Anulada</span> }<span class="solo-movil suave chico">{{ fecha(f.fecha) }}, IVA {{ porcentaje(f.tipoIva) }}</span></td>
                   <td class="solo-ancho">{{ f.cliente }} <span class="suave chico">{{ f.nif }}</span></td>
                   <td class="derecha num importe">{{ euros(f.base) }}</td>
-                  <td class="derecha num">{{ porcentaje(f.tipoIva) }}</td>
+                  <td class="derecha num solo-ancho">{{ porcentaje(f.tipoIva) }}</td>
                   <td class="derecha num importe">{{ euros(f.cuota) }}</td>
                 </tr>
               }
@@ -62,6 +62,7 @@ import { Libro } from '../comun/tipos';
   styles: `
     .anulada .importe { text-decoration: line-through; color: var(--suave); }
     .sumas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin-top: 1rem; padding: 1.25rem; }
+    @media (max-width: 40rem) { td .etiqueta { display: block; width: fit-content; margin-left: 0; } .sumas { grid-template-columns: 1fr 1fr; } }
     dt { color: var(--suave); font-size: 0.875rem; }
     dd { font-size: 1.375rem; font-weight: 650; }
   `,

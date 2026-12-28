@@ -14,8 +14,8 @@ import { Acerca } from '../comun/tipos';
         <p><strong>Este sistema no tiene declaración responsable (RD 1007/2023, art. 13). No envía nada a la AEAT y no sirve para facturar.</strong></p>
       </div>
       <p>
-        huella es un proyecto de demostración. Genera los registros de facturación encadenados que describe el reglamento, pero la versión
-        1.0.0 no los envía, así que no cumple el reglamento en ninguna de sus dos modalidades. Quien la adapte para facturar de verdad pasa a
+        huella es un proyecto de demostración. Genera los registros de facturación encadenados que describe el reglamento, pero esta
+        versión no los envía, así que no cumple el reglamento en ninguna de sus dos modalidades. Quien la adapte para facturar de verdad pasa a
         ser su productor y tiene que hacer su propia declaración.
       </p>
       <h-espera [de]="acerca" />
