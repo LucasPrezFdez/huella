@@ -1,17 +1,23 @@
 package io.github.lucasprezfdez.huella.prototipo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.lucasprezfdez.huella.PostgresDePrueba;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -34,13 +40,19 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
     private final UUID empresa = UUID.randomUUID();
     private final UUID serie = UUID.randomUUID();
 
+    private static class FalloProvocado extends RuntimeException { }
+
     @BeforeEach
     void crearEmpresaConSuSerie() {
+        crear(empresa, serie);
+    }
+
+    private void crear(UUID unaEmpresa, UUID unaSerie) {
         tx.executeWithoutResult(t -> {
-            emisor.fijarEmpresa(empresa);
-            jdbc.sql("INSERT INTO empresa VALUES (?)").param(empresa).update();
-            jdbc.sql("INSERT INTO cabeza_cadena VALUES (?)").param(empresa).update();
-            jdbc.sql("INSERT INTO serie VALUES (?, ?, 'F')").params(empresa, serie).update();
+            emisor.fijarEmpresa(unaEmpresa);
+            jdbc.sql("INSERT INTO empresa VALUES (?)").param(unaEmpresa).update();
+            jdbc.sql("INSERT INTO cabeza_cadena VALUES (?)").param(unaEmpresa).update();
+            jdbc.sql("INSERT INTO serie VALUES (?, ?, 'F')").params(unaEmpresa, unaSerie).update();
         });
     }
 
@@ -57,26 +69,129 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
 
     @RepeatedTest(10)
     void cincuentaHilosEmitenMilFacturasSinHuecos() throws Exception {
+        enParalelo(FACTURAS, i -> emisor.emitir(empresa, serie, HOY));
+        assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(FACTURAS));
+    }
+
+    @RepeatedTest(10)
+    void unaDeCadaDiezEmisionesFallaConElNumeroTomadoYNoQuedanHuecos() throws Exception {
+        var fallos = new AtomicInteger();
+        enParalelo(FACTURAS, i -> {
+            try {
+                emisor.emitir(empresa, serie, HOY, () -> {
+                    if (i % 10 == 0) {
+                        throw new FalloProvocado();
+                    }
+                });
+            } catch (FalloProvocado e) {
+                fallos.incrementAndGet();
+            }
+        });
+        assertThat(fallos).hasValue(100);
+        assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(900));
+    }
+
+    /** Control: los mismos fallos con una secuencia sí dejan huecos. Demuestra que el test de arriba los vería. */
+    @Test
+    void conUnaSecuenciaLosMismosFallosDejanHuecos() throws Exception {
+        List<Integer> confirmados = Collections.synchronizedList(new ArrayList<>());
+        enParalelo(100, i -> {
+            try {
+                confirmados.add(tx.execute(t -> {
+                    int numero = jdbc.sql("SELECT nextval('secuencia_de_control')").query(Integer.class).single();
+                    if (i % 10 == 0) {
+                        throw new FalloProvocado();
+                    }
+                    return numero;
+                }));
+            } catch (FalloProvocado e) {
+                // el número se ha perdido: ese es el hueco
+            }
+        });
+        int primero = Collections.min(confirmados);
+        int ultimo = Collections.max(confirmados);
+        assertThat(confirmados).hasSize(90).doesNotHaveDuplicates();
+        assertThat(ultimo - primero + 1).as("hay huecos entre el primero y el último").isGreaterThan(90);
+    }
+
+    @Test
+    void dosSeriesDeUnaEmpresaEmitenALaVez() throws Exception {
+        UUID otraSerie = UUID.randomUUID();
+        tx.executeWithoutResult(t -> {
+            emisor.fijarEmpresa(empresa);
+            jdbc.sql("INSERT INTO serie VALUES (?, ?, 'S')").params(empresa, otraSerie).update();
+        });
+        enParalelo(400, i -> emisor.emitir(empresa, i % 2 == 0 ? serie : otraSerie, HOY));
+        assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(200));
+        assertThat(numerosDe(otraSerie)).containsExactlyElementsOf(del1Al(200));
+    }
+
+    @Test
+    void unaEmpresaNoEsperaALaOtra() {
+        UUID otraEmpresa = UUID.randomUUID();
+        UUID otraSerie = UUID.randomUUID();
+        crear(otraEmpresa, otraSerie);
+        // Mientras la primera empresa tiene bloqueadas su cabeza y su contador, la otra emite en otro hilo.
+        emisor.emitir(empresa, serie, HOY, () -> {
+            int numero = CompletableFuture.supplyAsync(() -> tx.execute(t -> {
+                jdbc.sql("SET LOCAL lock_timeout = '1s'").update();
+                return emisor.emitir(otraEmpresa, otraSerie, HOY);
+            })).orTimeout(10, TimeUnit.SECONDS).join();
+            assertThat(numero).isEqualTo(1);
+        });
+    }
+
+    /** Control del anterior: dentro de una misma empresa sí se espera, así que el bloqueo existe. */
+    @Test
+    void dentroDeUnaEmpresaSiSeEspera() {
+        emisor.emitir(empresa, serie, HOY, () -> {
+            var segunda = CompletableFuture.supplyAsync(() -> tx.execute(t -> {
+                jdbc.sql("SET LOCAL lock_timeout = '1s'").update();
+                return emisor.emitir(empresa, serie, HOY);
+            }));
+            assertThatThrownBy(() -> segunda.orTimeout(10, TimeUnit.SECONDS).join()).hasStackTraceContaining("lock timeout");
+        });
+    }
+
+    @Test
+    void laEmisionVaEnReadCommitted() {
+        emisor.emitir(empresa, serie, HOY, () -> assertThat(
+                jdbc.sql("SHOW transaction_isolation").query(String.class).single()).isEqualTo("read committed"));
+    }
+
+    private interface Tarea {
+        void ejecutar(int i) throws Exception;
+    }
+
+    private static void enParalelo(int veces, Tarea tarea) throws Exception {
         var salida = new CountDownLatch(1);
-        List<Future<Integer>> emisiones = new ArrayList<>();
+        List<Future<?>> tareas = new ArrayList<>();
         try (var hilos = Executors.newFixedThreadPool(HILOS)) {
-            for (int i = 0; i < FACTURAS; i++) {
-                emisiones.add(hilos.submit(() -> {
+            for (int n = 0; n < veces; n++) {
+                int i = n;
+                tareas.add(hilos.submit(() -> {
                     salida.await();
-                    return emisor.emitir(empresa, serie, HOY);
+                    tarea.ejecutar(i);
+                    return null;
                 }));
             }
             salida.countDown();
-            for (var emision : emisiones) {
-                emision.get(); // un fallo en cualquier hilo hace fallar el test
+            for (var t : tareas) {
+                t.get(); // un fallo en cualquier hilo hace fallar el test
             }
         }
-        var recuento = tx.execute(t -> {
+    }
+
+    private List<Integer> numerosDe(UUID unaSerie) {
+        return tx.execute(t -> {
             emisor.fijarEmpresa(empresa);
-            return jdbc.sql("SELECT count(*) AS n, max(numero) AS mayor, count(DISTINCT numero) AS distintos FROM factura")
-                    .query().singleRow();
+            return jdbc.sql("SELECT numero FROM factura WHERE serie_id = ? ORDER BY numero").param(unaSerie)
+                    .query(Integer.class).list();
         });
-        assertThat(recuento).containsEntry("n", 1000L).containsEntry("mayor", FACTURAS).containsEntry("distintos", 1000L);
+    }
+
+    private static List<Integer> del1Al(int n) {
+        return IntStream.rangeClosed(1, n).boxed().toList();
     }
 
     /** Lee el log de PostgreSQL: es el orden real en el que llegan las sentencias, vengan de JPA o de JdbcClient. */

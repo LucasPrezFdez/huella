@@ -41,5 +41,9 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Solo para el test de control: enseña los huecos que deja una secuencia.
+CREATE SEQUENCE secuencia_de_control;
+GRANT USAGE ON SEQUENCE secuencia_de_control TO huella_app;
+
 GRANT SELECT, INSERT ON empresa, serie, factura TO huella_app;
 GRANT SELECT, INSERT, UPDATE ON contador_serie, cabeza_cadena TO huella_app;

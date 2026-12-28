@@ -21,6 +21,12 @@ class EmisorPrototipo {
 
     @Transactional
     public int emitir(UUID empresa, UUID serie, LocalDate hoy) {
+        return emitir(empresa, serie, hoy, () -> { });
+    }
+
+    /** {@code trasNumerar} se ejecuta con el número ya tomado: sirve para provocar un fallo o mirar la transacción. */
+    @Transactional
+    public int emitir(UUID empresa, UUID serie, LocalDate hoy, Runnable trasNumerar) {
         fijarEmpresa(empresa);
         // Orden fijo de los bloqueos (ADR-005): primero la cabeza de la cadena y después el contador.
         jdbc.sql("SELECT empresa_id FROM cabeza_cadena WHERE empresa_id = :empresa FOR UPDATE")
@@ -35,6 +41,7 @@ class EmisorPrototipo {
                 """)
                 .param("empresa", empresa).param("serie", serie).param("anio", hoy.getYear()).param("hoy", hoy)
                 .query(Integer.class).single();
+        trasNumerar.run();
         em.persist(new FacturaPrototipo(empresa, serie, hoy.getYear(), numero));
         return numero;
     }
