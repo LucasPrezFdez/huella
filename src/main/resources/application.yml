@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: huella
+  jpa:
+    open-in-view: false # sin consultas fuera de la transacción que fija la empresa (ADR-003)
+    hibernate:
+      ddl-auto: validate # el esquema lo crea Flyway
+  flyway:
+    default-schema: huella
