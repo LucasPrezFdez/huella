@@ -5,3 +5,8 @@
 !scripts/nif-permitidos.txt
 !m0/aeat/esquemas
 !src/main
+!web
+web/node_modules
+web/dist
+web/.angular
+web/e2e

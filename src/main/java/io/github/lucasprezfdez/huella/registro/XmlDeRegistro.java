@@ -197,8 +197,8 @@ final class XmlDeRegistro {
             campo("IdSistemaInformatico", SistemaInformatico.ID);
             campo("Version", sistema.version());
             campo("NumeroInstalacion", sistema.numeroInstalacion());
-            campo("TipoUsoPosibleSoloVerifactu", "S");
-            campo("TipoUsoPosibleMultiOT", "S");
+            campo("TipoUsoPosibleSoloVerifactu", SistemaInformatico.SOLO_VERIFACTU);
+            campo("TipoUsoPosibleMultiOT", SistemaInformatico.MULTI_OT);
             campo("IndicadorMultiplesOT", sistema.variasEmpresas() ? "S" : "N");
         });
         campo("FechaHoraHusoGenRegistro", generado);

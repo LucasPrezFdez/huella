@@ -11,6 +11,8 @@ class SistemaInformatico {
 
     static final String NOMBRE = "huella";
     static final String ID = "HU";
+    static final String SOLO_VERIFACTU = "S";
+    static final String MULTI_OT = "S";
 
     record Bloque(Productor productor, String version, String numeroInstalacion, boolean variasEmpresas) { }
 

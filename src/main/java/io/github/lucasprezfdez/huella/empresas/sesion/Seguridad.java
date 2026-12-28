@@ -21,6 +21,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -31,6 +32,10 @@ class Seguridad {
 
     static final String ENTRAR = "/api/sesion";
     static final String SALIR = "/api/sesion/cerrar";
+
+    /** Angular pone los estilos de cada componente en la página, y por eso los admite. Los scripts, solo los propios. */
+    private static final String POLITICA = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
     private final JsonMapper json;
 
@@ -55,11 +60,15 @@ class Seguridad {
         return http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.POST, ENTRAR).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/acerca").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/**").denyAll()
                         .anyRequest().permitAll())
                 .csrf(c -> c.spa())
+                .headers(h -> h
+                        .contentSecurityPolicy(c -> c.policyDirectives(POLITICA))
+                        .referrerPolicy(r -> r.policy(ReferrerPolicy.SAME_ORIGIN)))
                 .formLogin(f -> f
                         .loginProcessingUrl(ENTRAR).usernameParameter("correo").passwordParameter("clave")
                         .successHandler((peticion, respuesta, sesion) -> {
