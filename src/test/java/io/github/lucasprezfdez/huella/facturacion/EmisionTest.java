@@ -12,6 +12,7 @@ import io.github.lucasprezfdez.huella.Escenario;
 import io.github.lucasprezfdez.huella.TestDeAplicacion;
 import io.github.lucasprezfdez.huella.auditoria.Auditoria;
 import io.github.lucasprezfdez.huella.comun.bd.EmpresaActiva;
+import io.github.lucasprezfdez.huella.registro.Verificador;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,6 +44,7 @@ class EmisionTest {
     @Autowired Datos datos;
     @Autowired Borradores borradores;
     @Autowired Emision emision;
+    @Autowired Verificador verificador;
     @Autowired JdbcClient jdbc;
     @Autowired TransactionTemplate tx;
     @MockitoSpyBean Auditoria auditoria;
@@ -61,6 +63,7 @@ class EmisionTest {
         var pendientes = borradores(e, FACTURAS);
         enParalelo(FACTURAS, i -> emitir(e, pendientes.get(i)));
         assertThat(numeros(e.ordinaria)).containsExactlyElementsOf(del1Al(FACTURAS));
+        assertThat(cadena()).isEqualTo(new Verificador.Resultado(true, FACTURAS, List.of()));
     }
 
     @RepeatedTest(3)
@@ -84,6 +87,7 @@ class EmisionTest {
         });
         assertThat(fallos).hasValue(100);
         assertThat(numeros(e.ordinaria)).containsExactlyElementsOf(del1Al(900));
+        assertThat(cadena()).isEqualTo(new Verificador.Resultado(true, 900, List.of()));
     }
 
     @Test
@@ -113,6 +117,10 @@ class EmisionTest {
             assertThatThrownBy(() -> EmpresaActiva.en(e.empresa, () -> tx.execute(t -> jdbc.sql(sql).param(id).update())))
                     .as(sql).hasStackTraceContaining(sql.startsWith("DELETE FROM factura") ? "permission denied" : "no se puede");
         }
+    }
+
+    private Verificador.Resultado cadena() {
+        return EmpresaActiva.en(e.empresa, () -> verificador.verificar());
     }
 
     private CompletableFuture<Factura> enOtroHilo(Escenario s, UUID id) {

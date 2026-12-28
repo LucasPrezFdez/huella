@@ -112,11 +112,11 @@ Va después de la 1.0.0 ([recorte](m1/recorte-v1.md)).
 | 004 | Aislamiento entre empresas: filtro en la aplicación o Row-Level Security. *Propuesta el 14-12-2026:* [Row-Level Security, con la empresa activa fijada en cada transacción](adr/004-aislamiento-entre-empresas.md) | M1 |
 | 005 | Numeración sin huecos. *Propuesta el 14-12-2026:* [un contador por serie y año en la transacción que emite, con el año en la serie](adr/005-numeracion-sin-huecos.md) | M1 |
 | 006 | Redondeo de importes. *Propuesta el 14-12-2026:* [`HALF_UP` al céntimo, por línea y por tipo de IVA, y siempre dos decimales](adr/006-redondeo-de-importes.md) | M1 |
-| 007 | Inmutabilidad de los registros en la base de datos | M2 |
+| 007 | Inmutabilidad de los registros en la base de datos. *Propuesta el 28-12-2026:* [permisos, un trigger y un sello interno encadenado](adr/007-inmutabilidad-de-los-registros.md) | M2 |
 | 008 | Cliente SOAP y gestión del certificado | M3 |
 | 009 | Outbox y planificación de los envíos | M3 |
 | 010 | Despliegue de la demo | M4 |
 | 011 | Licencia | M4 |
 | 012 | Datos del productor y del emisor. *Propuesta el 14-12-2026:* [el productor por configuración, las empresas en la base de datos, solo los NIF de ejemplo de la AEAT y ninguna declaración responsable](adr/012-datos-del-productor-y-del-emisor.md) | M1 |
 | 014 | Inicio de sesión. *Aceptada el 28-12-2026:* [Spring Security con los usuarios en la base de datos](adr/014-inicio-de-sesion-con-spring-security.md) | M1 |
-| 013 | Cadena por empresa, número de instalación, `IndicadorMultiplesOT` y reinicios de la demo | M2 |
+| 013 | Cadena por empresa, número de instalación, `IndicadorMultiplesOT` y reinicios de la demo. *Propuesta el 28-12-2026:* [una cadena por empresa y los indicadores calculados](adr/013-cadena-por-empresa.md) | M2 |
