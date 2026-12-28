@@ -42,6 +42,19 @@ public class Api {
         return pedir(quien, HttpMethod.GET, ruta, null);
     }
 
+    /** Para lo que no es texto. */
+    public byte[] descargar(UsuarioEnSesion quien, String ruta) {
+        try {
+            var respuesta = mvc.perform(request(HttpMethod.GET, ruta).with(user(quien))).andReturn().getResponse();
+            if (respuesta.getStatus() != 200) {
+                throw new AssertionError(ruta + " → " + respuesta.getStatus());
+            }
+            return respuesta.getContentAsByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException(ruta, e);
+        }
+    }
+
     public Respuesta post(UsuarioEnSesion quien, String ruta, String cuerpo) {
         return pedir(quien, HttpMethod.POST, ruta, cuerpo);
     }

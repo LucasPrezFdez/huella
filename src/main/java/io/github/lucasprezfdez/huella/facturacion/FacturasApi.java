@@ -21,7 +21,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -153,6 +157,16 @@ class FacturasApi {
     @Transactional(readOnly = true)
     public FacturaVista ver(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
         return vista(facturas.findById(facturaId).orElseThrow(Borradores::noExiste));
+    }
+
+    @GetMapping("/{facturaId}/pdf")
+    @Transactional(readOnly = true)
+    public ResponseEntity<byte[]> pdf(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
+        var factura = facturas.findById(facturaId).orElseThrow(Borradores::noExiste);
+        var rectificada = factura.getRectificadaId() == null ? null : facturas.findById(factura.getRectificadaId()).orElseThrow();
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(factura.getNumSerie() + ".pdf").build().toString())
+                .body(PdfDeFactura.de(factura, rectificada));
     }
 
     /** Calcula los totales sin guardar nada. */

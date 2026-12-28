@@ -106,7 +106,7 @@ Es provisional: cada elección se confirma con su ADR (ver [`plan.md`](plan.md))
 | Acceso a datos | jOOQ o Spring Data JPA | SQL explícito para los bloqueos, o lo más habitual en empresa | — |
 | Autenticación | Spring Security, con los usuarios en la base de datos ([ADR-014](adr/014-inicio-de-sesion-con-spring-security.md)) | Un contenedor menos que mantener | Keycloak |
 | SOAP | Cliente generado desde el WSDL | El servicio de la AEAT es SOAP 1.1 | Spring Web Services o Apache CXF |
-| PDF y QR | Apache PDFBox u OpenPDF, y ZXing | Libres | — |
+| PDF y QR | Apache PDFBox y ZXing | Libres | — |
 | Front-end | Angular | Ya lo he usado y lo piden las consultoras | React |
 | Tests | JUnit 5, Testcontainers, WireMock, jqwik y Playwright | Base de datos real en los tests, AEAT simulada, tests de propiedades y de extremo a extremo | — |
 | Local | Docker Compose: aplicación y PostgreSQL | Todo arranca con un comando | — |

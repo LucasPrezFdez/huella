@@ -47,6 +47,7 @@ class AislamientoTest {
             caso("POST", "/facturas/{facturaId}/descartar", t -> t.facturaDeB, null),
             caso("POST", "/facturas/{facturaId}/emitir", t -> t.facturaDeB, "{\"version\":0}"),
             caso("POST", "/facturas/{facturaId}/anular", t -> t.facturaDeB, null),
+            caso("GET", "/facturas/{facturaId}/pdf", t -> t.facturaDeB, null),
             caso("GET", "/registros/{registroId}/xml", t -> t.registroDeB, null),
             caso("POST", "/facturas/{facturaId}/rectificar", t -> t.facturaDeB, null));
 
