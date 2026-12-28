@@ -68,7 +68,7 @@ Opción elegida: **un monolito modular con Java 25 y Spring Boot, PostgreSQL, un
   - Keycloak es una pieza acotada: un *realm* exportado en el repositorio y arrancado con Docker Compose.
 - **Front-end:** Angular, fino. Las pantallas son las del M4, sin librería de estado. La muestra no da ganador entre Angular (1 oferta) y React (2), y Angular ya lo he usado.
 - **Integración con la AEAT:** el cliente SOAP se genera a partir del WSDL (ADR-008), detrás del puerto del ADR-002.
-- **PDF y QR:** Apache PDFBox u OpenPDF, y ZXing, a elegir en el M2.
+- **PDF y QR:** Apache PDFBox y ZXing. *Elegido en el M2:* PDFBox tiene licencia Apache 2.0 y trae una fuente con licencia libre que se puede incrustar en el PDF.
 - **Tests:**
   - JUnit 5 y Testcontainers (PostgreSQL real);
   - WireMock y el simulador para la AEAT;
