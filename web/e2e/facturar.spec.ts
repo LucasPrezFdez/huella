@@ -76,7 +76,7 @@ test('rectificar una factura y anular otra', async ({ page }) => {
   await page.getByRole('button', { name: 'Rectificar' }).click();
   await page.getByRole('button', { name: 'Crear rectificativa' }).click();
   await expect(page.getByLabel('Motivo')).toBeFocused();
-  await expect(page.getByText('Escribe el motivo')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Escribe el motivo')).toBeVisible();
   await page.getByLabel('Motivo').fill('Devolución de la mitad');
   await page.getByRole('button', { name: 'Crear rectificativa' }).click();
   await expect(page.getByLabel('Cantidad')).toHaveValue('-1');

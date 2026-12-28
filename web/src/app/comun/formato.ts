@@ -10,6 +10,15 @@ export function numero(valor: string): string {
 
 export const euros = (valor: string): string => `${numero(valor)} €`;
 
+/** Un precio puede llevar hasta seis decimales, y se enseña al menos con dos: `45` → `45,00 €` */
+export function precio(valor: string): string {
+  const [entero, decimales = ''] = valor.split('.');
+  return euros(`${entero}.${decimales.padEnd(2, '0')}`);
+}
+
+/** Lo que se resta: `81.00` → `−81,00 €` */
+export const menos = (valor: string): string => euros(valor.startsWith('-') ? valor.slice(1) : /[1-9]/.test(valor) ? `-${valor}` : valor);
+
 /** `21.00` → `21 %` */
 export const porcentaje = (valor: string): string => `${numero(sinCeros(valor))} %`;
 

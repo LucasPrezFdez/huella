@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aDecimal, crestas, euros, fecha, fechasDe, instante, momento, numero, porcentaje, trimestreDe } from './formato.ts';
+import { aDecimal, crestas, euros, fecha, fechasDe, instante, menos, momento, numero, porcentaje, precio, trimestreDe } from './formato.ts';
 
 test('los números se enseñan en español sin perder cifras', () => {
   assert.equal(numero('1234567.89'), '1.234.567,89');
@@ -8,6 +8,11 @@ test('los números se enseñan en español sin perder cifras', () => {
   assert.equal(numero('999999999999.99'), '999.999.999.999,99');
   assert.equal(numero('0.012345'), '0,012345');
   assert.equal(euros('12.10'), '12,10 €');
+  assert.equal(precio('45'), '45,00 €');
+  assert.equal(precio('0.012345'), '0,012345 €');
+  assert.equal(menos('81.00'), '−81,00 €');
+  assert.equal(menos('-81.00'), '81,00 €');
+  assert.equal(menos('0.00'), '0,00 €');
   assert.equal(porcentaje('21.00'), '21 %');
   assert.equal(porcentaje('10.00'), '10 %');
   assert.equal(porcentaje('5.50'), '5,5 %');

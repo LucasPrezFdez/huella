@@ -4,11 +4,11 @@ import { Api, Errores } from '../comun/api';
 import { Avisos } from '../comun/avisos';
 import { Campo } from '../comun/campo';
 import { Dialogo } from '../comun/dialogo';
-import { aDecimal, aTexto, euros, porcentaje, sinCeros } from '../comun/formato';
+import { aDecimal, aTexto, euros, menos, porcentaje, sinCeros } from '../comun/formato';
 import { formulario } from '../comun/formulario';
 import { Espera, leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
-import { Cliente, Factura, NOMBRE_FACTURA, Pagina, Producto, Serie, TipoFactura, TipoIva, TipoSerie, Totales } from '../comun/tipos';
+import { Cliente, Factura, Pagina, Producto, Serie, TipoFactura, TipoIva, TipoSerie, Totales } from '../comun/tipos';
 import { FormularioCliente } from './formulario-cliente';
 
 interface LineaEditable { id: number; descripcion: string; cantidad: string; precio: string; descuento: string; tipoIva: string }
@@ -95,7 +95,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
             <dl class="num">
               <div><dt>Base</dt><dd>{{ euros(t.base) }}</dd></div>
               <div><dt>IVA</dt><dd>{{ euros(t.cuota) }}</dd></div>
-              @if (retencion() !== '0') { <div><dt>Retención</dt><dd>{{ euros(t.retencion) }}</dd></div> }
+              @if (retencion() !== '0') { <div><dt>Retención</dt><dd>{{ menos(t.retencion) }}</dd></div> }
               <div class="total"><dt>{{ retencion() === '0' ? 'Total' : 'A pagar' }}</dt><dd>{{ euros(t.aPagar) }}</dd></div>
             </dl>
           }
@@ -189,9 +189,9 @@ export class EditorFactura {
   protected readonly retenciones = [
     { valor: '0', texto: 'Sin retención' }, { valor: '15', texto: '15 %' }, { valor: '7', texto: '7 %, inicio de actividad' },
   ];
-  protected readonly nombreFactura = NOMBRE_FACTURA;
   protected readonly enLista = enLista;
   protected readonly euros = euros;
+  protected readonly menos = menos;
   protected readonly salida = computed(() => ['/e', this.sesion.empresaId(), 'facturas', ...(this.facturaId() ? [this.facturaId()] : [])]);
 
   /** Las líneas que ya se pueden calcular, con su posición. Las cuentas las hace el servidor (ADR-006). */

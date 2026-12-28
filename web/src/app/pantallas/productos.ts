@@ -3,7 +3,7 @@ import { Api } from '../comun/api';
 import { Avisos } from '../comun/avisos';
 import { Campo } from '../comun/campo';
 import { Dialogo } from '../comun/dialogo';
-import { aDecimal, aTexto, euros, porcentaje } from '../comun/formato';
+import { aDecimal, aTexto, porcentaje, precio as conDosDecimales } from '../comun/formato';
 import { formulario } from '../comun/formulario';
 import { Espera, leer } from '../comun/leer';
 import { Paginador } from '../comun/paginador';
@@ -29,7 +29,7 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
               @for (p of p.elementos; track p.id) {
                 <tr>
                   <td>{{ p.nombre }}</td>
-                  <td class="derecha num">{{ euros(p.precio) }}</td>
+                  <td class="derecha num">{{ conDosDecimales(p.precio) }}</td>
                   <td>{{ nombreIva(p.claseIva) }}</td>
                   @if (sesion.escribe()) {
                     <td class="derecha"><button type="button" class="boton discreto" (click)="abrir(p)">Cambiar<span class="solo-lector"> {{ p.nombre }}</span></button></td>
@@ -77,7 +77,7 @@ export class Productos {
   protected readonly clases = computed(() =>
     (['GENERAL', 'REDUCIDO', 'SUPERREDUCIDO'] as const).map((valor) => ({ valor, texto: this.nombreIva(valor) })),
   );
-  protected readonly euros = euros;
+  protected readonly conDosDecimales = conDosDecimales;
 
   protected readonly elegido = signal<Producto | null>(null);
   protected readonly nombre = signal('');

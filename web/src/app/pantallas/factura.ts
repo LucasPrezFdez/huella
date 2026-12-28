@@ -5,7 +5,7 @@ import { Avisos } from '../comun/avisos';
 import { Campo } from '../comun/campo';
 import { Dialogo } from '../comun/dialogo';
 import { DibujoHuella } from '../comun/dibujo-huella';
-import { euros, fecha, momento, numero, porcentaje } from '../comun/formato';
+import { euros, fecha, menos, momento, numero, porcentaje, precio } from '../comun/formato';
 import { formulario } from '../comun/formulario';
 import { Espera, leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
@@ -22,6 +22,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         <div>
           <h1>{{ f.numero ?? 'Factura sin número' }} <span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span></h1>
           @if (f.estado === 'BORRADOR') { <p>Es un borrador: puedes cambiarlo o descartarlo. El número lo recibe al emitirla.</p> }
+          @if (f.estado === 'EMITIDA' && f.serie.startsWith('PRU')) { <p>Es de una serie de pruebas. Anúlala cuando termines: mientras no lo hagas, cuenta como las demás.</p> }
           @if (f.estado === 'ANULADA') { <p>Se expidió por error y ya no tiene efecto. Conserva su número y sus registros.</p> }
         </div>
         <div class="botones">
@@ -79,7 +80,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
                   <tr>
                     <td class="descripcion">{{ l.descripcion }}</td>
                     <td class="derecha num">{{ numero(l.cantidad) }}</td>
-                    <td class="derecha num">{{ euros(l.precio) }}</td>
+                    <td class="derecha num">{{ precio(l.precio) }}</td>
                     <td class="derecha num solo-ancho">{{ porcentaje(l.descuento) }}</td>
                     <td class="derecha num solo-ancho">{{ porcentaje(l.tipoIva) }}</td>
                     <td class="derecha num">{{ euros(l.importe) }}</td>
@@ -97,7 +98,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
             }
             <dt class="total">Total</dt><dd class="total">{{ euros(f.totales.total) }}</dd>
             @if (f.retencion !== '0') {
-              <dt>Retención IRPF {{ porcentaje(f.retencion) }}</dt><dd>{{ euros(f.totales.retencion) }}</dd>
+              <dt>Retención IRPF {{ porcentaje(f.retencion) }}</dt><dd>{{ menos(f.totales.retencion) }}</dd>
               <dt class="total">A pagar</dt><dd class="total">{{ euros(f.totales.aPagar) }}</dd>
             }
           </dl>
@@ -221,7 +222,9 @@ export class VerFactura {
   protected readonly euros = euros;
   protected readonly fecha = fecha;
   protected readonly momento = momento;
+  protected readonly menos = menos;
   protected readonly numero = numero;
+  protected readonly precio = precio;
   protected readonly porcentaje = porcentaje;
 
   protected readonly causas = [
