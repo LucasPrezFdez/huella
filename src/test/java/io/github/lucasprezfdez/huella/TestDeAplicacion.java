@@ -14,7 +14,7 @@ import org.springframework.test.context.ContextConfiguration;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = {"huella.productor.nombre-razon=CERTIFICADO UNO TELEMATICAS", "huella.productor.nif=89890001K"})
 @AutoConfigureMockMvc
-@Import(Datos.class)
+@Import({Datos.class, Api.class, RelojDePrueba.class})
 @ContextConfiguration(initializers = BaseCompartida.class)
 public @interface TestDeAplicacion {
 }

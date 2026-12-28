@@ -1,0 +1,216 @@
+package io.github.lucasprezfdez.huella.facturacion;
+
+import io.github.lucasprezfdez.huella.comun.Decimales;
+import io.github.lucasprezfdez.huella.comun.Importe;
+import io.github.lucasprezfdez.huella.comun.Nif;
+import io.github.lucasprezfdez.huella.comun.web.DatoNoValido;
+import io.github.lucasprezfdez.huella.comun.web.Pagina;
+import io.github.lucasprezfdez.huella.facturacion.Borradores.Datos;
+import io.github.lucasprezfdez.huella.facturacion.Borradores.DatosLinea;
+import io.github.lucasprezfdez.huella.facturacion.calculo.Totales;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/empresas/{empresaId}/facturas")
+class FacturasApi {
+
+    private static final Set<BigDecimal> RETENCIONES = Set.of(BigDecimal.ZERO, BigDecimal.valueOf(7), BigDecimal.valueOf(15));
+
+    record NuevaLinea(
+            @NotBlank(message = "Escribe la descripción") @Size(max = 250, message = "Como mucho, 250 caracteres") String descripcion,
+            @NotNull(message = "Escribe la cantidad") @Digits(integer = 9, fraction = 3, message = "Como mucho, 3 decimales") BigDecimal cantidad,
+            @NotNull(message = "Escribe el precio") @PositiveOrZero(message = "No puede ser negativo")
+            @Digits(integer = 9, fraction = 6, message = "Como mucho, 6 decimales") BigDecimal precio,
+            @NotNull(message = "Escribe el descuento, o 0") @PositiveOrZero(message = "No puede ser negativo")
+            @DecimalMax(value = "100", message = "No puede pasar de 100") @Digits(integer = 3, fraction = 2, message = "Como mucho, 2 decimales") BigDecimal descuento,
+            @NotNull(message = "Elige el IVA") @Digits(integer = 2, fraction = 2, message = "Elige el IVA") BigDecimal tipoIva) {
+
+        DatosLinea datos() {
+            return new DatosLinea(descripcion, cantidad, precio, descuento, tipoIva);
+        }
+    }
+
+    record DatosFactura(
+            @NotNull(message = "Elige el tipo") TipoFactura tipo,
+            @NotNull(message = "Elige la serie") UUID serieId,
+            UUID clienteId,
+            LocalDate fechaOperacion,
+            @NotNull(message = "Elige la retención") BigDecimal retencion,
+            @Size(max = 250, message = "Como mucho, 250 caracteres") String motivo,
+            @NotNull(message = "Faltan las líneas") @Size(max = 200, message = "Como mucho, 200 líneas") List<@Valid @NotNull NuevaLinea> lineas,
+            Integer version) {
+
+        Datos datos() {
+            return new Datos(tipo, serieId, clienteId, fechaOperacion, retencionValida(retencion), motivo,
+                    lineas.stream().map(NuevaLinea::datos).toList());
+        }
+    }
+
+    record Cuenta(
+            @NotNull(message = "Elige la retención") BigDecimal retencion,
+            @NotNull(message = "Faltan las líneas") @Size(max = 200, message = "Como mucho, 200 líneas") List<@Valid @NotNull LineaDeCuenta> lineas) { }
+
+    record LineaDeCuenta(
+            @NotNull @Digits(integer = 9, fraction = 3) BigDecimal cantidad,
+            @NotNull @Digits(integer = 9, fraction = 6) BigDecimal precio,
+            @NotNull @Digits(integer = 3, fraction = 2) BigDecimal descuento,
+            @NotNull @Digits(integer = 2, fraction = 2) BigDecimal tipoIva) { }
+
+    record VersionVista(@NotNull(message = "Falta la versión") Integer version) { }
+
+    record NuevaRectificativa(
+            @NotNull(message = "Elige el tipo") TipoFactura tipo,
+            @NotNull(message = "Elige la serie") UUID serieId,
+            @NotBlank(message = "Escribe el motivo") @Size(max = 250, message = "Como mucho, 250 caracteres") String motivo) { }
+
+    record DesgloseVista(String tipoIva, Importe base, Importe cuota) { }
+
+    record TotalesVista(List<Importe> lineas, List<DesgloseVista> desgloses, Importe base, Importe cuota, Importe total,
+            Importe retencion, Importe aPagar) {
+
+        static TotalesVista de(List<Importe> lineas, Totales t) {
+            var desgloses = t.desgloses().stream().map(d -> new DesgloseVista(d.tipoIva().toPlainString(), d.base(), d.cuota())).toList();
+            return new TotalesVista(lineas, desgloses, t.base(), t.cuota(), t.total(), t.retencion(), t.aPagar());
+        }
+    }
+
+    record LineaVista(String descripcion, String cantidad, String precio, String descuento, String tipoIva, Importe importe) {
+
+        static LineaVista de(Linea l) {
+            return new LineaVista(l.descripcion(), Decimales.texto(l.cantidad()), Decimales.texto(l.precio()),
+                    Decimales.texto(l.descuento()), l.tipoIva().toPlainString(), l.importe());
+        }
+    }
+
+    record Parte(String nif, String nombre, String direccion) {
+
+        static Parte de(Nif nif, String nombre, String direccion) {
+            return nif == null ? null : new Parte(nif.valor(), nombre, direccion);
+        }
+    }
+
+    record Referencia(UUID id, String numero, Factura.Estado estado) {
+
+        static Referencia de(Factura f) {
+            return new Referencia(f.getId(), f.getNumSerie(), f.getEstado());
+        }
+    }
+
+    record FacturaResumen(UUID id, Factura.Estado estado, TipoFactura tipo, String numero, LocalDate fechaExpedicion, String serie,
+            String cliente, Importe total, Importe aPagar) {
+
+        static FacturaResumen de(Factura f) {
+            return new FacturaResumen(f.getId(), f.getEstado(), f.getTipo(), f.getNumSerie(), f.getFechaExpedicion(),
+                    f.getSerie().getCodigo(), f.getClienteNombre(), f.getTotal(), f.getAPagar());
+        }
+    }
+
+    record FacturaVista(UUID id, int version, Factura.Estado estado, TipoFactura tipo, UUID serieId, String serie, String numero,
+            LocalDate fechaExpedicion, LocalDate fechaOperacion, UUID clienteId, Parte cliente, Parte emisor, String retencion,
+            String motivo, Referencia rectifica, Referencia rectificativa, List<LineaVista> lineas, TotalesVista totales) { }
+
+    private final Facturas facturas;
+    private final Borradores borradores;
+    private final Emision emision;
+
+    FacturasApi(Facturas facturas, Borradores borradores, Emision emision) {
+        this.facturas = facturas;
+        this.borradores = borradores;
+        this.emision = emision;
+    }
+
+    @GetMapping
+    @Transactional(readOnly = true)
+    public Pagina<FacturaResumen> listar(@PathVariable UUID empresaId, @RequestParam(required = false) Factura.Estado estado,
+            @RequestParam(defaultValue = "") String texto, Pageable pagina) {
+        return Pagina.de(facturas.buscar(estado, texto, Pagina.sinOrden(pagina)), FacturaResumen::de);
+    }
+
+    @GetMapping("/{facturaId}")
+    @Transactional(readOnly = true)
+    public FacturaVista ver(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
+        return vista(facturas.findById(facturaId).orElseThrow(Borradores::noExiste));
+    }
+
+    /** Calcula los totales sin guardar nada. */
+    @PostMapping("/calcular")
+    public TotalesVista calcular(@PathVariable UUID empresaId, @Valid @RequestBody Cuenta cuenta) {
+        var lineas = cuenta.lineas().stream()
+                .map(l -> new DatosLinea("", l.cantidad(), l.precio(), l.descuento(), l.tipoIva())).toList();
+        var totales = Borradores.calcular(lineas, retencionValida(cuenta.retencion()));
+        return TotalesVista.de(lineas.stream().map(l -> l.calculo().importe()).toList(), totales);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public FacturaVista crear(@PathVariable UUID empresaId, @Valid @RequestBody DatosFactura datos) {
+        return vista(borradores.crear(empresaId, datos.datos()));
+    }
+
+    @PutMapping("/{facturaId}")
+    @Transactional
+    public FacturaVista cambiar(@PathVariable UUID empresaId, @PathVariable UUID facturaId, @Valid @RequestBody DatosFactura datos) {
+        if (datos.version() == null) {
+            throw new DatoNoValido("version", "Falta la versión");
+        }
+        return vista(borradores.cambiar(empresaId, facturaId, datos.version(), datos.datos()));
+    }
+
+    @PostMapping("/{facturaId}/descartar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void descartar(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
+        borradores.descartar(facturaId);
+    }
+
+    @PostMapping("/{facturaId}/emitir")
+    public FacturaResumen emitir(@PathVariable UUID empresaId, @PathVariable UUID facturaId, @Valid @RequestBody VersionVista vista) {
+        return FacturaResumen.de(emision.emitir(empresaId, facturaId, vista.version()));
+    }
+
+    @PostMapping("/{facturaId}/rectificar")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public FacturaVista rectificar(@PathVariable UUID empresaId, @PathVariable UUID facturaId, @Valid @RequestBody NuevaRectificativa nueva) {
+        return vista(borradores.rectificar(empresaId, facturaId, nueva.tipo(), nueva.serieId(), nueva.motivo()));
+    }
+
+    private FacturaVista vista(Factura f) {
+        var rectifica = f.getRectificadaId() == null ? null : Referencia.de(facturas.findById(f.getRectificadaId()).orElseThrow());
+        var rectificativa = facturas.rectificativaDe(f.getId()).map(Referencia::de).orElse(null);
+        return new FacturaVista(f.getId(), f.getVersion(), f.getEstado(), f.getTipo(), f.getSerie().getId(), f.getSerie().getCodigo(),
+                f.getNumSerie(), f.getFechaExpedicion(), f.getFechaOperacion(), f.getClienteId(),
+                Parte.de(f.getClienteNif(), f.getClienteNombre(), f.getClienteDireccion()),
+                Parte.de(f.getEmisorNif(), f.getEmisorNombre(), f.getEmisorDireccion()), Decimales.texto(f.getRetencion()),
+                f.getMotivo(), rectifica, rectificativa, f.getLineas().stream().map(LineaVista::de).toList(),
+                TotalesVista.de(f.getLineas().stream().map(Linea::importe).toList(), f.totales()));
+    }
+
+    private static BigDecimal retencionValida(BigDecimal valor) {
+        return RETENCIONES.stream().filter(r -> r.compareTo(valor) == 0).findFirst()
+                .orElseThrow(() -> new DatoNoValido("retencion", "Solo puede ser 0, 7 o 15"));
+    }
+}
