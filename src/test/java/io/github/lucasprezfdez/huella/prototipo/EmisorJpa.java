@@ -24,11 +24,14 @@ class EmisorJpa implements Emisor {
         em.find(CabezaPrototipo.class, empresa, LockModeType.PESSIMISTIC_WRITE);
         var id = new ContadorPrototipo.Id(empresa, serie, hoy.getYear());
         var contador = em.find(ContadorPrototipo.class, id, LockModeType.PESSIMISTIC_WRITE);
-        if (contador == null) {
+        boolean nuevo = contador == null;
+        if (nuevo) {
             contador = new ContadorPrototipo(id);
-            em.persist(contador);
         }
         int numero = contador.siguiente(hoy);
+        if (nuevo) {
+            em.persist(contador); // con los valores ya puestos: Hibernate inserta el estado de este momento
+        }
         trasNumerar.run();
         em.persist(new FacturaPrototipo(empresa, serie, hoy.getYear(), numero));
         return numero;
