@@ -8,7 +8,7 @@ export const DOS = 'CERTIFICADO DOS TELEMATICAS';
 /** Entra con un usuario de ejemplo y se queda en la empresa que se pide. */
 export async function entrar(page: Page, quien: Quien, empresa = UNO): Promise<void> {
   await page.goto('/');
-  await page.getByRole('button', { name: quien }).click();
+  await page.getByRole('button', { name: new RegExp(`^${quien}`) }).click();
   await expect(page.getByRole('heading', { name: 'Facturas', level: 1 })).toBeVisible();
   await enEmpresa(page, empresa);
 }

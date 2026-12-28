@@ -9,6 +9,24 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/acerca" : {
+      "get" : {
+        "operationId" : "verAcerca",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcercaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Acerca" ]
+      }
+    },
     "/api/empresas/{empresaId}" : {
       "get" : {
         "operationId" : "verEmpresa",
@@ -1255,6 +1273,32 @@
   },
   "components" : {
     "schemas" : {
+      "AcercaVista" : {
+        "type" : "object",
+        "properties" : {
+          "demo" : {
+            "type" : "boolean"
+          },
+          "idSistema" : {
+            "type" : "string"
+          },
+          "multiOt" : {
+            "type" : "string"
+          },
+          "productor" : {
+            "$ref" : "#/components/schemas/ProductorVista"
+          },
+          "sistema" : {
+            "type" : "string"
+          },
+          "soloVerifactu" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        }
+      },
       "CambioDeRol" : {
         "type" : "object",
         "properties" : {
@@ -1473,6 +1517,9 @@
             "type" : "string"
           },
           "nif" : {
+            "type" : "string"
+          },
+          "numeroInstalacion" : {
             "type" : "string"
           },
           "razonSocial" : {
@@ -1975,6 +2022,17 @@
             "type" : "string"
           },
           "precio" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ProductorVista" : {
+        "type" : "object",
+        "properties" : {
+          "identificador" : {
+            "type" : "string"
+          },
+          "nombre" : {
             "type" : "string"
           }
         }

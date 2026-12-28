@@ -132,6 +132,6 @@ test('quien consulta no ve cómo cambiar nada, y al salir hay que volver a entra
   await expect(page).toHaveURL(/\/entrar$/);
   await page.goto(dentro);
   await expect(page).toHaveURL(/\/entrar\?volver=/);
-  await page.getByRole('button', { name: 'Consulta' }).click();
+  await page.getByRole('button', { name: /^Consulta/ }).click();
   await expect(page).toHaveURL(dentro);
 });

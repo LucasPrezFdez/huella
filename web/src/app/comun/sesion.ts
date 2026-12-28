@@ -24,7 +24,9 @@ export class Sesion {
   async entrar(correo: string, clave: string): Promise<DatosSesion> {
     // La primera lectura deja la cookie con el token CSRF que necesita la escritura.
     await this.cargar().catch(() => null);
-    await firstValueFrom(this.http.post('/api/sesion', new URLSearchParams({ correo, clave })));
+    // Como texto: a un URLSearchParams, HttpClient le pone la cabecera de JSON.
+    const formulario = new URLSearchParams({ correo, clave }).toString();
+    await firstValueFrom(this.http.post('/api/sesion', formulario, { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }));
     return this.cargar();
   }
 
