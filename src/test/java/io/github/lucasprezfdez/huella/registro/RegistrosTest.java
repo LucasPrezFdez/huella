@@ -114,7 +114,7 @@ class RegistrosTest {
 
     @Test
     void losTextosRarosNoRompenElRegistro() {
-        String rara = "{\"descripcion\":\"" + "<b>&\\u0001 Ñ €😀".repeat(15) + "\",\"cantidad\":\"1\",\"precio\":\"10\",\"descuento\":\"0\",\"tipoIva\":\"21\"}";
+        String rara = "{\"descripcion\":\"" + "<b>&\\u0001 Ñ €😀".repeat(20) + "\",\"cantidad\":\"1\",\"precio\":\"10\",\"descuento\":\"0\",\"tipoIva\":\"21\"}";
         String otra = rara.replace("<b>", "\\\"'");
         e.emitida(e.completa("0", rara, otra, rara.replace("Ñ", "Ü")));
         assertThat(verificar().correcta()).isTrue();
