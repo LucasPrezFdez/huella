@@ -35,7 +35,7 @@ public class Factura {
     private UUID id;
     private UUID empresaId;
     @Version
-    private int version;
+    private Integer version; // con un primitivo, Spring Data no distingue una factura nueva
     @Enumerated(EnumType.STRING)
     private Estado estado;
     @Enumerated(EnumType.STRING)
