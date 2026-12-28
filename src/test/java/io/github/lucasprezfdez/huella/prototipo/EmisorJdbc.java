@@ -9,22 +9,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Variante C del ADR-003: SQL explícito para los bloqueos y JPA para la factura, en la misma transacción. */
 @Component
-class EmisorPrototipo {
+class EmisorJdbc implements Emisor {
 
     private final JdbcClient jdbc;
     private final EntityManager em;
 
-    EmisorPrototipo(JdbcClient jdbc, EntityManager em) {
+    EmisorJdbc(JdbcClient jdbc, EntityManager em) {
         this.jdbc = jdbc;
         this.em = em;
     }
 
-    @Transactional
-    public int emitir(UUID empresa, UUID serie, LocalDate hoy) {
-        return emitir(empresa, serie, hoy, () -> { });
-    }
-
-    /** {@code trasNumerar} se ejecuta con el número ya tomado: sirve para provocar un fallo o mirar la transacción. */
+    @Override
     @Transactional
     public int emitir(UUID empresa, UUID serie, LocalDate hoy, Runnable trasNumerar) {
         fijarEmpresa(empresa);
@@ -46,7 +41,8 @@ class EmisorPrototipo {
         return numero;
     }
 
-    void fijarEmpresa(UUID empresa) {
+    @Override
+    public void fijarEmpresa(UUID empresa) {
         jdbc.sql("SELECT set_config('huella.empresa_id', :empresa, true)")
                 .param("empresa", empresa.toString()).query(String.class).single();
     }
