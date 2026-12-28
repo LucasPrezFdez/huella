@@ -63,7 +63,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .papel { background: var(--papel); border: 1px solid var(--raya); border-radius: 12px; }
 .seccion { padding: 1.25rem; }
 .seccion > h2 { margin-bottom: 0.875rem; }
-.pila { display: grid; gap: 1.25rem; }
+.pila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
 .filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; margin-bottom: 1rem; }
 
