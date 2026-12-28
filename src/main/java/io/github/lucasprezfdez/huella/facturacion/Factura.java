@@ -154,7 +154,7 @@ public class Factura {
         return id;
     }
 
-    public int getVersion() {
+    public Integer getVersion() {
         return version;
     }
 
