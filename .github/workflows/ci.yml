@@ -1,7 +1,5 @@
 name: CI
 
-# Todavía no hay proyecto Java. Su compilación y sus tests se añaden en el mismo PR que lo crea.
-
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -50,3 +48,21 @@ jobs:
       - name: Copias de la AEAT sin modificar
         working-directory: m0/aeat
         run: grep -E '^[0-9a-f]{64}  ' README.md | sha256sum --check --strict
+
+  java:
+    name: Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+
+      - name: Compilar y probar con PostgreSQL real
+        run: ./mvnw -B -ntp verify
