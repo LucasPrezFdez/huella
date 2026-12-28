@@ -1,0 +1,15 @@
+# Los ficheros de texto se guardan y se extraen con LF, también en Windows
+* text=auto eol=lf
+
+# Windows necesita CRLF en sus scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Copias de la AEAT: byte a byte, porque su SHA-256 está anotado en m0/aeat/README.md
+m0/aeat/esquemas/** -text
+m0/aeat/ejemplos/** -text
+
+*.png binary
+*.jpg binary
+*.pdf binary
+*.jar binary

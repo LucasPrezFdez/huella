@@ -1,0 +1,52 @@
+name: CI
+
+# Todavía no hay proyecto Java. Su compilación y sus tests se añaden en el mismo PR que lo crea.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repositorio:
+    name: Repositorio
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # hacen falta todos los commits del PR
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Tests de las comprobaciones
+        run: node --test scripts/comprobar-repositorio.test.mjs
+
+      - name: NIF, certificados, URL de envío a la AEAT y enlaces internos
+        run: node scripts/comprobar-repositorio.mjs
+
+      - name: Título y commits del PR
+        if: github.event_name == 'pull_request'
+        env:
+          TITULO: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/comprobar-repositorio.mjs --titulo "$TITULO" --commits "$BASE..$HEAD"
+
+      - name: Huellas oficiales de la AEAT
+        run: node m0/huellas.mjs
+
+      - name: Copias de la AEAT sin modificar
+        working-directory: m0/aeat
+        run: grep -E '^[0-9a-f]{64}  ' README.md | sha256sum --check --strict

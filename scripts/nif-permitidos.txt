@@ -1,0 +1,5 @@
+# NIF de ejemplo que publica la AEAT en su documentación de VERI*FACTU (ADR-012).
+# Son los únicos que puede haber en el repositorio.
+89890001K  Especificaciones de la huella v0.1.2 y del QR v0.5.0
+89890002E  Especificaciones de la firma v0.1.5 (ejemploRegistro.xml)
+89890001Z  Servicio de validación no VERI*FACTU v0.2: ejemplo de NIF mal formado
