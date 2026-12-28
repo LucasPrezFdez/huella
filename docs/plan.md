@@ -30,7 +30,7 @@ Comprobar que el proyecto se puede hacer antes de escribir código. Lista comple
 
 **Entregables:**
 
-- Proyecto Spring Boot con sus módulos, Flyway y Docker Compose (aplicación, PostgreSQL y Keycloak).
+- Proyecto Spring Boot con sus módulos, Flyway y Docker Compose (aplicación y PostgreSQL).
 - Empresas, usuarios con rol por empresa, clientes, productos, series y facturas del subconjunto fiscal del M0 (punto 5): F1, F2, y R1, R4 y R5 por diferencias.
 - La empresa activa, siempre visible, y el aviso de que la instalación lleva varias empresas (art. 2.d de la orden).
 - Cálculo de bases, cuotas de IVA, retenciones y totales, con un catálogo de tipos de IVA con fechas de vigencia.
@@ -65,7 +65,9 @@ Comprobar que el proyecto se puede hacer antes de escribir código. Lista comple
 - El XML de todos los registros de los tests valida contra `SuministroLR.xsd`.
 - La URL del QR que genera huella para la factura de ejemplo de la especificación del QR coincide con la oficial, y el cotejo público de pruebas responde «Encontrada». Es un test que se lanza a mano, porque depende de la red.
 
-## M3 · Envío a la AEAT
+## M3 · Envío a la AEAT (versión 1.1.0)
+
+Va después de la 1.0.0 ([recorte](m1/recorte-v1.md)).
 
 **Entregables:**
 
@@ -88,15 +90,15 @@ Comprobar que el proyecto se puede hacer antes de escribir código. Lista comple
 
 **Entregables:**
 
-- Aplicación Angular: inicio de sesión con Keycloak, facturas, clientes, libro de facturas emitidas, auditoría y estado de los envíos.
-- Demo desplegada en un proveedor de nube (ADR-010), con datos de ejemplo y un usuario por rol, contra el simulador de la AEAT.
+- Aplicación Angular: inicio de sesión, facturas, clientes, libro de facturas emitidas y auditoría.
+- Demo desplegada en un proveedor de nube (ADR-010), con datos de ejemplo y un usuario por rol. No envía los registros.
 - README en inglés y en castellano con «pruébalo en un minuto», diagrama C4 y enlace a la OpenAPI.
 - Versión 1.0.0 publicada.
 - Artículo técnico.
 
 **Criterios de cierre:**
 
-- Test de Playwright del flujo completo: emitir, descargar el PDF y ver el registro aceptado.
+- Test de Playwright del flujo completo: emitir, descargar el PDF y ver su registro.
 - 0 errores graves de accesibilidad con axe.
 - Desde el README se entra en la demo con un usuario de prueba en menos de un minuto.
 
@@ -116,4 +118,5 @@ Comprobar que el proyecto se puede hacer antes de escribir código. Lista comple
 | 010 | Despliegue de la demo | M4 |
 | 011 | Licencia | M4 |
 | 012 | Datos del productor y del emisor. *Propuesta el 14-12-2026:* [el productor por configuración, las empresas en la base de datos, solo los NIF de ejemplo de la AEAT y ninguna declaración responsable](adr/012-datos-del-productor-y-del-emisor.md) | M1 |
+| 014 | Inicio de sesión. *Aceptada el 28-12-2026:* [Spring Security con los usuarios en la base de datos](adr/014-inicio-de-sesion-con-spring-security.md) | M1 |
 | 013 | Cadena por empresa, número de instalación, `IndicadorMultiplesOT` y reinicios de la demo | M2 |
