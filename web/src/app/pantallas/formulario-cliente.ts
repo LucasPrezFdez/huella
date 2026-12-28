@@ -1,0 +1,53 @@
+import { Component, inject, input, linkedSignal, output } from '@angular/core';
+import { Api } from '../comun/api';
+import { Campo } from '../comun/campo';
+import { formulario } from '../comun/formulario';
+import { Cliente } from '../comun/tipos';
+
+@Component({
+  selector: 'h-formulario-cliente',
+  imports: [Campo],
+  template: `
+    <form novalidate (submit)="$event.preventDefault(); guardar()">
+      <h-campo etiqueta="NIF" [obligatorio]="true" [(valor)]="nif" [error]="form.errores()['nif']" />
+      <h-campo etiqueta="Nombre o razón social" [obligatorio]="true" [maximo]="120" [(valor)]="nombre" [error]="form.errores()['nombre']" />
+      <h-campo etiqueta="Domicilio" [obligatorio]="true" [maximo]="200" [(valor)]="domicilio" [error]="form.errores()['domicilio']" />
+      <div class="dos">
+        <h-campo etiqueta="Código postal" [obligatorio]="true" [maximo]="5" [(valor)]="codigoPostal" [error]="form.errores()['codigoPostal']" />
+        <h-campo etiqueta="Municipio" [obligatorio]="true" [maximo]="80" [(valor)]="municipio" [error]="form.errores()['municipio']" />
+      </div>
+      <div class="botones">
+        <button class="boton principal" [disabled]="form.enviando()">Guardar cliente</button>
+        <button type="button" class="boton" (click)="cancelado.emit()">Volver</button>
+      </div>
+    </form>
+  `,
+  styles: `form { display: grid; gap: 1rem; } .dos { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }`,
+})
+export class FormularioCliente {
+  private readonly api = inject(Api);
+  protected readonly form = formulario();
+
+  /** El cliente que se cambia, o `null` si es nuevo. */
+  readonly cliente = input<Cliente | null>(null);
+  readonly guardado = output<Cliente>();
+  readonly cancelado = output<void>();
+
+  protected readonly nif = linkedSignal(() => this.cliente()?.nif ?? '');
+  protected readonly nombre = linkedSignal(() => this.cliente()?.nombre ?? '');
+  protected readonly domicilio = linkedSignal(() => this.cliente()?.domicilio ?? '');
+  protected readonly codigoPostal = linkedSignal(() => this.cliente()?.codigoPostal ?? '');
+  protected readonly municipio = linkedSignal(() => this.cliente()?.municipio ?? '');
+
+  protected guardar(): Promise<void> {
+    return this.form.enviar(async () => {
+      const datos = {
+        nif: this.nif(), nombre: this.nombre(), domicilio: this.domicilio(), codigoPostal: this.codigoPostal().trim(), municipio: this.municipio(),
+      };
+      const anterior = this.cliente();
+      this.guardado.emit(
+        anterior ? await this.api.cambiar<Cliente>(`/clientes/${anterior.id}`, datos) : await this.api.crear<Cliente>('/clientes', datos),
+      );
+    });
+  }
+}

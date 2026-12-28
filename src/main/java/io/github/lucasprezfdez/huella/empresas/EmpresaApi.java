@@ -22,10 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/empresas/{empresaId}")
 class EmpresaApi {
 
-    record EmpresaVista(UUID id, String nif, String razonSocial, String domicilio, String codigoPostal, String municipio) {
+    record EmpresaVista(UUID id, String nif, String razonSocial, String domicilio, String codigoPostal, String municipio,
+            String numeroInstalacion) {
 
         static EmpresaVista de(Empresa e) {
-            return new EmpresaVista(e.getId(), e.getNif().valor(), e.getRazonSocial(), e.getDomicilio(), e.getCodigoPostal(), e.getMunicipio());
+            return new EmpresaVista(e.getId(), e.getNif().valor(), e.getRazonSocial(), e.getDomicilio(), e.getCodigoPostal(), e.getMunicipio(),
+                    e.getNumeroInstalacion());
         }
     }
 

@@ -29,3 +29,11 @@ test-results/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Interfaz
+node_modules/
+web/dist/
+web/.angular/
+web/capturas/
+web/playwright-report/
+web/test-results/
