@@ -115,6 +115,9 @@ jobs:
       - name: Entrar, emitir una factura y descargar su PDF
         run: node scripts/probar-compose.mjs
 
+      - name: Ensayar la demo pública con sus mismos límites
+        run: bash scripts/demo/ensayar.sh "$(docker compose images -q huella)"
+
       - name: Recorrer la interfaz con Playwright y axe
         working-directory: web
         run: |
