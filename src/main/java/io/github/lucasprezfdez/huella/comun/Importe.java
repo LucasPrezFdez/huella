@@ -8,8 +8,8 @@ import java.math.RoundingMode;
 /** Dinero en euros, siempre con dos decimales. Su texto es el mismo en la API, el XML, el QR y la huella (ADR-006). */
 public record Importe(BigDecimal valor) implements Comparable<Importe> {
 
-    public static final Importe CERO = new Importe(BigDecimal.ZERO);
     private static final BigDecimal LIMITE = new BigDecimal("1000000000000"); // 12 enteros, como ImporteSgn12.2Type
+    public static final Importe CERO = new Importe(BigDecimal.ZERO);
 
     /** Falla si sobran decimales: ningún importe se redondea sin que alguien lo pida. */
     public Importe {

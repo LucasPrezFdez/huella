@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.stream.IntStream;
+import net.jqwik.api.Arbitraries;
+import net.jqwik.api.Arbitrary;
+import net.jqwik.api.Combinators;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
-import net.jqwik.api.constraints.Chars;
-import net.jqwik.api.constraints.IntRange;
+import net.jqwik.api.Provide;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -47,34 +49,70 @@ class NifTest {
     }
 
     @Property
-    void cadaNumeroTieneUnSoloCaracterDeControl(@ForAll @Chars({'X', 'Y', 'Z', 'K', 'L', 'M', '0', '5', '9'}) char primero,
-            @ForAll @IntRange(max = 9_999_999) int numero) {
-        assertThat(controlesValidos(primero, numero, 'A', 'Z')).isEqualTo(1);
+    void cadaNumeroTieneUnSoloCaracterDeControl(@ForAll("personas") SinControl nif) {
+        assertThat(nif.controlesValidos('A', 'Z')).isEqualTo(1);
     }
 
     @Property
-    void cadaSociedadTieneUnSoloCaracterDeControl(
-            @ForAll @Chars({'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'U', 'V'}) char forma,
-            @ForAll @IntRange(max = 9_999_999) int numero) {
-        assertThat(controlesValidos(forma, numero, '0', '9')).isEqualTo(1);
-        assertThat(controlesValidos(forma, numero, 'A', 'Z')).isZero();
+    void cadaSociedadTieneUnSoloCaracterDeControl(@ForAll("sociedades") SinControl nif) {
+        assertThat(nif.controlesValidos('0', '9')).isEqualTo(1);
+        assertThat(nif.controlesValidos('A', 'Z')).isZero();
     }
 
     @Property
-    void lasEntidadesLlevanLetraDeControl(@ForAll @Chars({'N', 'P', 'Q', 'R', 'S', 'W'}) char forma,
-            @ForAll @IntRange(max = 9_999_999) int numero) {
-        assertThat(controlesValidos(forma, numero, 'A', 'J')).isEqualTo(1);
-        assertThat(controlesValidos(forma, numero, '0', '9')).isZero();
+    void lasEntidadesLlevanLetraDeControl(@ForAll("entidades") SinControl nif) {
+        assertThat(nif.controlesValidos('A', 'J')).isEqualTo(1);
+        assertThat(nif.controlesValidos('0', '9')).isZero();
     }
 
-    private static long controlesValidos(char primero, int numero, char desde, char hasta) {
-        return IntStream.rangeClosed(desde, hasta).filter(control -> {
-            try {
-                new Nif(primero + "%07d".formatted(numero) + (char) control);
-                return true;
-            } catch (NifNoValido e) {
-                return false;
-            }
-        }).count();
+    @Property
+    void TEMPORAL_queImprimeJqwikAlFallar(@ForAll("personas") SinControl nif) {
+        assertThat(nif.controlesValidos('A', 'Z')).isEqualTo(2);
+    }
+
+    @Provide
+    Arbitrary<SinControl> personas() {
+        return conPrimero("0123456789XYZKLM");
+    }
+
+    @Provide
+    Arbitrary<SinControl> sociedades() {
+        return conPrimero("ABCDEFGHJUV");
+    }
+
+    @Provide
+    Arbitrary<SinControl> entidades() {
+        return conPrimero("NPQRSW");
+    }
+
+    private static Arbitrary<SinControl> conPrimero(String primeros) {
+        return Combinators.combine(Arbitraries.chars().with(primeros), Arbitraries.integers().between(0, 9_999_999))
+                .as(SinControl::new);
+    }
+
+    /** Un NIF sin su último carácter. No es un record para que jqwik no enseñe sus campos en el log público de la CI. */
+    static final class SinControl {
+
+        private final String cuerpo;
+
+        SinControl(char primero, int numero) {
+            cuerpo = primero + "%07d".formatted(numero);
+        }
+
+        long controlesValidos(char desde, char hasta) {
+            return IntStream.rangeClosed(desde, hasta).filter(control -> {
+                try {
+                    new Nif(cuerpo + (char) control);
+                    return true;
+                } catch (NifNoValido e) {
+                    return false;
+                }
+            }).count();
+        }
+
+        @Override
+        public String toString() {
+            return "NIF oculto";
+        }
     }
 }
