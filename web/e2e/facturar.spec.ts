@@ -83,7 +83,7 @@ test('rectificar una factura y anular otra', async ({ page }) => {
   await expect(page.getByLabel('IVA', { exact: true })).toHaveValue('21');
   await page.getByLabel('Cantidad').fill('-0,5');
   await page.getByRole('button', { name: 'Guardar y revisar' }).click();
-  await expect(page.getByText('−12,10 €')).toBeVisible();
+  await expect(page.getByRole('article', { name: 'La factura' }).getByText('−12,10 €')).toBeVisible();
   await page.getByRole('button', { name: 'Emitir', exact: true }).click();
   await page.getByRole('button', { name: 'Emitir factura' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/RS-\d{4}-\d{6}/);
