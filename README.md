@@ -8,6 +8,26 @@ Es un proyecto de portfolio. Lo que quiero demostrar es cómo se construye softw
 
 **Estado:** en desarrollo, en el M1, el núcleo de facturación. Ver el [plan](docs/plan.md).
 
+## Pruébalo
+
+Solo hace falta Docker:
+
+```sh
+git clone https://github.com/LucasPrezFdez/huella.git
+cd huella
+docker compose up --build
+```
+
+Cuando arranque, la API está en <http://localhost:8080/api-docs>. Hay dos empresas de ejemplo y un usuario por rol, todos con la contraseña `prueba-huella`:
+
+| Usuario | Rol |
+|---|---|
+| `admin@ejemplo.test` | Administrador en las dos empresas |
+| `facturacion@ejemplo.test` | Facturación en una y consulta en la otra |
+| `consulta@ejemplo.test` | Consulta en las dos |
+
+La demo solo admite los NIF de ejemplo de la AEAT: no escribas uno real. `docker compose down -v` borra los datos.
+
 ## Documentación
 
 | Documento | Qué contiene |

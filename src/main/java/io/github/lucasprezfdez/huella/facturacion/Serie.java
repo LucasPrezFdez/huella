@@ -26,7 +26,7 @@ public class Serie {
     protected Serie() {
     }
 
-    Serie(UUID empresaId, String codigo, Tipo tipo) {
+    public Serie(UUID empresaId, String codigo, Tipo tipo) {
         this.id = UUID.randomUUID();
         this.empresaId = empresaId;
         this.codigo = codigo;

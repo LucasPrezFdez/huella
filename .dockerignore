@@ -1,0 +1,7 @@
+*
+!.mvn
+!mvnw
+!pom.xml
+!scripts/nif-permitidos.txt
+!m0/aeat/esquemas
+!src/main

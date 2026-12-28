@@ -75,3 +75,26 @@ jobs:
           path: target/openapi.json
           if-no-files-found: ignore
           retention-days: 7
+
+  compose:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Levantar la demo desde un clon limpio
+        run: docker compose up --build --detach --wait --wait-timeout 240
+
+      - name: Entrar, emitir una factura y descargar su PDF
+        run: node scripts/probar-compose.mjs
+
+      - name: Log de la aplicación
+        if: failure()
+        run: docker compose logs --no-color --tail 150
