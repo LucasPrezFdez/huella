@@ -109,7 +109,9 @@ td a:not(.boton) { font-weight: 550; }
 @media (max-width: 40rem) {
   .solo-ancho { display: none; }
   .solo-movil { display: block; }
-  th, td { padding-inline: 0.75rem; }
+  th, td { padding-inline: 0.5rem; }
+  th:first-child, td:first-child { padding-left: 0.75rem; }
+  th:last-child, td:last-child { padding-right: 0.75rem; }
   .tabla table { font-size: 0.9375rem; }
   .datos { grid-template-columns: 1fr; gap: 0; }
   .datos dd { margin-bottom: 0.6rem; }
