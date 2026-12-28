@@ -25,6 +25,10 @@ for (const [nombre, ancho, tema] of [['escritorio', 1360, 'light'], ['oscuro', 1
       await page.getByRole('link', { name: enlace, exact: true }).click();
       await expect(page.getByRole('heading', { name: titulo, level: 1, exact: true })).toBeVisible();
       await expect(page.getByText('Cargando…')).toHaveCount(0);
+      if (movil) {
+        const cortadas = await page.locator('.tabla').evaluateAll((t) => t.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.getAttribute('aria-label')));
+        expect(cortadas, `tablas que no caben en ${enlace}`).toEqual([]);
+      }
       await revisar(page);
       await foto(enlace.toLowerCase().replaceAll(' ', '-').replace('í', 'i'));
     }
