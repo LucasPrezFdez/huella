@@ -1,0 +1,88 @@
+name: Demo
+
+# Despliega la demo pública y mide lo que tarda en entrar la primera visita. Solo a mano: ver docs/demo.md
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo
+
+env:
+  REGION: europe-west1
+  PROYECTO: ${{ vars.GCP_PROYECTO }}
+
+jobs:
+  desplegar:
+    name: Desplegar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # para identificarse en Google sin claves
+    outputs:
+      url: ${{ steps.publicar.outputs.url }}
+    steps:
+      - name: Comprobar que Google Cloud está preparado
+        env:
+          NUMERO: ${{ vars.GCP_PROYECTO_NUMERO }}
+        run: '[ -n "$PROYECTO" ] && [ -n "$NUMERO" ] || { echo "::error::Faltan las variables GCP_PROYECTO y GCP_PROYECTO_NUMERO. Ver docs/demo.md"; exit 1; }'
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construir y ensayar la imagen
+        run: |
+          docker build -t huella-demo .
+          bash scripts/demo/ensayar.sh huella-demo
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/${{ vars.GCP_PROYECTO_NUMERO }}/locations/global/workloadIdentityPools/github/providers/huella
+          service_account: huella-despliegue@${{ vars.GCP_PROYECTO }}.iam.gserviceaccount.com
+
+      - name: Publicar
+        id: publicar
+        run: |
+          imagen="$REGION-docker.pkg.dev/$PROYECTO/huella/huella:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker tag huella-demo "$imagen"
+          docker push --quiet "$imagen"
+          # Una sola instancia: la sesión y el freno de intentos viven en su memoria (ADR-014).
+          gcloud run deploy huella --project="$PROYECTO" --region="$REGION" --image="$imagen" --quiet \
+            --service-account="huella-demo@$PROYECTO.iam.gserviceaccount.com" \
+            --min-instances=0 --max-instances=1 --cpu=1 --memory=1Gi --cpu-boost --cpu-throttling \
+            --startup-probe=httpGet.path=/actuator/health/readiness,httpGet.port=8080,periodSeconds=1,timeoutSeconds=1,failureThreshold=180 \
+            --set-env-vars=SPRING_PROFILES_ACTIVE=ejemplo,SERVER_FORWARD_HEADERS_STRATEGY=native,SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5,SPRING_DATASOURCE_USERNAME=huella_app,SPRING_FLYWAY_USER=huella_owner \
+            --set-secrets=SPRING_DATASOURCE_URL=huella-bd-url:latest,SPRING_FLYWAY_URL=huella-bd-url:latest,SPRING_DATASOURCE_PASSWORD=huella-bd-app:latest,SPRING_FLYWAY_PASSWORD=huella-bd-owner:latest
+          url=$(gcloud run services describe huella --project="$PROYECTO" --region="$REGION" --format='value(status.url)')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "La demo está en $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Entrar con la demo recién desplegada
+        env:
+          DEMO: ${{ steps.publicar.outputs.url }}
+        run: node scripts/demo/medir.mjs "$DEMO"
+
+  medir:
+    name: Medir en frío
+    needs: desplegar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Esperar a que se apague y entrar en menos de un minuto
+        env:
+          DEMO: ${{ needs.desplegar.outputs.url }}
+        run: |
+          sleep 1500 # Cloud Run la apaga como mucho a los 15 minutos sin visitas, y Neon a los 5
+          node scripts/demo/medir.mjs "$DEMO" 60 | tee medida.txt
+          { echo '```'; cat medida.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
