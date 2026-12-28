@@ -1,4 +1,4 @@
-package io.github.lucasprezfdez.huella.prototipo;
+package io.github.lucasprezfdez.prototipo;
 
 import java.time.LocalDate;
 import java.util.UUID;
