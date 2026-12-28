@@ -70,6 +70,7 @@ test('crear un usuario, entrar con él y cambiar su contraseña', async ({ page 
   await page.getByRole('button', { name: 'Salir' }).click();
 
   const conClave = async (clave: string) => {
+    await expect(page.getByRole('heading', { name: 'Entrar en huella' })).toBeVisible(); // al salir, Ajustes tarda en irse
     await page.getByLabel('Correo').fill(correo);
     await page.getByLabel('Contraseña').fill(clave);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
