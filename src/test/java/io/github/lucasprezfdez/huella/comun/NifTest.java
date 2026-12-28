@@ -65,11 +65,6 @@ class NifTest {
         assertThat(nif.controlesValidos('0', '9')).isZero();
     }
 
-    @Property
-    void TEMPORAL_queImprimeJqwikAlFallar(@ForAll("personas") SinControl nif) {
-        assertThat(nif.controlesValidos('A', 'Z')).isEqualTo(2);
-    }
-
     @Provide
     Arbitrary<SinControl> personas() {
         return conPrimero("0123456789XYZKLM");
