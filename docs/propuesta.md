@@ -1,6 +1,6 @@
 # Propuesta
 
-Fecha: 25-11-2026. Revisada el 14-12-2026 con los resultados del M0.
+Fecha: 25-11-2026. Revisada el 14-12-2026 con los resultados del M0 y el 28-12-2026 con el [recorte de la 1.0.0](m1/recorte-v1.md): el envío y la subsanación pasan a la 1.1.0.
 
 ## Problema
 
@@ -52,15 +52,15 @@ Cada usuario tiene un rol en cada empresa a la que pertenece.
 - Facturas completas (F1), simplificadas (F2) y rectificativas por diferencias (R1, R4 y R5), con varios tipos de IVA por factura (21, 10 y 4 %) y retención de IRPF del 15 o el 7 %. El detalle está en el punto 5 de [`m0-validacion.md`](m0-validacion.md).
 - Numeración correlativa sin huecos por serie.
 - Un registro de alta por cada factura y uno de anulación por cada anulación, con su huella encadenada en una cadena por empresa. Antes de generar cada registro se comprueba el anterior. En modo VERI\*FACTU es voluntario (art. 3 de la orden), pero se hace igual.
-- Subsanación de los registros que la AEAT rechaza o acepta con errores.
 - La empresa activa, siempre visible, y un aviso de que la instalación lleva varias empresas (art. 2.d de la orden).
-- PDF de la factura con el código QR y la leyenda «Factura verificable en la sede electrónica de la AEAT».
-- Envío de los registros a un simulador del servicio de la AEAT, construido a partir de su documentación, con control de flujo y tratamiento de cada respuesta. Sin certificado no se envía al entorno real ([ADR-002](adr/002-entorno-de-pruebas-y-simulador.md)).
+- PDF de la factura con el código QR y la marca «Demostración. Sin validez fiscal». Sin envío no puede llevar la leyenda de factura verificable.
+- *(1.1.0)* Envío de los registros a un simulador del servicio de la AEAT, construido a partir de su documentación, con control de flujo y tratamiento de cada respuesta. Sin certificado no se envía al entorno real ([ADR-002](adr/002-entorno-de-pruebas-y-simulador.md)).
 - Libro de facturas emitidas, exportable a CSV.
 - Registro de auditoría de cada acción de los usuarios.
 
 **Después:**
 
+- Versión 1.1.0: envío y subsanación de los registros.
 - Panel con lo facturado por mes y el IVA repercutido por trimestre.
 - Facturas recurrentes y envío de la factura por email.
 - Consulta de los registros enviados a la AEAT (servicio de consulta).
@@ -104,12 +104,12 @@ Es provisional: cada elección se confirma con su ADR (ver [`plan.md`](plan.md))
 | API | REST con OpenAPI | Contrato para el front-end y para los tests | GraphQL |
 | Base de datos | PostgreSQL y Flyway | Transacciones, bloqueo de fila, Row-Level Security y migraciones versionadas | MariaDB |
 | Acceso a datos | jOOQ o Spring Data JPA | SQL explícito para los bloqueos, o lo más habitual en empresa | — |
-| Autenticación | Keycloak (OIDC) y Spring Security | Es el estándar de empresa. La aplicación no guarda contraseñas | Spring Authorization Server, Auth0 |
+| Autenticación | Spring Security, con los usuarios en la base de datos ([ADR-014](adr/014-inicio-de-sesion-con-spring-security.md)) | Un contenedor menos que mantener | Keycloak |
 | SOAP | Cliente generado desde el WSDL | El servicio de la AEAT es SOAP 1.1 | Spring Web Services o Apache CXF |
 | PDF y QR | Apache PDFBox u OpenPDF, y ZXing | Libres | — |
 | Front-end | Angular | Ya lo he usado y lo piden las consultoras | React |
 | Tests | JUnit 5, Testcontainers, WireMock, jqwik y Playwright | Base de datos real en los tests, AEAT simulada, tests de propiedades y de extremo a extremo | — |
-| Local | Docker Compose: aplicación, PostgreSQL, Keycloak y simulador de la AEAT | Todo arranca con un comando | — |
+| Local | Docker Compose: aplicación y PostgreSQL | Todo arranca con un comando | — |
 | CI/CD | GitHub Actions e imagen en GitHub Container Registry | Ya lo he usado | — |
 | Observabilidad | Actuator, Micrometer y logs en JSON | Métricas de los envíos y de la latencia | OpenTelemetry |
 

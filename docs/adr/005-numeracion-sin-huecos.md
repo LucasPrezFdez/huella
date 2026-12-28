@@ -97,9 +97,8 @@ Opción elegida: **C con S2: un contador por serie y año, incrementado con una 
     - de pruebas, con el prefijo `PRU` (FAQ nº 10).
 
     R5 va aparte de R1 y R4 porque es una simplificada y el art. 7.1.a separa en cada año natural las simplificadas de las completas. Es una interpretación nuestra: ninguna fuente lo dice.
-- **Encaje con el bloqueo de la cadena (M2):**
-  - En el M1 cada emisión toma un solo bloqueo: la fila de su contador. Dos series de la misma empresa emiten en paralelo.
-  - En el M2 la transacción que emite bloquea primero la cabeza de la cadena de la empresa (`SELECT … FOR UPDATE`, ADR-013) y después el contador.
+- **Encaje con el bloqueo de la cadena:**
+  - Desde el M1, la transacción que emite bloquea primero la cabeza de la cadena de la empresa (`SELECT … FOR UPDATE`, ADR-013) y después el contador.
   - **El orden es fijo para todo el código:** 1) la cabeza de la cadena; 2) el contador de la serie; 3) las filas de facturas ya emitidas, como la rectificada. Nadie pide un bloqueo de un nivel anterior cuando ya tiene uno posterior. Es la regla de la documentación de PostgreSQL contra los interbloqueos: «acquire locks on multiple objects in a consistent order».
   - Con la cabeza bloqueada, las emisiones de una empresa van de una en una, también en series distintas. El contador ya no compite, pero sigue numerando.
   - Una anulación (M2) no consume número: bloquea la cabeza de la cadena y, si hace falta, la factura.
@@ -110,10 +109,10 @@ Opción elegida: **C con S2: un contador por serie y año, incrementado con una 
 
 - Bien, porque no hay huecos ni por errores ni por caídas: el número y la factura se confirman o se deshacen juntos.
 - Bien, porque las emisiones concurrentes de una serie esperan en cola, sin errores ni reintentos.
-- Bien, porque dos empresas nunca se esperan, y el M2 solo añade un bloqueo antes del contador, sin cambiarlo.
+- Bien, porque dos empresas nunca se esperan, y el M2 no cambia los bloqueos: la cabeza de la cadena se bloquea desde el M1.
 - Bien, porque con el año en la serie `NumSerieFactura` no se repite nunca para un emisor.
 - Bien, porque el número y la fecha de expedición avanzan juntos, como pide V0333-22.
-- Mal, porque las emisiones de una serie van de una en una mientras dura la transacción, y en el M2 las de toda la empresa. Para una pyme sobra; el test de 50 hilos lo mide.
+- Mal, porque las emisiones de una serie van de una en una mientras dura la transacción, y también las de toda la empresa, por el bloqueo de la cabeza. Para una pyme sobra; el test de 50 hilos lo mide.
 - Mal, porque cada emisión reescribe la misma fila, que deja versiones muertas hasta que pasa el *vacuum*. A este volumen no importa.
 - Mal, porque no se pueden emitir facturas con una fecha de expedición atrasada. Es a propósito.
 - Mal, porque es más estricto que la norma: la DGT admite huecos justificados. Es justo lo que el proyecto quiere demostrar.
@@ -129,7 +128,7 @@ Tests con Testcontainers, contra PostgreSQL real:
 - **50 hilos emiten 1000 facturas en la misma serie.** Al final, `count(*) = max(numero) = count(DISTINCT numero) = 1000` para esa serie y ese año.
 - **Lo mismo con fallos inyectados:** una de cada diez emisiones lanza una excepción después de tomar el número. Sigue sin haber huecos. Es lo que una secuencia no aguanta.
 - **Dos series de la misma empresa a la vez:** cada una va de 1 a n, sin huecos ni repetidos.
-- **Dos empresas sin esperarse:** una transacción de la empresa A toma su contador y no confirma. La empresa B emite con `SET LOCAL lock_timeout = '1s'` y termina bien. En el M2 se repite con la cabeza de la cadena.
+- **Dos empresas sin esperarse:** una transacción de la empresa A toma su contador y no confirma. La empresa B emite con `SET LOCAL lock_timeout = '1s'` y termina bien. Se repite con la cabeza de la cadena.
 - **Cambio de año** con el reloj simulado: la última de 2026 es `F-2026-…` y la primera de 2027 es `F-2027-000001`.
 - **Reloj hacia atrás:** si el reloj retrocede un día, la emisión falla y no consume número.
 - **Anular no libera el número:** después de anular, la siguiente factura lleva el número siguiente.

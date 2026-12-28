@@ -23,6 +23,7 @@ Este registro recoge las decisiones de arquitectura de huella, en español y con
 | 005 | Numeración sin huecos: un contador por serie y año en la transacción que emite, con el año en la serie | M1 | propuesta (14-12-2026) | [005-numeracion-sin-huecos.md](005-numeracion-sin-huecos.md) |
 | 006 | Redondeo de importes: `BigDecimal` y `HALF_UP` al céntimo, por línea y por tipo de IVA, y siempre dos decimales | M1 | propuesta (14-12-2026) | [006-redondeo-de-importes.md](006-redondeo-de-importes.md) |
 | 007–011 | Ver [`plan.md`](../plan.md#decisiones-pendientes-futuros-adrs) | M2–M4 | pendiente | — |
+| 014 | Inicio de sesión: Spring Security con sesión en el servidor y los usuarios en la base de datos. Sustituye la parte de autenticación del 001 | M1 | aceptada (28-12-2026) | [014-inicio-de-sesion-con-spring-security.md](014-inicio-de-sesion-con-spring-security.md) |
 | 012 | Datos del productor y del emisor: el productor por configuración, las empresas en la base de datos, solo los NIF de ejemplo de la AEAT y ninguna declaración responsable | M1 | propuesta (14-12-2026) | [012-datos-del-productor-y-del-emisor.md](012-datos-del-productor-y-del-emisor.md) |
 | 013 | Ver [`plan.md`](../plan.md#decisiones-pendientes-futuros-adrs) | M2 | pendiente | — |
 

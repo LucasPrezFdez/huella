@@ -1,6 +1,6 @@
 # Recorte para llegar antes a la versión 1
 
-Fecha: 28-12-2026. **Propuesta sin decidir.** No cambia ningún documento: el [plan](../plan.md) y el [ADR-001](../adr/001-arquitectura-y-stack.md) siguen vigentes hasta que yo decida.
+Fecha: 28-12-2026. **Aceptadas las dos decisiones ese mismo día.** La segunda está en el [ADR-014](../adr/014-inicio-de-sesion-con-spring-security.md). Este documento queda como la propuesta original.
 
 ## Qué se propone
 

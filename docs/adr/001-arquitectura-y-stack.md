@@ -1,6 +1,6 @@
 # ADR-001 · Arquitectura y stack: monolito modular en Java 25 y Spring Boot, PostgreSQL, Angular fino y Keycloak solo para autenticar
 
-- **Estado:** aceptada el 14-12-2026
+- **Estado:** aceptada el 14-12-2026. La parte de autenticación está sustituida por el [ADR-014](014-inicio-de-sesion-con-spring-security.md)
 - **Fecha:** 14-12-2026, al cerrar el punto 7 del M0
 - **Deciden:** el usuario y el asistente
 
