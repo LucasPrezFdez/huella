@@ -1,4 +1,4 @@
-package io.github.lucasprezfdez.huella.prototipo;
+package io.github.lucasprezfdez.prototipo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,10 +25,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest(properties = "spring.flyway.locations=classpath:db/prototipo")
-abstract class NumeracionPrototipoTest extends PostgresDePrueba {
+abstract class NumeracionPrototipoTest {
+
+    private static final PostgreSQLContainer POSTGRES = PostgresDePrueba.arrancar();
+
+    @DynamicPropertySource
+    static void conexion(DynamicPropertyRegistry registro) {
+        PostgresDePrueba.conectar(POSTGRES, registro);
+    }
+
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 28);
     private static final int HILOS = 50;

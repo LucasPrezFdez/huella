@@ -1,4 +1,4 @@
-package io.github.lucasprezfdez.huella.prototipo;
+package io.github.lucasprezfdez.prototipo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 

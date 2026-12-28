@@ -39,7 +39,7 @@ class ArquitecturaTest {
     /** Control: el prototipo usa JdbcClient fuera de los paquetes permitidos, así que la regla tiene que saltar. */
     @Test
     void laReglaDetectaUnUsoProhibido() {
-        JavaClasses prototipo = new ClassFileImporter().importPackages(BASE + ".prototipo");
+        JavaClasses prototipo = new ClassFileImporter().importPackages("io.github.lucasprezfdez.prototipo");
         assertThatThrownBy(() -> JDBC_SOLO_DONDE_TOCA.check(prototipo)).isInstanceOf(AssertionError.class)
                 .hasMessageContaining("EmisorJdbc");
     }

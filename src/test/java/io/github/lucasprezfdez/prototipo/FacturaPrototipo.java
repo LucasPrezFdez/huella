@@ -1,4 +1,4 @@
-package io.github.lucasprezfdez.huella.prototipo;
+package io.github.lucasprezfdez.prototipo;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

@@ -1,0 +1,6 @@
+# Datos de ejemplo: el productor y los NIF son los de los ejemplos de la AEAT (ADR-012).
+huella:
+  solo-nif-de-ejemplo: true
+  productor:
+    nombre-razon: CERTIFICADO UNO TELEMATICAS
+    nif: 89890001K

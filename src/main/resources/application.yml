@@ -7,3 +7,29 @@ spring:
       ddl-auto: validate # el esquema lo crea Flyway
   flyway:
     default-schema: huella
+  mvc:
+    problemdetails:
+      enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: true
+        same-site: strict
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  pattern:
+    correlation: "[empresa=%X{empresa:-}] "
