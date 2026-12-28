@@ -115,8 +115,8 @@ Va después de la 1.0.0 ([recorte](m1/recorte-v1.md)).
 | 007 | Inmutabilidad de los registros en la base de datos. *Propuesta el 28-12-2026:* [permisos, un trigger y un sello interno encadenado](adr/007-inmutabilidad-de-los-registros.md) | M2 |
 | 008 | Cliente SOAP y gestión del certificado | M3 |
 | 009 | Outbox y planificación de los envíos | M3 |
-| 010 | Despliegue de la demo | M4 |
-| 011 | Licencia | M4 |
+| 010 | Despliegue de la demo. *Propuesta el 28-12-2026:* [Cloud Run con PostgreSQL en Neon](adr/010-despliegue-de-la-demo.md) | M4 |
+| 011 | Licencia. *Propuesta el 28-12-2026:* [MIT](adr/011-licencia.md) | M4 |
 | 012 | Datos del productor y del emisor. *Propuesta el 14-12-2026:* [el productor por configuración, las empresas en la base de datos, solo los NIF de ejemplo de la AEAT y ninguna declaración responsable](adr/012-datos-del-productor-y-del-emisor.md) | M1 |
 | 014 | Inicio de sesión. *Aceptada el 28-12-2026:* [Spring Security con los usuarios en la base de datos](adr/014-inicio-de-sesion-con-spring-security.md) | M1 |
 | 013 | Cadena por empresa, número de instalación, `IndicadorMultiplesOT` y reinicios de la demo. *Propuesta el 28-12-2026:* [una cadena por empresa y los indicadores calculados](adr/013-cadena-por-empresa.md) | M2 |
