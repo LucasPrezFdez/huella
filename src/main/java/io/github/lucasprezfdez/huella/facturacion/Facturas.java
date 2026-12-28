@@ -1,6 +1,8 @@
 package io.github.lucasprezfdez.huella.facturacion;
 
 import jakarta.persistence.LockModeType;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,12 @@ interface Facturas extends JpaRepository<Factura, UUID> {
                  OR lower(coalesce(f.clienteNombre, '')) LIKE lower(concat('%', :texto, '%')))
              ORDER BY f.creada DESC, f.id""")
     Page<Factura> buscar(Factura.Estado estado, String texto, Pageable pagina);
+
+    @Query("""
+            SELECT DISTINCT f FROM Factura f JOIN FETCH f.lineas
+             WHERE f.estado IN (EMITIDA, ANULADA) AND f.fechaExpedicion BETWEEN :desde AND :hasta
+             ORDER BY f.fechaExpedicion, f.numSerie""")
+    List<Factura> expedidasEntre(LocalDate desde, LocalDate hasta);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Factura f WHERE f.id = :id")

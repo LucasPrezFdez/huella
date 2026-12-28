@@ -1,0 +1,2161 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "API de huella, un proyecto de demostración de facturación. No envía registros a la AEAT.\n\nLos importes van como texto con dos decimales. La sesión se abre con `POST /api/sesion` (formulario con `correo` y `clave`), y las escrituras llevan la cabecera `X-XSRF-TOKEN` con el valor de la cookie `XSRF-TOKEN`. Los errores son `application/problem+json`; los de validación llevan `errores: {campo: motivo}`.",
+    "title" : "huella",
+    "version" : "1"
+  },
+  "servers" : [ {
+    "url" : "/"
+  } ],
+  "paths" : {
+    "/api/empresas/{empresaId}" : {
+      "get" : {
+        "operationId" : "verEmpresa",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmpresaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Empresa" ]
+      },
+      "put" : {
+        "operationId" : "cambiarEmpresa",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosFiscales"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmpresaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Empresa" ]
+      }
+    },
+    "/api/empresas/{empresaId}/auditoria" : {
+      "get" : {
+        "operationId" : "listarAuditoria",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaEventoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Auditoria" ]
+      }
+    },
+    "/api/empresas/{empresaId}/clientes" : {
+      "get" : {
+        "operationId" : "listarClientes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "texto",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaClienteVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Clientes" ]
+      },
+      "post" : {
+        "operationId" : "crearClientes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosCliente"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Clientes" ]
+      }
+    },
+    "/api/empresas/{empresaId}/clientes/{clienteId}" : {
+      "get" : {
+        "operationId" : "verClientes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clienteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Clientes" ]
+      },
+      "put" : {
+        "operationId" : "cambiarClientes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clienteId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosCliente"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Clientes" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas" : {
+      "get" : {
+        "operationId" : "listarFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "estado",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "texto",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaFacturaResumen"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      },
+      "post" : {
+        "operationId" : "crearFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosFactura"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/calcular" : {
+      "post" : {
+        "operationId" : "calcularFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Cuenta"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TotalesVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}" : {
+      "get" : {
+        "operationId" : "verFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      },
+      "put" : {
+        "operationId" : "cambiarFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosFactura"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/anular" : {
+      "post" : {
+        "operationId" : "anularFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaResumen"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/descartar" : {
+      "post" : {
+        "operationId" : "descartarFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/emitir" : {
+      "post" : {
+        "operationId" : "emitirFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionVista"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaResumen"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/pdf" : {
+      "get" : {
+        "operationId" : "pdfFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/rectificar" : {
+      "post" : {
+        "operationId" : "rectificarFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevaRectificativa"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FacturaVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/libro" : {
+      "get" : {
+        "operationId" : "verLibro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasta",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Libro"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Libro" ]
+      }
+    },
+    "/api/empresas/{empresaId}/libro.csv" : {
+      "get" : {
+        "operationId" : "csvLibro",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasta",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Libro" ]
+      }
+    },
+    "/api/empresas/{empresaId}/productos" : {
+      "get" : {
+        "operationId" : "listarProductos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "texto",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaProductoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Productos" ]
+      },
+      "post" : {
+        "operationId" : "crearProductos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosProducto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductoVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/empresas/{empresaId}/productos/{productoId}" : {
+      "get" : {
+        "operationId" : "verProductos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "productoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Productos" ]
+      },
+      "put" : {
+        "operationId" : "cambiarProductos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "productoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DatosProducto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductoVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/empresas/{empresaId}/registros" : {
+      "get" : {
+        "operationId" : "listarRegistros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "facturaId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "pagina",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/components/schemas/Pageable"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaRegistroVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Registros" ]
+      }
+    },
+    "/api/empresas/{empresaId}/registros/verificacion" : {
+      "get" : {
+        "operationId" : "verificarRegistros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Resultado"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Registros" ]
+      }
+    },
+    "/api/empresas/{empresaId}/registros/{registroId}/xml" : {
+      "get" : {
+        "operationId" : "xmlRegistros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "registroId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Registros" ]
+      }
+    },
+    "/api/empresas/{empresaId}/series" : {
+      "get" : {
+        "operationId" : "listarSeries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SerieVista"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Series" ]
+      },
+      "post" : {
+        "operationId" : "crearSeries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevaSerie"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SerieVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Series" ]
+      }
+    },
+    "/api/empresas/{empresaId}/tipos-iva" : {
+      "get" : {
+        "operationId" : "tiposDeIvaProductos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dia",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TipoIvaVista"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Productos" ]
+      }
+    },
+    "/api/empresas/{empresaId}/usuarios" : {
+      "get" : {
+        "operationId" : "listarUsuarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UsuarioVista"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Usuarios" ]
+      },
+      "post" : {
+        "operationId" : "darUsuarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoAcceso"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/empresas/{empresaId}/usuarios/{usuarioId}" : {
+      "delete" : {
+        "operationId" : "quitarUsuarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "Usuarios" ]
+      },
+      "put" : {
+        "operationId" : "cambiarRolUsuarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "usuarioId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioDeRol"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Usuarios" ]
+      }
+    },
+    "/api/sesion" : {
+      "get" : {
+        "operationId" : "verSesion",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SesionVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Sesion" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "CambioDeRol" : {
+        "type" : "object",
+        "properties" : {
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "ADMINISTRADOR", "FACTURACION", "CONSULTA" ]
+          }
+        },
+        "required" : [ "rol" ]
+      },
+      "ClienteVista" : {
+        "type" : "object",
+        "properties" : {
+          "codigoPostal" : {
+            "type" : "string"
+          },
+          "domicilio" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "municipio" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Cuenta" : {
+        "type" : "object",
+        "properties" : {
+          "lineas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LineaDeCuenta"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "retencion" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "lineas", "retencion" ]
+      },
+      "DatosCliente" : {
+        "type" : "object",
+        "properties" : {
+          "codigoPostal" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{5}"
+          },
+          "domicilio" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "municipio" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "nif" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "nombre" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "codigoPostal", "domicilio", "municipio", "nif", "nombre" ]
+      },
+      "DatosFactura" : {
+        "type" : "object",
+        "properties" : {
+          "clienteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fechaOperacion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "lineas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NuevaLinea"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "motivo" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          },
+          "retencion" : {
+            "type" : "number"
+          },
+          "serieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "F1", "F2", "R1", "R4", "R5" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "lineas", "retencion", "serieId", "tipo" ]
+      },
+      "DatosFiscales" : {
+        "type" : "object",
+        "properties" : {
+          "codigoPostal" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{5}"
+          },
+          "domicilio" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "municipio" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "razonSocial" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "codigoPostal", "domicilio", "municipio", "razonSocial" ]
+      },
+      "DatosProducto" : {
+        "type" : "object",
+        "properties" : {
+          "claseIva" : {
+            "type" : "string",
+            "enum" : [ "GENERAL", "REDUCIDO", "SUPERREDUCIDO" ]
+          },
+          "nombre" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          },
+          "precio" : {
+            "type" : "number",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "claseIva", "nombre", "precio" ]
+      },
+      "DesgloseVista" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "cuota" : {
+            "type" : "string"
+          },
+          "tipoIva" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EmpresaConRol" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "razonSocial" : {
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "ADMINISTRADOR", "FACTURACION", "CONSULTA" ]
+          }
+        }
+      },
+      "EmpresaVista" : {
+        "type" : "object",
+        "properties" : {
+          "codigoPostal" : {
+            "type" : "string"
+          },
+          "domicilio" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "municipio" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "razonSocial" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EventoVista" : {
+        "type" : "object",
+        "properties" : {
+          "accion" : {
+            "type" : "string"
+          },
+          "cuando" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "detalle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "usuario" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FacturaResumen" : {
+        "type" : "object",
+        "properties" : {
+          "aPagar" : {
+            "type" : "string"
+          },
+          "cliente" : {
+            "type" : "string"
+          },
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
+          },
+          "fechaExpedicion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "serie" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "F1", "F2", "R1", "R4", "R5" ]
+          },
+          "total" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FacturaVista" : {
+        "type" : "object",
+        "properties" : {
+          "cliente" : {
+            "$ref" : "#/components/schemas/Parte"
+          },
+          "clienteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "emisor" : {
+            "$ref" : "#/components/schemas/Parte"
+          },
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
+          },
+          "fechaExpedicion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fechaOperacion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lineas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LineaVista"
+            }
+          },
+          "motivo" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "rectifica" : {
+            "$ref" : "#/components/schemas/Referencia"
+          },
+          "rectificativa" : {
+            "$ref" : "#/components/schemas/Referencia"
+          },
+          "retencion" : {
+            "type" : "string"
+          },
+          "serie" : {
+            "type" : "string"
+          },
+          "serieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "F1", "F2", "R1", "R4", "R5" ]
+          },
+          "totales" : {
+            "$ref" : "#/components/schemas/TotalesVista"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Fila" : {
+        "type" : "object",
+        "properties" : {
+          "anulada" : {
+            "type" : "boolean"
+          },
+          "base" : {
+            "type" : "string"
+          },
+          "cliente" : {
+            "type" : "string"
+          },
+          "cuota" : {
+            "type" : "string"
+          },
+          "facturaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "fechaOperacion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "F1", "F2", "R1", "R4", "R5" ]
+          },
+          "tipoIva" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Libro" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "cuota" : {
+            "type" : "string"
+          },
+          "desde" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "filas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Fila"
+            }
+          },
+          "hasta" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "retencion" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LineaDeCuenta" : {
+        "type" : "object",
+        "properties" : {
+          "cantidad" : {
+            "type" : "number"
+          },
+          "descuento" : {
+            "type" : "number"
+          },
+          "precio" : {
+            "type" : "number"
+          },
+          "tipoIva" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cantidad", "descuento", "precio", "tipoIva" ]
+      },
+      "LineaVista" : {
+        "type" : "object",
+        "properties" : {
+          "cantidad" : {
+            "type" : "string"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "descuento" : {
+            "type" : "string"
+          },
+          "importe" : {
+            "type" : "string"
+          },
+          "precio" : {
+            "type" : "string"
+          },
+          "tipoIva" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NuevaLinea" : {
+        "type" : "object",
+        "properties" : {
+          "cantidad" : {
+            "type" : "number"
+          },
+          "descripcion" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          },
+          "descuento" : {
+            "type" : "number",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "precio" : {
+            "type" : "number",
+            "minimum" : 0
+          },
+          "tipoIva" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cantidad", "descripcion", "descuento", "precio", "tipoIva" ]
+      },
+      "NuevaRectificativa" : {
+        "type" : "object",
+        "properties" : {
+          "motivo" : {
+            "type" : "string",
+            "maxLength" : 250,
+            "minLength" : 0
+          },
+          "serieId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "F1", "F2", "R1", "R4", "R5" ]
+          }
+        },
+        "required" : [ "motivo", "serieId", "tipo" ]
+      },
+      "NuevaSerie" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string",
+            "pattern" : "[A-Z0-9]{1,10}"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "ORDINARIA", "SIMPLIFICADA", "RECTIFICATIVA", "RECTIFICATIVA_SIMPLIFICADA", "PRUEBAS" ]
+          }
+        },
+        "required" : [ "codigo", "tipo" ]
+      },
+      "NuevoAcceso" : {
+        "type" : "object",
+        "properties" : {
+          "correo" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "ADMINISTRADOR", "FACTURACION", "CONSULTA" ]
+          }
+        },
+        "required" : [ "correo", "rol" ]
+      },
+      "Pageable" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "sort" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PaginaClienteVista" : {
+        "type" : "object",
+        "properties" : {
+          "elementos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClienteVista"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paginas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PaginaEventoVista" : {
+        "type" : "object",
+        "properties" : {
+          "elementos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EventoVista"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paginas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PaginaFacturaResumen" : {
+        "type" : "object",
+        "properties" : {
+          "elementos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FacturaResumen"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paginas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PaginaProductoVista" : {
+        "type" : "object",
+        "properties" : {
+          "elementos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProductoVista"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paginas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "PaginaRegistroVista" : {
+        "type" : "object",
+        "properties" : {
+          "elementos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RegistroVista"
+            }
+          },
+          "pagina" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paginas" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "Parte" : {
+        "type" : "object",
+        "properties" : {
+          "direccion" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Problema" : {
+        "type" : "object",
+        "properties" : {
+          "motivo" : {
+            "type" : "string"
+          },
+          "numSerie" : {
+            "type" : "string"
+          },
+          "posicion" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ProductoVista" : {
+        "type" : "object",
+        "properties" : {
+          "claseIva" : {
+            "type" : "string",
+            "enum" : [ "GENERAL", "REDUCIDO", "SUPERREDUCIDO" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "precio" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Referencia" : {
+        "type" : "object",
+        "properties" : {
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RegistroVista" : {
+        "type" : "object",
+        "properties" : {
+          "facturaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fechaExpedicion" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "generado" : {
+            "type" : "string"
+          },
+          "huella" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numSerie" : {
+            "type" : "string"
+          },
+          "posicion" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "ALTA", "ANULACION" ]
+          }
+        }
+      },
+      "Resultado" : {
+        "type" : "object",
+        "properties" : {
+          "correcta" : {
+            "type" : "boolean"
+          },
+          "problemas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Problema"
+            }
+          },
+          "registros" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SerieVista" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "tipo" : {
+            "type" : "string",
+            "enum" : [ "ORDINARIA", "SIMPLIFICADA", "RECTIFICATIVA", "RECTIFICATIVA_SIMPLIFICADA", "PRUEBAS" ]
+          }
+        }
+      },
+      "SesionVista" : {
+        "type" : "object",
+        "properties" : {
+          "correo" : {
+            "type" : "string"
+          },
+          "empresas" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EmpresaConRol"
+            }
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "variasEmpresas" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TipoIvaVista" : {
+        "type" : "object",
+        "properties" : {
+          "clase" : {
+            "type" : "string",
+            "enum" : [ "GENERAL", "REDUCIDO", "SUPERREDUCIDO" ]
+          },
+          "porcentaje" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TotalesVista" : {
+        "type" : "object",
+        "properties" : {
+          "aPagar" : {
+            "type" : "string"
+          },
+          "base" : {
+            "type" : "string"
+          },
+          "cuota" : {
+            "type" : "string"
+          },
+          "desgloses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DesgloseVista"
+            }
+          },
+          "lineas" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "retencion" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UsuarioVista" : {
+        "type" : "object",
+        "properties" : {
+          "correo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "ADMINISTRADOR", "FACTURACION", "CONSULTA" ]
+          }
+        }
+      },
+      "VersionVista" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "version" ]
+      }
+    }
+  }
+}
