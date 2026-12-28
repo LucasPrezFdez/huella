@@ -24,13 +24,13 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
       @if (p.elementos.length) {
         <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de productos">
           <table>
-            <thead><tr><th>Nombre</th><th class="derecha">Precio sin IVA</th><th>IVA</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
+            <thead><tr><th>Nombre</th><th class="derecha">Precio sin IVA</th><th class="solo-ancho">IVA</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
             <tbody>
               @for (p of p.elementos; track p.id) {
                 <tr>
-                  <td>{{ p.nombre }}</td>
+                  <td>{{ p.nombre }}<span class="solo-movil suave chico">{{ nombreIva(p.claseIva) }}</span></td>
                   <td class="derecha num">{{ conDosDecimales(p.precio) }}</td>
-                  <td>{{ nombreIva(p.claseIva) }}</td>
+                  <td class="solo-ancho">{{ nombreIva(p.claseIva) }}</td>
                   @if (sesion.escribe()) {
                     <td class="derecha"><button type="button" class="boton discreto" (click)="abrir(p)">Cambiar<span class="solo-lector"> {{ p.nombre }}</span></button></td>
                   }
