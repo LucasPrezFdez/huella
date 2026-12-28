@@ -152,7 +152,7 @@ Por qué:
 - Pendiente: quién da de alta una empresa nueva. Propuesta: un rol de la instalación que no ve facturas. Se decide con los roles del M1.
 - Pendiente: abrir en un navegador la página del Ministerio del Interior sobre la letra del DNI y del NIE (a las herramientas automáticas les devuelve 403), y buscar una fuente primaria del carácter de control de las sociedades.
 - Pendiente: comprobar si GitHub permite, en un repositorio público personal, patrones propios de *secret scanning* con *push protection*. Pararía el NIF antes del *push*. Sin verificar.
-- Pendiente: comprobar en el M1 que jqwik informa de los contraejemplos con `toString`.
+- Comprobado el 28-12-2026: jqwik informa de los contraejemplos con `toString`. Con parámetros sueltos sí enseñaba el número generado, así que los NIF de los tests van en un tipo que los oculta.
 - Pendiente: el ADR-010 tiene que avisar en la demo de no escribir datos reales en los textos libres (nombres y direcciones), que el validador de NIF no cubre. El ADR-011 tiene que elegir una licencia «sin garantía».
 - Pendiente, opcional: preguntar a la AEAT si un repositorio público que no factura necesita declaración. La lectura de este ADR es nuestra, no de la AEAT.
 - Pendiente: si algún día hay certificado y se sustituye el ADR-002, el productor y la empresa del titular van por variables de entorno del equipo, nunca al repositorio ni al CI.
