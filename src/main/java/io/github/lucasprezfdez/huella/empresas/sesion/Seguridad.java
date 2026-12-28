@@ -21,6 +21,8 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -94,6 +96,7 @@ class Seguridad {
 
     private final class Freno extends OncePerRequestFilter {
 
+        private final RequestMatcher inicioDeSesion = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, ENTRAR);
         private final LimiteDeIntentos limite;
 
         Freno(LimiteDeIntentos limite) {
@@ -102,7 +105,7 @@ class Seguridad {
 
         @Override
         protected boolean shouldNotFilter(HttpServletRequest peticion) {
-            return !("POST".equals(peticion.getMethod()) && ENTRAR.equals(peticion.getServletPath()));
+            return !inicioDeSesion.matches(peticion);
         }
 
         @Override

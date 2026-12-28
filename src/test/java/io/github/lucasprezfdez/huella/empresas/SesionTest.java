@@ -34,6 +34,10 @@ class SesionTest {
         String idAntes = antes.getId();
 
         var sesion = (MockHttpSession) mvc.perform(post("/api/sesion").session(antes).with(csrf())
+                        .with(peticion -> {
+                            peticion.setRequestedSessionId(idAntes); // el navegador manda su cookie
+                            return peticion;
+                        })
                         .param("correo", usuario.getUsername().toUpperCase()).param("clave", Datos.CLAVE))
                 .andExpect(status().isNoContent()).andReturn().getRequest().getSession();
         assertThat(sesion.getId()).as("la sesión cambia de identificador al entrar").isNotEqualTo(idAntes);
