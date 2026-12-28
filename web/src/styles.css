@@ -79,6 +79,7 @@ tfoot td, tfoot th { border-top: 2px solid var(--tinta); font-size: 1rem; font-w
 td a:not(.boton) { font-weight: 550; }
 
 /* Etiquetas de estado: el texto lo dice, el color lo acompaña */
+.num + .etiqueta, a + .etiqueta { margin-left: 0.5rem; }
 .etiqueta { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 550; white-space: nowrap; background: var(--hundido); color: var(--suave); }
 .etiqueta.EMITIDA, .etiqueta.ALTA { background: var(--marca-suave); color: var(--marca-fuerte); }
 .etiqueta.BORRADOR { background: var(--ambar-suave); color: var(--ambar); }
@@ -104,9 +105,12 @@ td a:not(.boton) { font-weight: 550; }
 .opciones label:has(:checked) { background: var(--marca-suave); color: var(--marca-fuerte); }
 .opciones label:has(:focus-visible) { outline: 3px solid var(--marca); outline-offset: 1px; }
 
+.solo-movil { display: none; }
 @media (max-width: 40rem) {
   .solo-ancho { display: none; }
+  .solo-movil { display: block; }
   th, td { padding-inline: 0.75rem; }
+  .tabla table { font-size: 0.9375rem; }
   .datos { grid-template-columns: 1fr; gap: 0; }
   .datos dd { margin-bottom: 0.6rem; }
 }

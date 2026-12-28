@@ -39,15 +39,21 @@ const texto = (valor?: string) => valor ?? '';
       @if (p.elementos.length) {
         <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de facturas">
           <table>
-            <thead><tr><th>Número</th><th>Cliente</th><th class="solo-ancho">Fecha</th><th class="solo-ancho">Tipo</th><th>Estado</th><th class="derecha">Total</th></tr></thead>
+            <thead><tr><th>Número</th><th class="solo-ancho">Cliente</th><th class="solo-ancho">Fecha</th><th class="solo-ancho">Tipo</th><th class="solo-ancho">Estado</th><th class="derecha">Total</th></tr></thead>
             <tbody>
               @for (f of p.elementos; track f.id) {
                 <tr>
-                  <td class="num"><a [routerLink]="f.id">{{ f.numero ?? 'Sin número' }}</a></td>
-                  <td>{{ f.cliente ?? 'Sin cliente' }}</td>
+                  <td>
+                    <a class="num" [routerLink]="f.id">{{ f.numero ?? 'Sin número' }}</a>
+                    <div class="solo-movil">
+                      <p class="suave chico">{{ f.cliente ?? 'Sin cliente' }}</p>
+                      <span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span>
+                    </div>
+                  </td>
+                  <td class="solo-ancho">{{ f.cliente ?? 'Sin cliente' }}</td>
                   <td class="num solo-ancho">{{ fecha(f.fechaExpedicion) }}</td>
                   <td class="solo-ancho">{{ nombreFactura[f.tipo] }}</td>
-                  <td><span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span></td>
+                  <td class="solo-ancho"><span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span></td>
                   <td class="derecha num">{{ euros(f.total) }}</td>
                 </tr>
               }

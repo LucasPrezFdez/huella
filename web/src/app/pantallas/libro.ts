@@ -33,12 +33,12 @@ import { Libro } from '../comun/tipos';
       @if (l.filas.length) {
         <div class="papel tabla" tabindex="0" role="region" aria-label="Libro de facturas">
           <table>
-            <thead><tr><th>Fecha</th><th>Número</th><th class="solo-ancho">Cliente</th><th class="derecha">Base</th><th class="derecha">IVA</th><th class="derecha">Cuota</th></tr></thead>
+            <thead><tr><th class="solo-ancho">Fecha</th><th>Número</th><th class="solo-ancho">Cliente</th><th class="derecha">Base</th><th class="derecha">IVA</th><th class="derecha">Cuota</th></tr></thead>
             <tbody>
               @for (f of l.filas; track $index) {
                 <tr [class.anulada]="f.anulada">
-                  <td class="num">{{ fecha(f.fecha) }}</td>
-                  <td class="num"><a [routerLink]="['../facturas', f.facturaId]">{{ f.numero }}</a> @if (f.anulada) { <span class="etiqueta ANULADA">Anulada</span> }</td>
+                  <td class="num solo-ancho">{{ fecha(f.fecha) }}</td>
+                  <td class="num"><a [routerLink]="['../facturas', f.facturaId]">{{ f.numero }}</a> @if (f.anulada) { <span class="etiqueta ANULADA">Anulada</span> }<span class="solo-movil suave chico">{{ fecha(f.fecha) }}</span></td>
                   <td class="solo-ancho">{{ f.cliente }} <span class="suave chico">{{ f.nif }}</span></td>
                   <td class="derecha num importe">{{ euros(f.base) }}</td>
                   <td class="derecha num">{{ porcentaje(f.tipoIva) }}</td>

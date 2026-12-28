@@ -95,7 +95,7 @@ const MENU = [
     main { width: 100%; max-width: 74rem; min-width: 0; }
     footer { margin-top: 2.5rem; }
     @media (min-width: 60rem) {
-      :host { grid-template: 1fr / 15.5rem minmax(0, 1fr); }
+      :host { grid-template: 1fr / 15.5rem minmax(0, 1fr); background: linear-gradient(90deg, var(--lateral) 15.5rem, transparent 0); }
       header { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: 1.25rem; overflow-y: auto; }
       .menu { display: none; }
       .empresa { margin-top: 1.5rem; }
