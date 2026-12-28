@@ -53,7 +53,7 @@ Lo prepara [`scripts/demo`](../../scripts/demo/) y se explica en [`demo.md`](../
 
 ### Confirmación
 
-- La CI ensaya la demo en cada cambio con 1 CPU, 1 GB y un PostgreSQL sin superusuario (`scripts/demo/ensayar.sh`).
+- La CI ensaya la demo en cada cambio con 1 CPU, 1 GB y un PostgreSQL sin superusuario (`scripts/demo/ensayar.sh`). El 28-12-2026, en frío: 20 s de arranque y 1 s hasta ver las facturas. Falta sumar lo que añadan la red, Cloud Run y Neon.
 - El flujo «Demo» espera a que se apague y entra. Falla si tarda más de un minuto.
 - A mano: el freno distingue a dos visitantes. Google no documenta qué cabeceras pone su proxy, así que solo se sabrá allí.
 
