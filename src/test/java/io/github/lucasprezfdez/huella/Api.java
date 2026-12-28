@@ -63,6 +63,10 @@ public class Api {
         return pedir(quien, HttpMethod.PUT, ruta, cuerpo);
     }
 
+    public Respuesta quitar(UsuarioEnSesion quien, String ruta) {
+        return pedir(quien, HttpMethod.DELETE, ruta, null);
+    }
+
     /** Crea algo y devuelve su identificador. */
     public UUID crear(UsuarioEnSesion quien, String ruta, String cuerpo) {
         var respuesta = post(quien, ruta, cuerpo);

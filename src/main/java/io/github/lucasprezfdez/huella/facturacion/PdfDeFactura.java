@@ -88,6 +88,9 @@ final class PdfDeFactura {
         if (f.getFechaOperacion() != null) {
             fila = dato(x, fila, "Fecha de la operación", FECHA.format(f.getFechaOperacion()));
         }
+        if (f.getVencimiento() != null) {
+            fila = dato(x, fila, "Vencimiento", FECHA.format(f.getVencimiento()));
+        }
         if (rectificada != null) {
             fila = dato(x, fila, "Rectifica a", rectificada.getNumSerie() + ", del " + FECHA.format(rectificada.getFechaExpedicion()));
             fila = dato(x, fila, "Motivo", f.getMotivo());

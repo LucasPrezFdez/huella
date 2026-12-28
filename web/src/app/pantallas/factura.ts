@@ -10,10 +10,11 @@ import { formulario } from '../comun/formulario';
 import { Espera, leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
 import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registro, Serie, TipoFactura } from '../comun/tipos';
+import { CobrosFactura } from './cobros-de-factura';
 
 @Component({
   selector: 'h-factura',
-  imports: [RouterLink, Campo, Dialogo, DibujoHuella, Espera],
+  imports: [RouterLink, Campo, CobrosFactura, Dialogo, DibujoHuella, Espera],
   template: `
     <h-espera [de]="factura" />
     @if (factura.datos(); as f) {
@@ -49,6 +50,8 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
             <dl class="datos">
               <dt>Expedida</dt><dd class="num">{{ f.fechaExpedicion ? fecha(f.fechaExpedicion) : 'Al emitirla' }}</dd>
               @if (f.fechaOperacion) { <dt>Operación</dt><dd class="num">{{ fecha(f.fechaOperacion) }}</dd> }
+              @if (f.vencimiento) { <dt>Vence</dt><dd class="num">{{ fecha(f.vencimiento) }}</dd> }
+              @else if (f.diasPago !== null) { <dt>Vence</dt><dd>{{ f.diasPago === 0 ? 'El mismo día' : 'A los ' + f.diasPago + ' días' }}</dd> }
             </dl>
           </header>
           <div class="partes">
@@ -108,7 +111,9 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         </article>
 
         @if (f.numero) {
-          <aside class="pila" aria-labelledby="sus-registros">
+          <aside class="pila" aria-label="Cobro y registros">
+            @if (f.estado === 'EMITIDA' && !f.rectifica && !f.serie.startsWith('PRU')) { <h-cobros-de-factura [facturaId]="f.id" /> }
+            @if (f.estado === 'EMITIDA' && f.rectifica; as r) { <p class="papel seccion">No se cobra aparte: ajusta lo pendiente de <a [routerLink]="['..', r.id]">{{ r.numero }}</a>.</p> }
             <section class="papel seccion">
               <h2 id="sus-registros">Su huella</h2>
               @for (r of registros.datos()?.elementos; track r.id) {

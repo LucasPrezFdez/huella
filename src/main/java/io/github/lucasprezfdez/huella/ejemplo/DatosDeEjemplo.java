@@ -13,12 +13,16 @@ import io.github.lucasprezfdez.huella.empresas.Usuarios;
 import io.github.lucasprezfdez.huella.facturacion.Borradores;
 import io.github.lucasprezfdez.huella.facturacion.Borradores.Datos;
 import io.github.lucasprezfdez.huella.facturacion.Borradores.DatosLinea;
+import io.github.lucasprezfdez.huella.facturacion.Cobranza;
 import io.github.lucasprezfdez.huella.facturacion.Emision;
 import io.github.lucasprezfdez.huella.facturacion.Factura;
+import io.github.lucasprezfdez.huella.facturacion.MedioDeCobro;
 import io.github.lucasprezfdez.huella.facturacion.Serie;
 import io.github.lucasprezfdez.huella.facturacion.Series;
 import io.github.lucasprezfdez.huella.facturacion.TipoFactura;
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -54,10 +58,12 @@ class DatosDeEjemplo implements ApplicationRunner {
     private final Series series;
     private final Borradores borradores;
     private final Emision emision;
+    private final Cobranza cobranza;
+    private final Clock reloj;
     private final TransactionTemplate transaccion;
 
     DatosDeEjemplo(Empresas empresas, Usuarios usuarios, Pertenencias pertenencias, PasswordEncoder cifrador, Catalogo catalogo, Series series,
-            Borradores borradores, Emision emision, TransactionTemplate transaccion) {
+            Borradores borradores, Emision emision, Cobranza cobranza, Clock reloj, TransactionTemplate transaccion) {
         this.empresas = empresas;
         this.usuarios = usuarios;
         this.pertenencias = pertenencias;
@@ -66,6 +72,8 @@ class DatosDeEjemplo implements ApplicationRunner {
         this.series = series;
         this.borradores = borradores;
         this.emision = emision;
+        this.cobranza = cobranza;
+        this.reloj = reloj;
         this.transaccion = transaccion;
     }
 
@@ -130,8 +138,8 @@ class DatosDeEjemplo implements ApplicationRunner {
         var cafe = linea("Café en grano, 1 kg", "3", "18.50", "5", "10");
         var manual = linea("Manual impreso", "2", "24.04", "0", "4");
 
-        emitir(id, completa(ordinaria, cliente, "15", horas));
-        emitir(id, completa(ordinaria, cliente, "0", web, cafe, manual));
+        var cobrada = emitir(id, completa(ordinaria, cliente, "15", horas));
+        var aMedias = emitir(id, completa(ordinaria, cliente, "0", web, cafe, manual));
         var devuelta = emitir(id, completa(ordinaria, cliente, "0", linea("Manual impreso", "10", "24.04", "10", "4")));
         var porError = emitir(id, completa(ordinaria, cliente, "0", web));
         emitir(id, simplificada(simplificada, cafe));
@@ -139,6 +147,9 @@ class DatosDeEjemplo implements ApplicationRunner {
         emitir(id, borradores.rectificar(id, devuelta.getId(), TipoFactura.R1, rectificativa, "Devolución de todos los ejemplares"));
         emitir(id, borradores.rectificar(id, ticket.getId(), TipoFactura.R5, rectificativaSimplificada, "Devolución del pedido"));
         emision.anular(porError.getId());
+        emitir(id, completa(ordinaria, cliente, "0", horas, web));
+        cobrar(id, cobrada, "572.40", MedioDeCobro.TRANSFERENCIA);
+        cobrar(id, aMedias, "100", MedioDeCobro.TARJETA);
         borradores.crear(id, completa(ordinaria, cliente, "0", web, linea("Hora de consultoría", "2.5", "45", "0", "21")));
     }
 
@@ -154,12 +165,16 @@ class DatosDeEjemplo implements ApplicationRunner {
         return emision.emitir(empresa, borrador.getId(), borrador.getVersion());
     }
 
+    private void cobrar(UUID empresa, Factura factura, String importe, MedioDeCobro medio) {
+        cobranza.anotar(empresa, factura.getId(), LocalDate.now(reloj), new BigDecimal(importe), medio);
+    }
+
     private static Datos completa(UUID serie, UUID cliente, String retencion, DatosLinea... lineas) {
-        return new Datos(TipoFactura.F1, serie, cliente, null, new BigDecimal(retencion), null, List.of(lineas));
+        return new Datos(TipoFactura.F1, serie, cliente, null, 30, new BigDecimal(retencion), null, List.of(lineas));
     }
 
     private static Datos simplificada(UUID serie, DatosLinea... lineas) {
-        return new Datos(TipoFactura.F2, serie, null, null, BigDecimal.ZERO, null, List.of(lineas));
+        return new Datos(TipoFactura.F2, serie, null, null, 0, BigDecimal.ZERO, null, List.of(lineas));
     }
 
     private static DatosLinea linea(String descripcion, String cantidad, String precio, String descuento, String tipoIva) {

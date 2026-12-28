@@ -36,7 +36,7 @@ class AccesoPorEmpresa implements WebMvcConfigurer, HandlerInterceptor {
 
     @Override
     public void addInterceptors(InterceptorRegistry registro) {
-        registro.addInterceptor(this).addPathPatterns("/api/empresas/**");
+        registro.addInterceptor(this).addPathPatterns("/api/empresas/**").excludePathPatterns(EmpresasApi.RUTA);
     }
 
     @Override

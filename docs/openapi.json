@@ -27,6 +27,34 @@
         "tags" : [ "Acerca" ]
       }
     },
+    "/api/empresas" : {
+      "post" : {
+        "operationId" : "crearEmpresas",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevaEmpresa"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmpresaNueva"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Empresas" ]
+      }
+    },
     "/api/empresas/{empresaId}" : {
       "get" : {
         "operationId" : "verEmpresa",
@@ -307,6 +335,14 @@
           }
         }, {
           "in" : "query",
+          "name" : "cobro",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "VENCIDA", "COBRADA" ]
+          }
+        }, {
+          "in" : "query",
           "name" : "pagina",
           "required" : true,
           "schema" : {
@@ -513,6 +549,113 @@
         "tags" : [ "Facturas" ]
       }
     },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/cobros" : {
+      "get" : {
+        "operationId" : "listarCobros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CobrosVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Cobros" ]
+      },
+      "post" : {
+        "operationId" : "anotarCobros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NuevoCobro"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "Cobros" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/{facturaId}/cobros/{cobroId}" : {
+      "delete" : {
+        "operationId" : "quitarCobros",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "facturaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cobroId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "Cobros" ]
+      }
+    },
     "/api/empresas/{empresaId}/facturas/{facturaId}/descartar" : {
       "post" : {
         "operationId" : "descartarFacturas",
@@ -675,6 +818,33 @@
           }
         },
         "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/inicio" : {
+      "get" : {
+        "operationId" : "verInicio",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InicioVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Inicio" ]
       }
     },
     "/api/empresas/{empresaId}/libro" : {
@@ -1191,6 +1361,43 @@
         "tags" : [ "Usuarios" ]
       }
     },
+    "/api/empresas/{empresaId}/usuarios/nuevos" : {
+      "post" : {
+        "operationId" : "crearUsuarios",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UsuarioNuevo"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuarioVista"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Usuarios" ]
+      }
+    },
     "/api/empresas/{empresaId}/usuarios/{usuarioId}" : {
       "delete" : {
         "operationId" : "quitarUsuarios",
@@ -1279,6 +1486,27 @@
         },
         "tags" : [ "Sesion" ]
       }
+    },
+    "/api/sesion/clave" : {
+      "put" : {
+        "operationId" : "cambiarClaveSesion",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CambioDeClave"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "Sesion" ]
+      }
     }
   },
   "components" : {
@@ -1286,6 +1514,9 @@
       "AcercaVista" : {
         "type" : "object",
         "properties" : {
+          "conEjemplos" : {
+            "type" : "boolean"
+          },
           "demo" : {
             "type" : "boolean"
           },
@@ -1308,6 +1539,20 @@
             "type" : "string"
           }
         }
+      },
+      "CambioDeClave" : {
+        "type" : "object",
+        "properties" : {
+          "actual" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "nueva" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "actual", "nueva" ]
       },
       "CambioDeRol" : {
         "type" : "object",
@@ -1340,6 +1585,51 @@
           },
           "nombre" : {
             "type" : "string"
+          }
+        }
+      },
+      "CobroVista" : {
+        "type" : "object",
+        "properties" : {
+          "fecha" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "importe" : {
+            "type" : "string"
+          },
+          "medio" : {
+            "type" : "string",
+            "enum" : [ "TRANSFERENCIA", "TARJETA", "EFECTIVO", "BIZUM", "DOMICILIACION", "OTRO" ]
+          }
+        }
+      },
+      "CobrosVista" : {
+        "type" : "object",
+        "properties" : {
+          "cobrado" : {
+            "type" : "string"
+          },
+          "cobros" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CobroVista"
+            }
+          },
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "PARCIAL", "VENCIDA", "COBRADA", "SALDADA", "A_DEVOLVER" ]
+          },
+          "pendiente" : {
+            "type" : "string"
+          },
+          "vencimiento" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -1396,6 +1686,12 @@
           "clienteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "diasPago" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 0
           },
           "fechaOperacion" : {
             "type" : "string",
@@ -1510,6 +1806,15 @@
           }
         }
       },
+      "EmpresaNueva" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
       "EmpresaVista" : {
         "type" : "object",
         "properties" : {
@@ -1568,6 +1873,10 @@
           "cliente" : {
             "type" : "string"
           },
+          "cobro" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "PARCIAL", "VENCIDA", "COBRADA", "SALDADA", "A_DEVOLVER" ]
+          },
           "estado" : {
             "type" : "string",
             "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
@@ -1583,6 +1892,9 @@
           "numero" : {
             "type" : "string"
           },
+          "pendiente" : {
+            "type" : "string"
+          },
           "serie" : {
             "type" : "string"
           },
@@ -1592,6 +1904,10 @@
           },
           "total" : {
             "type" : "string"
+          },
+          "vencimiento" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -1604,6 +1920,10 @@
           "clienteId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "diasPago" : {
+            "type" : "integer",
+            "format" : "int32"
           },
           "emisor" : {
             "$ref" : "#/components/schemas/Parte"
@@ -1659,6 +1979,10 @@
           "totales" : {
             "$ref" : "#/components/schemas/TotalesVista"
           },
+          "vencimiento" : {
+            "type" : "string",
+            "format" : "date"
+          },
           "version" : {
             "type" : "integer",
             "format" : "int32"
@@ -1704,6 +2028,39 @@
           },
           "tipoIva" : {
             "type" : "string"
+          }
+        }
+      },
+      "InicioVista" : {
+        "type" : "object",
+        "properties" : {
+          "borradores" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "esteAnio" : {
+            "type" : "string"
+          },
+          "meses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MesVista"
+            }
+          },
+          "porCobrar" : {
+            "$ref" : "#/components/schemas/SumaVista"
+          },
+          "sinFacturas" : {
+            "type" : "boolean"
+          },
+          "urgentes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PorCobrar"
+            }
+          },
+          "vencido" : {
+            "$ref" : "#/components/schemas/SumaVista"
           }
         }
       },
@@ -1779,6 +2136,50 @@
           }
         }
       },
+      "MesVista" : {
+        "type" : "object",
+        "properties" : {
+          "base" : {
+            "type" : "string"
+          },
+          "mes" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NuevaEmpresa" : {
+        "type" : "object",
+        "properties" : {
+          "actividadMinorista" : {
+            "type" : "boolean"
+          },
+          "codigoPostal" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "\\d{5}"
+          },
+          "domicilio" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "municipio" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "nif" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "razonSocial" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "codigoPostal", "domicilio", "municipio", "nif", "razonSocial" ]
+      },
       "NuevaLinea" : {
         "type" : "object",
         "properties" : {
@@ -1851,6 +2252,23 @@
           }
         },
         "required" : [ "correo", "rol" ]
+      },
+      "NuevoCobro" : {
+        "type" : "object",
+        "properties" : {
+          "fecha" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "importe" : {
+            "type" : "number"
+          },
+          "medio" : {
+            "type" : "string",
+            "enum" : [ "TRANSFERENCIA", "TARJETA", "EFECTIVO", "BIZUM", "DOMICILIACION", "OTRO" ]
+          }
+        },
+        "required" : [ "fecha", "importe", "medio" ]
       },
       "Pageable" : {
         "type" : "object",
@@ -1999,6 +2417,32 @@
           },
           "nombre" : {
             "type" : "string"
+          }
+        }
+      },
+      "PorCobrar" : {
+        "type" : "object",
+        "properties" : {
+          "cliente" : {
+            "type" : "string"
+          },
+          "estado" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "PARCIAL", "VENCIDA", "COBRADA", "SALDADA", "A_DEVOLVER" ]
+          },
+          "facturaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "pendiente" : {
+            "type" : "string"
+          },
+          "vencimiento" : {
+            "type" : "string",
+            "format" : "date"
           }
         }
       },
@@ -2151,6 +2595,18 @@
           }
         }
       },
+      "SumaVista" : {
+        "type" : "object",
+        "properties" : {
+          "facturas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "importe" : {
+            "type" : "string"
+          }
+        }
+      },
       "TipoIvaVista" : {
         "type" : "object",
         "properties" : {
@@ -2194,6 +2650,30 @@
             "type" : "string"
           }
         }
+      },
+      "UsuarioNuevo" : {
+        "type" : "object",
+        "properties" : {
+          "clave" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "correo" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "nombre" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "rol" : {
+            "type" : "string",
+            "enum" : [ "ADMINISTRADOR", "FACTURACION", "CONSULTA" ]
+          }
+        },
+        "required" : [ "clave", "correo", "nombre", "rol" ]
       },
       "UsuarioVista" : {
         "type" : "object",

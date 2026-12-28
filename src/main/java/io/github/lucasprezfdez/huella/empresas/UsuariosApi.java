@@ -8,9 +8,11 @@ import io.github.lucasprezfdez.huella.comun.web.SoloAdministrador;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,18 +37,35 @@ class UsuariosApi {
 
     record NuevoAcceso(@NotBlank(message = "Escribe el correo") String correo, @NotNull(message = "Elige un rol") Rol rol) { }
 
+    record UsuarioNuevo(
+            @NotBlank(message = "Escribe el nombre") @Size(max = 120, message = "Como mucho, 120 caracteres") String nombre,
+            @NotBlank(message = "Escribe el correo") @Size(max = 254, message = "Como mucho, 254 caracteres") String correo,
+            @NotBlank(message = "Escribe una contraseña") String clave,
+            @NotNull(message = "Elige un rol") Rol rol) {
+
+        @Override
+        public String toString() {
+            return "UsuarioNuevo[correo=" + correo + ", rol=" + rol + "]"; // sin la contraseña, por si acaba en un log
+        }
+    }
+
     record CambioDeRol(@NotNull(message = "Elige un rol") Rol rol) { }
 
     private final Empresas empresas;
     private final Usuarios usuarios;
     private final Pertenencias pertenencias;
     private final Auditoria auditoria;
+    private final PasswordEncoder cifrador;
+    private final ReglasDeCuentas reglas;
 
-    UsuariosApi(Empresas empresas, Usuarios usuarios, Pertenencias pertenencias, Auditoria auditoria) {
+    UsuariosApi(Empresas empresas, Usuarios usuarios, Pertenencias pertenencias, Auditoria auditoria, PasswordEncoder cifrador,
+            ReglasDeCuentas reglas) {
         this.empresas = empresas;
         this.usuarios = usuarios;
         this.pertenencias = pertenencias;
         this.auditoria = auditoria;
+        this.cifrador = cifrador;
+        this.reglas = reglas;
     }
 
     @GetMapping
@@ -69,6 +88,25 @@ class UsuariosApi {
         }
         var pertenencia = pertenencias.save(new Pertenencia(usuario, empresa, nuevo.rol()));
         auditoria.anotar("Acceso concedido", usuario.getCorreo() + " como " + nuevo.rol());
+        return UsuarioVista.de(pertenencia);
+    }
+
+    /** Crea la cuenta de alguien que aún no tiene y le da acceso a esta empresa. */
+    @PostMapping("/nuevos")
+    @SoloAdministrador
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    public UsuarioVista crear(@PathVariable UUID empresaId, @Valid @RequestBody UsuarioNuevo nuevo) {
+        var empresa = bloquear(empresaId);
+        var correo = Usuario.normalizar(nuevo.correo());
+        reglas.comprobarCorreoNuevo("correo", correo);
+        reglas.comprobarClave("clave", nuevo.clave());
+        if (usuarios.findByCorreo(correo).isPresent()) {
+            throw new DatoNoValido("correo", "Ya hay un usuario con ese correo. Dale acceso como a alguien que ya tiene cuenta.");
+        }
+        var usuario = usuarios.save(new Usuario(correo, nuevo.nombre().strip(), cifrador.encode(nuevo.clave())));
+        var pertenencia = pertenencias.save(new Pertenencia(usuario, empresa, nuevo.rol()));
+        auditoria.anotar("Usuario creado", correo + " como " + nuevo.rol());
         return UsuarioVista.de(pertenencia);
     }
 

@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { DOS, UNO, enEmpresa, entrar, revisar } from './comun';
 
 const PANTALLAS = [
-  ['Facturas', 'Facturas'], ['Clientes', 'Clientes'], ['Productos', 'Productos y servicios'], ['Libro de facturas', 'Libro de facturas emitidas'],
-  ['Registros', 'Registros'], ['Auditoría', 'Auditoría'], ['Ajustes', 'Ajustes'],
+  ['Inicio', 'Inicio'],  ['Facturas', 'Facturas'], ['Clientes', 'Clientes'], ['Productos', 'Productos y servicios'], ['Libro de facturas', 'Libro de facturas emitidas'],
+  ['Registros', 'Registros'], ['Auditoría', 'Auditoría'], ['Ajustes', 'Ajustes'], ['Mi cuenta', 'Mi cuenta'],
 ] as const;
 
 for (const [nombre, ancho, tema] of [['escritorio', 1360, 'light'], ['oscuro', 1360, 'dark'], ['movil', 390, 'light']] as const) {

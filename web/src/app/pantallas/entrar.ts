@@ -7,7 +7,7 @@ import { leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
 import { Acerca } from '../comun/tipos';
 
-/** Los usuarios de `DatosDeEjemplo`. Solo se enseñan si la instalación dice que es una demo. */
+/** Los usuarios de `DatosDeEjemplo`. Solo se enseñan si la instalación dice que los tiene. */
 const DE_EJEMPLO = [
   { correo: 'admin@ejemplo.test', rol: 'Administración', puede: 'Lo hace todo en las dos empresas' },
   { correo: 'facturacion@ejemplo.test', rol: 'Facturación', puede: 'Emite en una y consulta la otra' },
@@ -33,9 +33,9 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
           <h-campo etiqueta="Contraseña" tipo="password" autocompletar="current-password" [obligatorio]="true" [(valor)]="clave" />
           <button class="boton principal" [disabled]="entrando()">{{ entrando() ? 'Entrando…' : 'Entrar' }}</button>
         </form>
-        @if (acerca.datos()?.demo) {
+        @if (acerca.datos()?.conEjemplos) {
           <section aria-labelledby="demo">
-            <h2 id="demo">Prueba la demo sin registrarte</h2>
+            <h2 id="demo">O entra con un usuario de ejemplo</h2>
             <ul>
               @for (u of deEjemplo; track u.correo) {
                 <li>

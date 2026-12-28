@@ -29,7 +29,7 @@ public class Borradores {
         }
     }
 
-    public record Datos(TipoFactura tipo, UUID serieId, UUID clienteId, LocalDate fechaOperacion, BigDecimal retencion,
+    public record Datos(TipoFactura tipo, UUID serieId, UUID clienteId, LocalDate fechaOperacion, Integer diasPago, BigDecimal retencion,
             String motivo, List<DatosLinea> lineas) { }
 
     private static final int ANIOS_ATRAS = 20; // la AEAT rechaza las operaciones más antiguas (error 1134)
@@ -117,7 +117,7 @@ public class Borradores {
         var factura = new Factura(empresaId, reloj.instant(), tipo, original);
         var lineas = original.getLineas().stream()
                 .map(l -> new DatosLinea(l.descripcion(), l.cantidad().negate(), l.precio(), l.descuento(), l.tipoIva())).toList();
-        rellenar(empresaId, factura, new Datos(tipo, serieId, original.getClienteId(), null, original.getRetencion(), motivo, lineas));
+        rellenar(empresaId, factura, new Datos(tipo, serieId, original.getClienteId(), null, null, original.getRetencion(), motivo, lineas));
         auditoria.anotar("Rectificativa creada", tipo + " de " + original.getNumSerie());
         // Dos peticiones a la vez pasan la comprobación de arriba: la segunda la para el índice único.
         return facturas.saveAndFlush(factura);
@@ -139,6 +139,9 @@ public class Borradores {
         if (datos.fechaOperacion() != null && datos.fechaOperacion().isBefore(hoy.minusYears(ANIOS_ATRAS))) {
             throw new DatoNoValido("fechaOperacion", "No puede ser de hace más de " + ANIOS_ATRAS + " años");
         }
+        if (original != null && datos.diasPago() != null) {
+            throw new DatoNoValido("diasPago", "Una rectificativa no lleva vencimiento: ajusta el saldo de la que corrige");
+        }
         calcular(datos.lineas(), datos.retencion());
         if (original == null) {
             comprobarLineas(datos, datos.fechaOperacion() == null ? hoy : datos.fechaOperacion());
@@ -153,7 +156,7 @@ public class Borradores {
                 : catalogo.cliente(cliente).orElseThrow(() -> new DatoNoValido("clienteId", "No existe ese cliente"));
         factura.ponerCliente(cliente, original == null || deHoy == null ? deHoy : original.destinatario(deHoy));
         cabe(() -> {
-            factura.cambiar(datos.tipo(), serie, datos.fechaOperacion(), datos.retencion(), datos.motivo(),
+            factura.cambiar(datos.tipo(), serie, datos.fechaOperacion(), datos.diasPago(), datos.retencion(), datos.motivo(),
                     datos.lineas().stream().map(l -> Linea.de(empresaId, l.descripcion().strip(), l.calculo())).toList());
             return null;
         });

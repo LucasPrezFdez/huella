@@ -14,7 +14,9 @@ export const rutas: Routes = [
     canActivate: [conEmpresa],
     loadComponent: () => import('./pantallas/marco').then((m) => m.Marco),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'facturas' },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      { path: 'inicio', title: titulo('Inicio'), loadComponent: () => import('./pantallas/inicio').then((m) => m.PantallaInicio) },
+      { path: 'cuenta', title: titulo('Mi cuenta'), loadComponent: () => import('./pantallas/cuenta').then((m) => m.Cuenta) },
       { path: 'facturas', title: titulo('Facturas'), loadComponent: () => import('./pantallas/facturas').then((m) => m.Facturas) },
       {
         path: 'facturas/nueva', title: titulo('Nueva factura'), canDeactivate: [sinPerderCambios],

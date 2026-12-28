@@ -30,6 +30,17 @@ export class Sesion {
     return this.cargar();
   }
 
+  cambiarClave(actual: string, nueva: string): Promise<unknown> {
+    return firstValueFrom(this.http.put('/api/sesion/clave', { actual, nueva }));
+  }
+
+  /** Da de alta la empresa y vuelve a leer la sesión, que ya la incluye. */
+  async crearEmpresa(datos: Record<string, unknown>): Promise<string> {
+    const { id } = await firstValueFrom(this.http.post<{ id: string }>('/api/empresas', datos));
+    await this.cargar();
+    return id;
+  }
+
   async salir(): Promise<void> {
     await firstValueFrom(this.http.post('/api/sesion/cerrar', null));
     this.datos.set(null);
@@ -70,5 +81,5 @@ export const alInicio: CanActivateFn = async () => {
   const datos = sesion.datos() ?? (await sesion.cargar().catch(() => null));
   if (!datos) return router.createUrlTree(['/entrar']);
   const primera = datos.empresas[0];
-  return primera ? router.createUrlTree(['/e', primera.id, 'facturas']) : router.createUrlTree(['/sin-empresas']);
+  return primera ? router.createUrlTree(['/e', primera.id, 'inicio']) : router.createUrlTree(['/sin-empresas']);
 };

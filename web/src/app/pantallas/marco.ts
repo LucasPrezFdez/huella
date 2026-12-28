@@ -7,6 +7,7 @@ import { Sesion } from '../comun/sesion';
 import { NOMBRE_ROL } from '../comun/tipos';
 
 const MENU = [
+  { ruta: 'inicio', texto: 'Inicio' },
   { ruta: 'facturas', texto: 'Facturas' },
   { ruta: 'clientes', texto: 'Clientes' },
   { ruta: 'productos', texto: 'Productos' },
@@ -57,6 +58,7 @@ const MENU = [
         </nav>
         <div class="abajo chico">
           <p>{{ sesion.datos()?.nombre }}</p>
+          <p><a [routerLink]="['/e', sesion.empresaId(), 'cuenta']">Mi cuenta</a></p>
           <p><a routerLink="/acerca">Acerca de huella</a></p>
           <button type="button" (click)="salir()">Salir</button>
         </div>
@@ -134,7 +136,7 @@ export class Marco {
   }
 
   protected async cambiarEmpresa(selector: HTMLSelectElement): Promise<void> {
-    const cambiada = await this.router.navigate(['/e', selector.value, 'facturas']);
+    const cambiada = await this.router.navigate(['/e', selector.value, 'inicio']);
     // Si había cambios sin guardar y la persona se queda, el selector vuelve a decir la verdad.
     if (!cambiada) selector.value = this.sesion.empresaId();
   }

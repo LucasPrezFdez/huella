@@ -11,15 +11,19 @@ import io.github.lucasprezfdez.huella.facturacion.calculo.Totales;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -43,6 +47,10 @@ class FacturasApi {
 
     private static final Set<BigDecimal> RETENCIONES = Set.of(BigDecimal.ZERO, BigDecimal.valueOf(7), BigDecimal.valueOf(15));
 
+    enum FiltroDeCobro {
+        PENDIENTE, VENCIDA, COBRADA
+    }
+
     record NuevaLinea(
             @NotBlank(message = "Escribe la descripción") @Size(max = 250, message = "Como mucho, 250 caracteres") String descripcion,
             @NotNull(message = "Escribe la cantidad") @Digits(integer = 9, fraction = 3, message = "Como mucho, 3 decimales") BigDecimal cantidad,
@@ -62,13 +70,14 @@ class FacturasApi {
             @NotNull(message = "Elige la serie") UUID serieId,
             UUID clienteId,
             LocalDate fechaOperacion,
+            @Min(value = 0, message = "Entre 0 y 365 días") @Max(value = 365, message = "Entre 0 y 365 días") Integer diasPago,
             @NotNull(message = "Elige la retención") BigDecimal retencion,
             @Size(max = 250, message = "Como mucho, 250 caracteres") String motivo,
             @NotNull(message = "Faltan las líneas") @Size(max = 200, message = "Como mucho, 200 líneas") List<@Valid @NotNull NuevaLinea> lineas,
             Integer version) {
 
         Datos datos() {
-            return new Datos(tipo, serieId, clienteId, fechaOperacion, retencionValida(retencion), motivo,
+            return new Datos(tipo, serieId, clienteId, fechaOperacion, diasPago, retencionValida(retencion), motivo,
                     lineas.stream().map(NuevaLinea::datos).toList());
         }
     }
@@ -123,34 +132,43 @@ class FacturasApi {
         }
     }
 
+    /** {@code cobro} y {@code pendiente} solo salen en las facturas que se cobran. */
     record FacturaResumen(UUID id, Factura.Estado estado, TipoFactura tipo, String numero, LocalDate fechaExpedicion, String serie,
-            String cliente, Importe total, Importe aPagar) {
+            String cliente, Importe total, Importe aPagar, LocalDate vencimiento, Saldo.Estado cobro, Importe pendiente) {
 
-        static FacturaResumen de(Factura f) {
+        static FacturaResumen de(Factura f, Saldo saldo, LocalDate hoy) {
             return new FacturaResumen(f.getId(), f.getEstado(), f.getTipo(), f.getNumSerie(), f.getFechaExpedicion(),
-                    f.getSerie().getCodigo(), f.getClienteNombre(), f.getTotal(), f.getAPagar());
+                    f.getSerie().getCodigo(), f.getClienteNombre(), f.getTotal(), f.getAPagar(), f.getVencimiento(),
+                    saldo == null ? null : saldo.estado(hoy), saldo == null ? null : new Importe(saldo.getPendiente()));
         }
     }
 
     record FacturaVista(UUID id, int version, Factura.Estado estado, TipoFactura tipo, UUID serieId, String serie, String numero,
-            LocalDate fechaExpedicion, LocalDate fechaOperacion, UUID clienteId, Parte cliente, Parte emisor, String retencion,
+            LocalDate fechaExpedicion, LocalDate fechaOperacion, Integer diasPago, LocalDate vencimiento, UUID clienteId, Parte cliente, Parte emisor, String retencion,
             String motivo, Referencia rectifica, Referencia rectificativa, List<LineaVista> lineas, TotalesVista totales) { }
 
     private final Facturas facturas;
     private final Borradores borradores;
     private final Emision emision;
+    private final Saldos saldos;
+    private final Clock reloj;
 
-    FacturasApi(Facturas facturas, Borradores borradores, Emision emision) {
+    FacturasApi(Facturas facturas, Borradores borradores, Emision emision, Saldos saldos, Clock reloj) {
         this.facturas = facturas;
         this.borradores = borradores;
         this.emision = emision;
+        this.saldos = saldos;
+        this.reloj = reloj;
     }
 
     @GetMapping
     @Transactional(readOnly = true)
     public Pagina<FacturaResumen> listar(@PathVariable UUID empresaId, @RequestParam(required = false) Factura.Estado estado,
-            @RequestParam(defaultValue = "") String texto, Pageable pagina) {
-        return Pagina.de(facturas.buscar(estado, texto, Pagina.sinOrden(pagina)), FacturaResumen::de);
+            @RequestParam(defaultValue = "") String texto, @RequestParam(required = false) FiltroDeCobro cobro, Pageable pagina) {
+        var hoy = LocalDate.now(reloj);
+        var encontradas = facturas.buscar(estado, texto, cobro == null ? "" : cobro.name(), hoy, Pagina.sinOrden(pagina));
+        var suyos = saldos.findAllById(encontradas.map(Factura::getId).toList()).stream().collect(Collectors.toMap(Saldo::getFacturaId, s -> s));
+        return Pagina.de(encontradas, f -> FacturaResumen.de(f, suyos.get(f.getId()), hoy));
     }
 
     @GetMapping("/{facturaId}")
@@ -202,12 +220,12 @@ class FacturasApi {
 
     @PostMapping("/{facturaId}/emitir")
     public FacturaResumen emitir(@PathVariable UUID empresaId, @PathVariable UUID facturaId, @Valid @RequestBody VersionVista vista) {
-        return FacturaResumen.de(emision.emitir(empresaId, facturaId, vista.version()));
+        return resumen(emision.emitir(empresaId, facturaId, vista.version()));
     }
 
     @PostMapping("/{facturaId}/anular")
     public FacturaResumen anular(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
-        return FacturaResumen.de(emision.anular(facturaId));
+        return resumen(emision.anular(facturaId));
     }
 
     @PostMapping("/{facturaId}/rectificar")
@@ -217,11 +235,15 @@ class FacturasApi {
         return vista(borradores.rectificar(empresaId, facturaId, nueva.tipo(), nueva.serieId(), nueva.motivo()));
     }
 
+    private FacturaResumen resumen(Factura f) {
+        return FacturaResumen.de(f, saldos.findById(f.getId()).orElse(null), LocalDate.now(reloj));
+    }
+
     private FacturaVista vista(Factura f) {
         var rectifica = f.getRectificadaId() == null ? null : Referencia.de(facturas.findById(f.getRectificadaId()).orElseThrow());
         var rectificativa = facturas.rectificativaDe(f.getId()).map(Referencia::de).orElse(null);
         return new FacturaVista(f.getId(), f.getVersion(), f.getEstado(), f.getTipo(), f.getSerie().getId(), f.getSerie().getCodigo(),
-                f.getNumSerie(), f.getFechaExpedicion(), f.getFechaOperacion(), f.getClienteId(),
+                f.getNumSerie(), f.getFechaExpedicion(), f.getFechaOperacion(), f.getDiasPago(), f.getVencimiento(), f.getClienteId(),
                 Parte.de(f.getClienteNif(), f.getClienteNombre(), f.getClienteDireccion()),
                 Parte.de(f.getEmisorNif(), f.getEmisorNombre(), f.getEmisorDireccion()), Decimales.texto(f.getRetencion()),
                 f.getMotivo(), rectifica, rectificativa, f.getLineas().stream().map(LineaVista::de).toList(),

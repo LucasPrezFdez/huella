@@ -81,9 +81,9 @@ td a:not(.boton) { font-weight: 550; }
 /* Etiquetas de estado: el texto lo dice, el color lo acompaña */
 .num + .etiqueta, a + .etiqueta, strong + .etiqueta { margin-left: 0.5rem; }
 .etiqueta { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 550; white-space: nowrap; background: var(--hundido); color: var(--suave); }
-.etiqueta.EMITIDA, .etiqueta.ALTA { background: var(--marca-suave); color: var(--marca-fuerte); }
-.etiqueta.BORRADOR { background: var(--ambar-suave); color: var(--ambar); }
-.etiqueta.ANULADA, .etiqueta.ANULACION { background: var(--sello-suave); color: var(--sello); }
+.etiqueta.EMITIDA, .etiqueta.ALTA, .etiqueta.COBRADA { background: var(--marca-suave); color: var(--marca-fuerte); }
+.etiqueta.BORRADOR, .etiqueta.PENDIENTE, .etiqueta.PARCIAL { background: var(--ambar-suave); color: var(--ambar); }
+.etiqueta.ANULADA, .etiqueta.ANULACION, .etiqueta.VENCIDA, .etiqueta.A_DEVOLVER { background: var(--sello-suave); color: var(--sello); }
 
 /* Avisos dentro de la página */
 .nota { padding: 0.75rem 1rem; border-radius: var(--radio); background: var(--ambar-suave); color: var(--ambar); }

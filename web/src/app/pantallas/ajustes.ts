@@ -88,9 +88,22 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
             <h-campo etiqueta="Rol" ayuda="Se puede cambiar después." [opciones]="roles" [(valor)]="rol" [error]="acceso.errores()['rol']" />
             <button class="boton" [disabled]="acceso.enviando()">Dar acceso</button>
           </form>
+          <p class="nuevo">¿Aún no tiene usuario? <button type="button" class="boton" (click)="alta.abrir()">Crear usuario</button></p>
         </section>
       }
     </div>
+    <h-dialogo #alta [fallo]="nuevo.fallo()" (cerrado)="nuevo.marcar({})" titulo="Crear usuario">
+      <form class="pila" novalidate (submit)="$event.preventDefault(); crearUsuario()">
+        <h-campo etiqueta="Nombre" [maximo]="120" [(valor)]="nombreNuevo" [error]="nuevo.errores()['nombre']" />
+        <h-campo etiqueta="Su correo" tipo="email" ayuda="Entrará con él." [(valor)]="correoNuevo" [error]="nuevo.errores()['correo']" />
+        <h-campo etiqueta="Contraseña para empezar" ayuda="Al menos 10 caracteres. Dásela tú y dile que la cambie en «Mi cuenta»." [(valor)]="claveNueva" [error]="nuevo.errores()['clave']" />
+        <h-campo etiqueta="Qué podrá hacer" [opciones]="roles" [(valor)]="rolNuevo" [error]="nuevo.errores()['rol']" />
+        <div class="botones">
+          <button class="boton principal" [disabled]="nuevo.enviando()">Crear usuario</button>
+          <button type="button" class="boton" (click)="alta.cerrar()">Volver</button>
+        </div>
+      </form>
+    </h-dialogo>
     <h-dialogo #retirada [fallo]="acceso.fallo()" (cerrado)="acceso.marcar({})" titulo="¿Quitar el acceso a {{ elegido()?.nombre }}?">
       <p>Dejará de ver esta empresa. Lo que ha hecho sigue en la auditoría.</p>
       <div class="botones">
@@ -103,6 +116,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
     form.filtros { margin: 1.25rem 0 0; align-items: start; }
     form.filtros h-campo { flex: 0 1 17rem; }
     form.filtros .boton { margin-top: 1.6rem; }
+    .nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
     td { vertical-align: middle; }
     td h-campo { min-width: 10.5rem; }
     .seccion .tabla { margin-inline: -1rem; }
@@ -113,6 +127,7 @@ export class Ajustes {
   protected readonly sesion = inject(Sesion);
   private readonly api = inject(Api);
   private readonly avisos = inject(Avisos);
+  private readonly alta = viewChild.required<Dialogo>('alta');
   private readonly retirada = viewChild.required<Dialogo>('retirada');
 
   protected readonly empresa = leer<Empresa>(() => this.api.ruta());
@@ -135,6 +150,11 @@ export class Ajustes {
   protected readonly correo = signal('');
   protected readonly rol = signal('CONSULTA');
   protected readonly roles = opciones(NOMBRE_ROL);
+  protected readonly nuevo = formulario();
+  protected readonly nombreNuevo = signal('');
+  protected readonly correoNuevo = signal('');
+  protected readonly claveNueva = signal('');
+  protected readonly rolNuevo = signal('FACTURACION');
   protected readonly elegido = signal<UsuarioDeEmpresa | null>(null);
 
   protected guardarEmpresa(): Promise<void> {
@@ -163,6 +183,18 @@ export class Ajustes {
       this.correo.set('');
       this.usuarios.repetir();
       this.avisos.bien(`${nuevo.nombre} ya tiene acceso`);
+    });
+  }
+
+  protected crearUsuario(): Promise<void> {
+    return this.nuevo.enviar(async () => {
+      const usuario = await this.api.crear<UsuarioDeEmpresa>('/usuarios/nuevos', {
+        nombre: this.nombreNuevo(), correo: this.correoNuevo().trim(), clave: this.claveNueva(), rol: this.rolNuevo(),
+      });
+      [this.nombreNuevo, this.correoNuevo, this.claveNueva].forEach((c) => c.set(''));
+      this.alta().cerrar();
+      this.usuarios.repetir();
+      this.avisos.bien(`${usuario.nombre} ya puede entrar`);
     });
   }
 

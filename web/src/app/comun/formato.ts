@@ -25,6 +25,20 @@ export const porcentaje = (valor: string): string => `${numero(sinCeros(valor))}
 /** `2026-12-28` → `28/12/2026` */
 export const fecha = (iso: string | null): string => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
 
+/** El día de hoy en este equipo, como lo escribe la API. */
+export function hoy(dia = new Date()): string {
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${dia.getFullYear()}-${dos(dia.getMonth() + 1)}-${dos(dia.getDate())}`;
+}
+
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** `2026-12` → `diciembre` */
+export const mesLargo = (mes: string): string => MESES[Number(mes.slice(5, 7)) - 1] ?? mes;
+
+/** `2026-12` → `dic` */
+export const mesCorto = (mes: string): string => mesLargo(mes).slice(0, 3);
+
 /** `2026-12-28T12:00:00+01:00` → `28/12/2026, 12:00:00`, con la hora tal como está escrita. */
 export const momento = (iso: string): string => `${fecha(iso)}, ${iso.slice(11, 19)}`;
 

@@ -46,6 +46,7 @@ public class Factura {
     private UUID clienteId;
     private Instant creada;
     private LocalDate fechaOperacion;
+    private Integer diasPago;
     private BigDecimal retencion;
     private UUID rectificadaId;
     private String motivo;
@@ -85,11 +86,12 @@ public class Factura {
     }
 
     /** Sustituye el contenido del borrador y vuelve a calcular los totales. */
-    void cambiar(TipoFactura tipo, Serie serie, LocalDate fechaOperacion, BigDecimal retencion, String motivo, List<Linea> lineas) {
+    void cambiar(TipoFactura tipo, Serie serie, LocalDate fechaOperacion, Integer diasPago, BigDecimal retencion, String motivo, List<Linea> lineas) {
         exigirBorrador();
         this.tipo = tipo;
         this.serie = serie;
         this.fechaOperacion = fechaOperacion;
+        this.diasPago = diasPago;
         this.retencion = retencion;
         this.motivo = motivo;
         this.lineas.clear();
@@ -181,6 +183,15 @@ public class Factura {
 
     LocalDate getFechaOperacion() {
         return fechaOperacion;
+    }
+
+    Integer getDiasPago() {
+        return diasPago;
+    }
+
+    /** Nulo si es un borrador o si no se acordó un plazo. */
+    LocalDate getVencimiento() {
+        return diasPago == null || fechaExpedicion == null ? null : fechaExpedicion.plusDays(diasPago);
     }
 
     BigDecimal getRetencion() {

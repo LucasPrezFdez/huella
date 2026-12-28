@@ -9,7 +9,7 @@ export const DOS = 'CERTIFICADO DOS TELEMATICAS';
 export async function entrar(page: Page, quien: Quien, empresa = UNO): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: new RegExp(`^${quien}`) }).click();
-  await expect(page.getByRole('heading', { name: 'Facturas', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible();
   await enEmpresa(page, empresa);
 }
 

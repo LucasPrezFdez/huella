@@ -52,6 +52,9 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
             }
             <h-campo etiqueta="Serie" [opciones]="seriesPosibles()" [vacia]="seriesPosibles().length ? null : 'No hay ninguna'" [(valor)]="serieId" [error]="form.errores()['serieId']" />
             <h-campo etiqueta="Fecha de la operación" tipo="date" ayuda="Solo si no es la de la factura." [(valor)]="fechaOperacion" [error]="form.errores()['fechaOperacion']" />
+            @if (!rectificada()) {
+              <h-campo etiqueta="Plazo de pago" [opciones]="plazos()" [(valor)]="diasPago" [error]="form.errores()['diasPago']" />
+            }
             @if (llevaCliente()) {
               <h-campo etiqueta="Retención de IRPF" [opciones]="retenciones" [bloqueado]="!!rectificada()" [(valor)]="retencion" [error]="form.errores()['retencion']" />
             }
@@ -159,6 +162,7 @@ export class EditorFactura {
   protected readonly fechaOperacion = signal('');
   protected readonly retencion = signal('0');
   protected readonly motivo = signal('');
+  protected readonly diasPago = signal('30');
   protected readonly lineas = signal<LineaEditable[]>([]);
   protected readonly listo = signal(false);
   protected readonly creandoCliente = signal(false);
@@ -189,6 +193,12 @@ export class EditorFactura {
   protected readonly retenciones = [
     { valor: '0', texto: 'Sin retención' }, { valor: '15', texto: '15 %' }, { valor: '7', texto: '7 %, inicio de actividad' },
   ];
+  protected readonly plazos = computed(() => {
+    const dias = [0, 15, 30, 60, 90];
+    const suyo = this.original.datos()?.diasPago;
+    if (suyo != null && !dias.includes(suyo)) dias.push(suyo);
+    return [{ valor: '', texto: 'Sin vencimiento' }, ...dias.sort((a, b) => a - b).map((d) => ({ valor: String(d), texto: d ? `A ${d} días` : 'Al contado' }))];
+  });
   protected readonly enLista = enLista;
   protected readonly euros = euros;
   protected readonly menos = menos;
@@ -207,7 +217,7 @@ export class EditorFactura {
   });
 
   private readonly estado = computed(() =>
-    JSON.stringify([this.tipo(), this.serieId(), this.clienteTexto(), this.fechaOperacion(), this.retencion(), this.motivo(), this.lineas()]),
+    JSON.stringify([this.tipo(), this.serieId(), this.clienteTexto(), this.fechaOperacion(), this.retencion(), this.motivo(), this.lineas(), this.diasPago()]),
   );
   private inicial = '';
   private apartado = '';
@@ -246,6 +256,7 @@ export class EditorFactura {
     this.tipo.set(tipo);
     this.serieId.set(this.seriesPosibles()[0]?.valor ?? '');
     if (tipo === 'F2') this.retencion.set('0');
+    this.diasPago.set(tipo === 'F2' ? '0' : '30');
   }
 
   protected cambiar(id: number, cambios: Partial<LineaEditable>): void {
@@ -296,7 +307,7 @@ export class EditorFactura {
       const factura = this.original.datos();
       const datos = {
         tipo: this.tipo(), serieId: this.serieId() || null, clienteId: this.clienteId(), fechaOperacion: this.fechaOperacion() || null,
-        retencion: this.llevaCliente() ? this.retencion() : '0', motivo: this.motivo() || null, version: factura?.version,
+        retencion: this.llevaCliente() ? this.retencion() : '0', motivo: this.motivo() || null, diasPago: this.rectificada() || this.diasPago() === '' ? null : Number(this.diasPago()), version: factura?.version,
         lineas: this.lineas().map((l) => ({
           descripcion: l.descripcion, cantidad: aDecimal(l.cantidad), precio: aDecimal(l.precio), descuento: aDecimal(l.descuento), tipoIva: l.tipoIva,
         })),
@@ -344,6 +355,7 @@ export class EditorFactura {
     this.fechaOperacion.set(f.fechaOperacion ?? '');
     this.retencion.set(sinCeros(f.retencion));
     this.motivo.set(f.motivo ?? '');
+    this.diasPago.set(f.diasPago === null ? '' : String(f.diasPago));
     this.lineas.set(f.lineas.map((l) => ({
       id: ++this.siguiente, descripcion: l.descripcion, cantidad: aTexto(l.cantidad), precio: aTexto(l.precio), descuento: aTexto(l.descuento), tipoIva: sinCeros(l.tipoIva),
     })));
@@ -373,7 +385,7 @@ export class EditorFactura {
       this.avisos.mal('Alguien ha cambiado este borrador mientras no estabas. Tus cambios sin guardar no se han recuperado.');
       return;
     }
-    const [tipo, serieId, clienteTexto, fechaOperacion, retencion, motivo, lineas] = JSON.parse(estado);
+    const [tipo, serieId, clienteTexto, fechaOperacion, retencion, motivo, lineas, diasPago] = JSON.parse(estado);
     if (clienteId) this.clientesVistos.set(clienteTexto, clienteId);
     this.tipo.set(tipo);
     this.serieId.set(serieId);
@@ -381,6 +393,7 @@ export class EditorFactura {
     this.fechaOperacion.set(fechaOperacion);
     this.retencion.set(retencion);
     this.motivo.set(motivo);
+    this.diasPago.set(diasPago);
     this.lineas.set(lineas.map((l: LineaEditable) => ({ ...l, id: ++this.siguiente })));
     this.avisos.bien('Hemos recuperado lo que tenías sin guardar');
   }

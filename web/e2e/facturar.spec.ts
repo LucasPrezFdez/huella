@@ -156,6 +156,7 @@ test('si la sesión caduca a medias, lo escrito sigue ahí al volver a entrar', 
 
 test('el motivo de un rechazo se ve dentro de la ventana', async ({ page }) => {
   await entrar(page, 'Facturación');
+  await page.getByRole('link', { name: 'Facturas', exact: true }).click();
   await page.getByRole('link', { name: 'Sin número' }).first().click();
   await page.route('**/emitir', (ruta) => ruta.fulfill({ status: 409, json: { detail: 'Alguien ha cambiado este borrador.' } }));
   await page.getByRole('button', { name: 'Emitir', exact: true }).click();
