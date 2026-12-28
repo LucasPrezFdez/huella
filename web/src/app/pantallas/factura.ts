@@ -130,7 +130,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         }
       </div>
 
-      <h-dialogo #emision titulo="¿Emitir esta factura?">
+      <h-dialogo #emision [fallo]="form.fallo()" (cerrado)="form.marcar({})" titulo="¿Emitir esta factura?">
         <dl class="datos">
           <dt>Tipo</dt><dd>{{ nombreFactura[f.tipo] }}</dd>
           <dt>Cliente</dt><dd>{{ f.cliente?.nombre ?? 'Sin cliente' }}</dd>
@@ -144,7 +144,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         </div>
       </h-dialogo>
 
-      <h-dialogo #descarte titulo="¿Descartar este borrador?">
+      <h-dialogo #descarte [fallo]="form.fallo()" (cerrado)="form.marcar({})" titulo="¿Descartar este borrador?">
         <p class="explica">Dejará de poder emitirse. No gasta ningún número.</p>
         <div class="botones">
           <button type="button" class="boton peligro" [disabled]="form.enviando()" (click)="descartar(f)">Descartar borrador</button>
@@ -152,7 +152,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         </div>
       </h-dialogo>
 
-      <h-dialogo #anulacion titulo="¿Anular {{ f.numero }}?">
+      <h-dialogo #anulacion [fallo]="form.fallo()" (cerrado)="form.marcar({})" titulo="¿Anular {{ f.numero }}?">
         <p>Anula solo si la factura se expidió por error y la venta nunca existió. No se puede deshacer.</p>
         <p class="explica">Si la venta existió y cambia el importe, por una devolución o un descuento, lo que toca es rectificarla.</p>
         <div class="botones">
@@ -161,7 +161,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
         </div>
       </h-dialogo>
 
-      <h-dialogo #rectificacion titulo="Rectificar {{ f.numero }}">
+      <h-dialogo #rectificacion [fallo]="form.fallo()" (cerrado)="form.marcar({})" titulo="Rectificar {{ f.numero }}">
         <form class="pila" novalidate (submit)="$event.preventDefault(); rectificar(f)">
           <p>Se crea un borrador que abona la factura entera. Antes de emitirlo puedes dejar solo lo que cambia.</p>
           @if (f.tipo === 'F1') {

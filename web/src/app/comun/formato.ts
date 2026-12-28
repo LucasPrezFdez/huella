@@ -38,11 +38,12 @@ export const sinCeros = (valor: string): string => (valor.includes('.') ? valor.
 
 /**
  * Lo que escribe una persona → el decimal que entiende la API, o `null` si no es un número.
- * La coma separa los decimales. Un punto seguido de grupos de tres cifras separa miles: `1.500` son mil quinientos.
+ * La coma separa los decimales. Un punto seguido de grupos de tres cifras separa miles: `1.500` son mil quinientos,
+ * pero `0.500` es medio.
  */
 export function aDecimal(texto: string): string | null {
   let limpio = texto.trim().replace(/\s/g, '').replace('−', '-');
-  if (limpio.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(limpio)) {
+  if (limpio.includes(',') || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(limpio)) {
     if (!/^-?(\d{1,3}(\.\d{3})+|\d+)?(,\d*)?$/.test(limpio)) return null;
     limpio = limpio.replaceAll('.', '').replace(',', '.');
   }

@@ -91,7 +91,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
         </section>
       }
     </div>
-    <h-dialogo #retirada titulo="¿Quitar el acceso a {{ elegido()?.nombre }}?">
+    <h-dialogo #retirada [fallo]="acceso.fallo()" (cerrado)="acceso.marcar({})" titulo="¿Quitar el acceso a {{ elegido()?.nombre }}?">
       <p>Dejará de ver esta empresa. Lo que ha hecho sigue en la auditoría.</p>
       <div class="botones">
         <button type="button" class="boton peligro" [disabled]="acceso.enviando()" (click)="quitarAcceso()">Quitar acceso</button>
@@ -179,10 +179,10 @@ export class Ajustes {
     if (!usuario) return;
     await this.acceso.enviar(async () => {
       await this.api.quitar(`/usuarios/${usuario.id}`);
+      this.retirada().cerrar();
       this.avisos.bien(`${usuario.nombre} ya no tiene acceso`);
+      await this.alDia();
     });
-    this.retirada().cerrar();
-    await this.alDia();
   }
 
   /** Quien administra puede haberse cambiado o quitado su propio acceso. */

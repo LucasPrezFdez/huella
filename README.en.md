@@ -80,7 +80,7 @@ flowchart TB
     app -->|SQL| db
 ```
 
-The hard decisions and the options that were rejected are in the [architecture decision records](docs/adr/) (in Spanish). Start with [gapless numbering under concurrency](docs/adr/005-numeracion-sin-huecos.md), [tenant isolation](docs/adr/004-aislamiento-entre-empresas.md) and [tamper-evident records](docs/adr/007-inmutabilidad-de-los-registros.md). With the application running, the API can be tried at `/api-docs`; its contract is in [`docs/openapi.json`](docs/openapi.json).
+The hard decisions and the options that were rejected are in the [architecture decision records](docs/adr/) (in Spanish). Start with [gapless numbering under concurrency](docs/adr/005-numeracion-sin-huecos.md), [tenant isolation](docs/adr/004-aislamiento-entre-empresas.md) and [tamper-evident records](docs/adr/007-inmutabilidad-de-los-registros.md). With the application running, sign in and try the API at `/api-docs`; its contract is in [`docs/openapi.json`](docs/openapi.json).
 
 ## Development
 

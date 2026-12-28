@@ -39,6 +39,8 @@ springdoc:
     path: /openapi
   swagger-ui:
     path: /api-docs
+    csrf:
+      enabled: true # sin su cabecera, la API rechaza las escrituras
   paths-to-match: /api/**
   writer-with-order-by-keys: true
   writer-with-default-pretty-printer: true

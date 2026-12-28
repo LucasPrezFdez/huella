@@ -87,7 +87,7 @@ Las decisiones difíciles, con las opciones que se descartaron:
 - [Cómo hacer que un registro no se pueda cambiar](docs/adr/007-inmutabilidad-de-los-registros.md)
 - [Dónde se redondea](docs/adr/006-redondeo-de-importes.md)
 
-El resto está en [`docs/adr`](docs/adr/). La API se puede probar en `/api-docs` con la aplicación en marcha, y su contrato está en [`docs/openapi.json`](docs/openapi.json).
+El resto está en [`docs/adr`](docs/adr/). Con la aplicación en marcha, entra con un usuario y prueba la API en `/api-docs`; su contrato está en [`docs/openapi.json`](docs/openapi.json).
 
 ## Desarrollo
 

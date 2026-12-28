@@ -48,7 +48,7 @@ class DatosDeEjemploTest {
         for (var empresa : empresas.findAll()) {
             String ruta = "/api/empresas/" + empresa.getId();
             var facturas = api.get(admin, ruta + "/facturas?size=50");
-            assertThat(facturas.<List<String>>leer("$.elementos[*].tipo")).contains("F1", "F2", "R1", "R5");
+            assertThat(facturas.<List<String>>leer("$.elementos[*].tipo")).hasSize(9).contains("F1", "F2", "R1", "R5");
             assertThat(facturas.<List<String>>leer("$.elementos[*].estado")).contains("BORRADOR", "EMITIDA", "ANULADA");
             assertThat(api.get(admin, ruta + "/registros/verificacion").<Boolean>leer("$.correcta")).isTrue();
         }

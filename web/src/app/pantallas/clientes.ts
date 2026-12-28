@@ -49,7 +49,7 @@ import { FormularioCliente } from './formulario-cliente';
     <h-dialogo #ventana [titulo]="elegido() ? 'Cambiar cliente' : 'Nuevo cliente'" (cerrado)="abierto.set(false)">
       @if (abierto()) {
         @if (elegido()) { <p class="explica suave">Las facturas ya emitidas conservan los datos que tenían.</p> }
-        <h-formulario-cliente [cliente]="elegido()" (guardado)="guardado($event)" (cancelado)="ventana.cerrar()" />
+        <h-formulario-cliente [cliente]="elegido()" [alGuardar]="guardado" (cancelado)="ventana.cerrar()" />
       }
     </h-dialogo>
   `,
@@ -75,9 +75,9 @@ export class Clientes {
     this.ventana().abrir();
   }
 
-  protected guardado(cliente: Cliente): void {
+  protected readonly guardado = (cliente: Cliente): void => {
     this.ventana().cerrar();
     this.avisos.bien(`Guardado: ${cliente.nombre}`);
     this.lista.repetir();
-  }
+  };
 }

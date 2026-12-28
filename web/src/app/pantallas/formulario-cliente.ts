@@ -16,6 +16,7 @@ import { Cliente } from '../comun/tipos';
         <h-campo etiqueta="Código postal" [obligatorio]="true" [maximo]="5" [(valor)]="codigoPostal" [error]="form.errores()['codigoPostal']" />
         <h-campo etiqueta="Municipio" [obligatorio]="true" [maximo]="80" [(valor)]="municipio" [error]="form.errores()['municipio']" />
       </div>
+      @if (form.fallo()) { <p class="nota mal" role="alert">{{ form.fallo() }}</p> }
       <div class="botones">
         <button class="boton principal" [disabled]="form.enviando()">Guardar cliente</button>
         <button type="button" class="boton" (click)="cancelado.emit()">Volver</button>
@@ -30,7 +31,8 @@ export class FormularioCliente {
 
   /** El cliente que se cambia, o `null` si es nuevo. */
   readonly cliente = input<Cliente | null>(null);
-  readonly guardado = output<Cliente>();
+  /** Una función y no un `output`: si se cierra la ventana mientras guarda, el resultado tiene que llegar igual. */
+  readonly alGuardar = input.required<(cliente: Cliente) => void>();
   readonly cancelado = output<void>();
 
   protected readonly nif = linkedSignal(() => this.cliente()?.nif ?? '');
@@ -45,7 +47,8 @@ export class FormularioCliente {
         nif: this.nif(), nombre: this.nombre(), domicilio: this.domicilio(), codigoPostal: this.codigoPostal().trim(), municipio: this.municipio(),
       };
       const anterior = this.cliente();
-      this.guardado.emit(
+      const alGuardar = this.alGuardar();
+      alGuardar(
         anterior ? await this.api.cambiar<Cliente>(`/clientes/${anterior.id}`, datos) : await this.api.crear<Cliente>('/clientes', datos),
       );
     });

@@ -47,7 +47,7 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
         </div>
       }
     }
-    <h-dialogo #ventana [titulo]="elegido() ? 'Cambiar producto' : 'Nuevo producto'">
+    <h-dialogo #ventana [fallo]="form.fallo()" [titulo]="elegido() ? 'Cambiar producto' : 'Nuevo producto'">
       <form class="pila" novalidate (submit)="$event.preventDefault(); guardar()">
         <h-campo etiqueta="Nombre" [obligatorio]="true" [maximo]="250" [(valor)]="nombre" [error]="form.errores()['nombre']" />
         <h-campo etiqueta="Precio sin IVA, en euros" [obligatorio]="true" [decimal]="true" [(valor)]="precio" [error]="form.errores()['precio']" />

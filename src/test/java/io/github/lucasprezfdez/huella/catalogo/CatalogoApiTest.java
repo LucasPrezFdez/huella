@@ -37,6 +37,9 @@ class CatalogoApiTest {
         var cambiado = api.put(e.administrador, e.ruta + "/clientes/" + e.cliente, Escenario.cliente("89890002E", "Panadería Ñandú"));
         assertThat(cambiado.estado()).isEqualTo(200);
         assertThat(api.get(e.administrador, e.ruta + "/clientes?texto=ÑAND").<List<String>>leer("$.elementos[*].nombre")).containsExactly("Panadería Ñandú");
+        String nif = api.get(e.administrador, e.ruta + "/clientes?texto=ÑAND").leer("$.elementos[0].nif");
+        assertThat(api.get(e.administrador, e.ruta + "/clientes?texto=" + nif.substring(1).toLowerCase()).<List<String>>leer("$.elementos[*].nombre"))
+                .as("también por parte del NIF").containsExactly("Panadería Ñandú");
         assertThat(api.post(e.administrador, e.ruta + "/clientes", Escenario.cliente("89890001Z", "Mal")).estado()).isEqualTo(400);
         assertThat(api.get(e.administrador, e.ruta + "/auditoria").<List<String>>leer("$.elementos[*].accion"))
                 .contains("Cliente creado", "Cliente cambiado", "Serie creada");
