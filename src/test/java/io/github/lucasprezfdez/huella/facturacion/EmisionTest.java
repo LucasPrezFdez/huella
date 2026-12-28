@@ -106,12 +106,14 @@ class EmisionTest {
     @Test
     void laBaseDeDatosNoDejaTocarUnaFacturaEmitida() throws Exception {
         var id = borradores(e, 1).getFirst();
+        var otro = borradores(e, 1).getFirst();
         emitir(e, id);
         for (String sql : List.of(
                 "UPDATE factura SET total = 0 WHERE id = ?",
                 "UPDATE factura SET estado = 'BORRADOR', num_serie = NULL WHERE id = ?",
                 "UPDATE factura SET estado = 'ANULADA', total = 0 WHERE id = ?",
                 "UPDATE linea_factura SET precio = 0 WHERE factura_id = ?",
+                "UPDATE linea_factura SET factura_id = '" + otro + "', orden = 99 WHERE factura_id = ?",
                 "DELETE FROM linea_factura WHERE factura_id = ?",
                 "DELETE FROM factura WHERE id = ?")) {
             assertThatThrownBy(() -> EmpresaActiva.en(e.empresa, () -> tx.execute(t -> jdbc.sql(sql).param(id).update())))

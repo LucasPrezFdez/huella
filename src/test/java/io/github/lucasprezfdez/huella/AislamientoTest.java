@@ -44,7 +44,7 @@ class AislamientoTest {
             caso("PUT", "/productos/{productoId}", t -> t.productoDeB, PRODUCTO),
             caso("GET", "/facturas/{facturaId}", t -> t.facturaDeB, null),
             caso("PUT", "/facturas/{facturaId}", t -> t.facturaDeB, null),
-            caso("POST", "/facturas/{facturaId}/descartar", t -> t.facturaDeB, null),
+            caso("POST", "/facturas/{facturaId}/descartar", t -> t.facturaDeB, "{\"version\":0}"),
             caso("POST", "/facturas/{facturaId}/emitir", t -> t.facturaDeB, "{\"version\":0}"),
             caso("POST", "/facturas/{facturaId}/anular", t -> t.facturaDeB, null),
             caso("GET", "/facturas/{facturaId}/pdf", t -> t.facturaDeB, null),

@@ -8,12 +8,15 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -36,6 +39,8 @@ class Seguridad {
     /** Angular pone los estilos de cada componente en la página, y por eso los admite. Los scripts, solo los propios. */
     private static final String POLITICA = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
             + "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    private static final Logger LOG = LoggerFactory.getLogger(Seguridad.class);
 
     private final JsonMapper json;
 
@@ -77,7 +82,12 @@ class Seguridad {
                         })
                         // El mismo mensaje si el usuario no existe que si la contraseña está mal.
                         .failureHandler((peticion, respuesta, error) -> {
-                            limite.fallo(origen(peticion));
+                            if (error instanceof InternalAuthenticationServiceException) {
+                                LOG.error("No se ha podido comprobar quién entra", error);
+                                limite.devolver(origen(peticion));
+                                responder(respuesta, HttpStatus.SERVICE_UNAVAILABLE, "Ahora mismo no se puede entrar. Prueba dentro de un momento.");
+                                return;
+                            }
                             responder(respuesta, HttpStatus.UNAUTHORIZED, "El correo o la contraseña no son correctos.");
                         }))
                 .logout(l -> l.logoutUrl(SALIR)
@@ -120,10 +130,10 @@ class Seguridad {
         @Override
         protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
                 throws ServletException, IOException {
-            if (limite.frenado(origen(peticion))) {
-                responder(respuesta, HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos. Espera un minuto y vuelve a probar.");
-            } else {
+            if (limite.intentar(origen(peticion))) {
                 cadena.doFilter(peticion, respuesta);
+            } else {
+                responder(respuesta, HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos. Espera un minuto y vuelve a probar.");
             }
         }
     }
