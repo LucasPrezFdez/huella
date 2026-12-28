@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.lucasprezfdez.huella.PostgresDePrueba;
+import jakarta.persistence.EntityManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,15 +28,23 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(properties = "spring.flyway.locations=classpath:db/prototipo")
-class NumeracionPrototipoTest extends PostgresDePrueba {
+abstract class NumeracionPrototipoTest extends PostgresDePrueba {
 
     private static final LocalDate HOY = LocalDate.of(2026, 12, 28);
     private static final int HILOS = 50;
     private static final int FACTURAS = 1000;
 
-    @Autowired EmisorPrototipo emisor;
     @Autowired JdbcClient jdbc;
     @Autowired TransactionTemplate tx;
+    @Autowired EntityManager em;
+
+    private final Emisor emisor;
+    private final List<String> ordenEsperado;
+
+    NumeracionPrototipoTest(Emisor emisor, String... ordenEsperado) {
+        this.emisor = emisor;
+        this.ordenEsperado = List.of(ordenEsperado);
+    }
 
     private final UUID empresa = UUID.randomUUID();
     private final UUID serie = UUID.randomUUID();
@@ -69,7 +78,7 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
 
     @RepeatedTest(10)
     void cincuentaHilosEmitenMilFacturasSinHuecos() throws Exception {
-        enParalelo(FACTURAS, i -> emisor.emitir(empresa, serie, HOY));
+        enParalelo(FACTURAS, i -> emisor.emitir(empresa, serie, HOY, () -> { }));
         assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(FACTURAS));
     }
 
@@ -121,7 +130,7 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
             emisor.fijarEmpresa(empresa);
             jdbc.sql("INSERT INTO serie VALUES (?, ?, 'S')").params(empresa, otraSerie).update();
         });
-        enParalelo(400, i -> emisor.emitir(empresa, i % 2 == 0 ? serie : otraSerie, HOY));
+        enParalelo(400, i -> emisor.emitir(empresa, i % 2 == 0 ? serie : otraSerie, HOY, () -> { }));
         assertThat(numerosDe(serie)).containsExactlyElementsOf(del1Al(200));
         assertThat(numerosDe(otraSerie)).containsExactlyElementsOf(del1Al(200));
     }
@@ -135,7 +144,7 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
         emisor.emitir(empresa, serie, HOY, () -> {
             int numero = CompletableFuture.supplyAsync(() -> tx.execute(t -> {
                 jdbc.sql("SET LOCAL lock_timeout = '1s'").update();
-                return emisor.emitir(otraEmpresa, otraSerie, HOY);
+                return emisor.emitir(otraEmpresa, otraSerie, HOY, () -> { });
             })).orTimeout(10, TimeUnit.SECONDS).join();
             assertThat(numero).isEqualTo(1);
         });
@@ -147,7 +156,7 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
         emisor.emitir(empresa, serie, HOY, () -> {
             var segunda = CompletableFuture.supplyAsync(() -> tx.execute(t -> {
                 jdbc.sql("SET LOCAL lock_timeout = '1s'").update();
-                return emisor.emitir(empresa, serie, HOY);
+                return emisor.emitir(empresa, serie, HOY, () -> { });
             }));
             assertThatThrownBy(() -> segunda.orTimeout(10, TimeUnit.SECONDS).join()).hasStackTraceContaining("lock timeout");
         });
@@ -157,6 +166,19 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
     void laEmisionVaEnReadCommitted() {
         emisor.emitir(empresa, serie, HOY, () -> assertThat(
                 jdbc.sql("SHOW transaction_isolation").query(String.class).single()).isEqualTo("read committed"));
+    }
+
+    @Test
+    void jpaYJdbcClientCompartenTransaccionYEmpresa() {
+        tx.executeWithoutResult(t -> {
+            emisor.emitir(empresa, serie, HOY, () -> { });
+            em.flush();
+            assertThat(jdbc.sql("SELECT count(*) FROM factura").query(Long.class).single()).isEqualTo(1);
+            assertThat(em.createQuery("SELECT count(f) FROM FacturaPrototipo f", Long.class).getSingleResult()).isEqualTo(1);
+            assertThat(jdbc.sql("SELECT current_setting('huella.empresa_id')").query(String.class).single())
+                    .isEqualTo(em.createNativeQuery("SELECT current_setting('huella.empresa_id')", String.class).getSingleResult())
+                    .isEqualTo(empresa.toString());
+        });
     }
 
     private interface Tarea {
@@ -199,8 +221,9 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
     void lasSentenciasLleganEnElOrdenDelAdr005() throws Exception {
         String inicio = "inicio-" + UUID.randomUUID();
         String fin = "fin-" + UUID.randomUUID();
+        emisor.emitir(empresa, serie, HOY, () -> { });
         jdbc.sql("SELECT '" + inicio + "'").query(String.class).single();
-        emisor.emitir(empresa, serie, HOY);
+        emisor.emitir(empresa, serie, HOY, () -> { });
         jdbc.sql("SELECT '" + fin + "'").query(String.class).single();
 
         String log = POSTGRES.getLogs();
@@ -210,7 +233,6 @@ class NumeracionPrototipoTest extends PostgresDePrueba {
         }
         assertThat(log).contains(inicio, fin);
         String emision = log.substring(log.indexOf(inicio), log.indexOf(fin)).toLowerCase();
-        assertThat(emision).containsSubsequence("set_config('huella.empresa_id'", "for update",
-                "insert into contador_serie", "insert into factura", "commit");
+        assertThat(emision).containsSubsequence(ordenEsperado);
     }
 }

@@ -1,6 +1,6 @@
 # ADR-003 · Acceso a datos: Spring Data JPA para el CRUD y SQL explícito con JdbcClient para la numeración, la cadena y los registros
 
-- **Estado:** propuesta
+- **Estado:** aceptada el 28-12-2026, con el resultado del prototipo
 - **Fecha:** 14-12-2026, al empezar el M1
 - **Deciden:** el usuario y el asistente
 
@@ -85,7 +85,6 @@ RETURNING ultimo_numero;
 - Mal, porque mezclar las dos obliga a vaciar la sesión de JPA a mano antes de ciertas sentencias. Un olvido da un error de clave ajena, no un dato mal guardado, y los tests de la emisión lo ven.
 - Mal, porque el SQL de `JdbcClient` no se comprueba al compilar. Los errores salen en los tests contra PostgreSQL real.
 - Mal, porque JPA tiene trampas que hay que aprender: la carga perezosa, las consultas N+1 y el `merge` de entidades sueltas.
-- Pendiente: el prototipo de la Confirmación.
 - Pendiente: el ADR-005 (algoritmo de la numeración) y el ADR-007 (permisos y triggers del registro) se apoyan en esta decisión.
 
 ### Confirmación
@@ -110,6 +109,21 @@ RETURNING ultimo_numero;
 - Si C falla y A pasa, se escribe un ADR que sustituya a este por A.
 - Se anotan, para las dos variantes, las sentencias por emisión y el tiempo de las 1000 facturas. Informan, pero no deciden.
 - Cuando el prototipo pase, este ADR pasa a «aceptada» con los resultados.
+
+### Resultado del prototipo (28-12-2026)
+
+Las dos variantes pasan los mismos 28 tests, con las pruebas de 1000 facturas repetidas diez veces. **C se confirma**: pasa todo y el log de PostgreSQL muestra el orden pedido.
+
+| | A, solo JPA | C, JPA y `JdbcClient` |
+|---|---|---|
+| Sentencias por emisión, con `BEGIN` y `COMMIT` | 7 | 6 |
+| 1000 facturas con 50 hilos, mediana de 10 | 751 ms | 574 ms |
+| Mínimo y máximo | 725 y 809 ms | 531 y 715 ms |
+
+- **Dónde se midió:** un *runner* `ubuntu-latest` de GitHub Actions, con PostgreSQL 19 en un contenedor, un pool de 10 conexiones y el registro de todas las sentencias activado ([ejecución 52334644395](https://github.com/LucasPrezFdez/huella/actions/runs/52334644395), commit `ec61883`).
+- **Límites:** una sola ejecución, y A corrió primero, con la JVM más fría. Los tiempos informan, no deciden.
+- **Un tropiezo de A que C no tiene:** el `INSERT` del contador lleva los valores del momento del `persist`. Cambiarlos después no los incluye, y la primera versión falló por eso.
+- JPA y `JdbcClient` ven la misma empresa y las mismas filas sin confirmar, después de un `flush()`.
 
 ## Pros y contras de las opciones
 

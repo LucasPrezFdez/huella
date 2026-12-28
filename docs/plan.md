@@ -108,7 +108,7 @@ Va después de la 1.0.0 ([recorte](m1/recorte-v1.md)).
 |---|---|---|
 | 001 | Arquitectura general y stack. *Aceptada el 14-12-2026:* [monolito modular en Java 25 y Spring Boot, PostgreSQL, Angular fino y Keycloak solo para autenticar](adr/001-arquitectura-y-stack.md) | M0 |
 | 002 | Entorno de pruebas real de la AEAT o simulador. *Aceptada el 14-12-2026:* [solo un simulador propio, sin certificado](adr/002-entorno-de-pruebas-y-simulador.md) | M0 |
-| 003 | Acceso a datos: jOOQ o JPA. *Propuesta el 14-12-2026:* [Spring Data JPA para el CRUD y `JdbcClient` con SQL explícito para la numeración, la cadena y los registros](adr/003-acceso-a-datos.md) | M1 |
+| 003 | Acceso a datos: jOOQ o JPA. *Aceptada el 28-12-2026:* [Spring Data JPA para el CRUD y `JdbcClient` con SQL explícito para la numeración, la cadena y los registros](adr/003-acceso-a-datos.md) | M1 |
 | 004 | Aislamiento entre empresas: filtro en la aplicación o Row-Level Security. *Propuesta el 14-12-2026:* [Row-Level Security, con la empresa activa fijada en cada transacción](adr/004-aislamiento-entre-empresas.md) | M1 |
 | 005 | Numeración sin huecos. *Propuesta el 14-12-2026:* [un contador por serie y año en la transacción que emite, con el año en la serie](adr/005-numeracion-sin-huecos.md) | M1 |
 | 006 | Redondeo de importes. *Propuesta el 14-12-2026:* [`HALF_UP` al céntimo, por línea y por tipo de IVA, y siempre dos decimales](adr/006-redondeo-de-importes.md) | M1 |
