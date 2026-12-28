@@ -39,7 +39,7 @@ Antes de desplegar:
 - [ ] Crear los dos roles con SQL. El rol que da Neon por defecto [se salta la Row-Level Security](https://neon.com/docs/manage/roles): la aplicación no puede usarlo.
 - [ ] Limitar el servicio a una instancia, porque la sesión vive en la memoria ([ADR-014](014-inicio-de-sesion-con-spring-security.md)).
 - [ ] Poner una alerta de gasto. Pasado el cupo gratuito, Google cobra.
-- [ ] Comprobar que la aplicación ve la dirección de quien la visita y no la del proxy. Si no, el freno de intentos de entrada afectaría a todo el mundo a la vez.
+- [ ] Poner `SERVER_FORWARD_HEADERS_STRATEGY=native` y comprobar que la aplicación ve la dirección de quien la visita y no la del proxy. No viene puesto porque sin un proxy delante cualquiera podría inventarse su dirección. Si no, el freno de intentos de entrada afectaría a todo el mundo a la vez.
 - [ ] Decidir cada cuánto se borran los datos. Cualquiera puede escribir en la demo, y los nombres y direcciones son texto libre.
 - [ ] Medir el arranque en frío. Si pasa del minuto, la opción A no sirve.
 

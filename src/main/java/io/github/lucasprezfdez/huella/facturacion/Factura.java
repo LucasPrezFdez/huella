@@ -110,6 +110,11 @@ public class Factura {
         this.clienteDireccion = datos == null ? null : datos.direccion();
     }
 
+    /** A quien se le corrige: el mismo NIF que recibió la factura, con sus datos de hoy si la ficha sigue siendo la suya. */
+    DatosDeCliente destinatario(DatosDeCliente deHoy) {
+        return deHoy.nif().equals(clienteNif) ? deHoy : new DatosDeCliente(clienteNif, clienteNombre, clienteDireccion);
+    }
+
     void descartar() {
         exigirBorrador();
         estado = Estado.DESCARTADA;

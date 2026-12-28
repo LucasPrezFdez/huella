@@ -2,6 +2,7 @@ package io.github.lucasprezfdez.huella.facturacion;
 
 import io.github.lucasprezfdez.huella.auditoria.Auditoria;
 import io.github.lucasprezfdez.huella.catalogo.Catalogo;
+import io.github.lucasprezfdez.huella.comun.Importe;
 import io.github.lucasprezfdez.huella.comun.web.DatoNoValido;
 import io.github.lucasprezfdez.huella.comun.web.NoEncontrado;
 import io.github.lucasprezfdez.huella.comun.web.OperacionNoPermitida;
@@ -31,6 +32,9 @@ public class Borradores {
     public record Datos(TipoFactura tipo, UUID serieId, UUID clienteId, LocalDate fechaOperacion, BigDecimal retencion,
             String motivo, List<DatosLinea> lineas) { }
 
+    private static final int ANIOS_ATRAS = 20; // la AEAT rechaza las operaciones más antiguas (error 1134)
+    private static final Importe MACRODATO = Importe.de("100000000.00"); // desde aquí el registro pide un campo que no escribimos
+
     private final Facturas facturas;
     private final Series series;
     private final Catalogo catalogo;
@@ -47,7 +51,11 @@ public class Borradores {
 
     /** Los totales de unas líneas sin guardar nada, para que la interfaz no haga cuentas. */
     public static Totales calcular(List<DatosLinea> lineas, BigDecimal retencion) {
-        return cabe(() -> Totales.calcular(lineas.stream().map(DatosLinea::calculo).toList(), retencion));
+        var totales = cabe(() -> Totales.calcular(lineas.stream().map(DatosLinea::calculo).toList(), retencion));
+        if (totales.total().valor().abs().compareTo(MACRODATO.valor()) >= 0) {
+            throw demasiadoGrande();
+        }
+        return totales;
     }
 
     @Transactional
@@ -75,8 +83,10 @@ public class Borradores {
     }
 
     @Transactional
-    public void descartar(UUID id) {
+    public void descartar(UUID id, int version) {
         var factura = facturas.bloquear(id).orElseThrow(Borradores::noExiste);
+        factura.exigirBorrador();
+        factura.exigirVersion(version);
         factura.descartar();
         auditoria.anotar("Borrador descartado", factura.getTipo().name());
     }
@@ -90,6 +100,9 @@ public class Borradores {
         var original = facturas.findById(id).orElseThrow(Borradores::noExiste);
         if (original.getEstado() != Factura.Estado.EMITIDA) {
             throw new OperacionNoPermitida("Solo se puede rectificar una factura emitida");
+        }
+        if (original.getSerie().getTipo() == Serie.Tipo.PRUEBAS) {
+            throw new OperacionNoPermitida("Una factura de pruebas no se rectifica: anúlala");
         }
         if (original.getTipo().esRectificativa()) {
             throw new OperacionNoPermitida("Una rectificativa no se puede rectificar en esta versión");
@@ -123,6 +136,10 @@ public class Borradores {
         if (datos.fechaOperacion() != null && datos.fechaOperacion().isAfter(hoy)) {
             throw new DatoNoValido("fechaOperacion", "No puede ser posterior a hoy");
         }
+        if (datos.fechaOperacion() != null && datos.fechaOperacion().isBefore(hoy.minusYears(ANIOS_ATRAS))) {
+            throw new DatoNoValido("fechaOperacion", "No puede ser de hace más de " + ANIOS_ATRAS + " años");
+        }
+        calcular(datos.lineas(), datos.retencion());
         if (original == null) {
             comprobarLineas(datos, datos.fechaOperacion() == null ? hoy : datos.fechaOperacion());
         } else {
@@ -132,8 +149,9 @@ public class Borradores {
         if (!datos.tipo().llevaCliente() && cliente != null) {
             throw new DatoNoValido("clienteId", "Una factura simplificada va sin cliente");
         }
-        factura.ponerCliente(cliente, cliente == null ? null
-                : catalogo.cliente(cliente).orElseThrow(() -> new DatoNoValido("clienteId", "No existe ese cliente")));
+        var deHoy = cliente == null ? null
+                : catalogo.cliente(cliente).orElseThrow(() -> new DatoNoValido("clienteId", "No existe ese cliente"));
+        factura.ponerCliente(cliente, original == null || deHoy == null ? deHoy : original.destinatario(deHoy));
         cabe(() -> {
             factura.cambiar(datos.tipo(), serie, datos.fechaOperacion(), datos.retencion(), datos.motivo(),
                     datos.lineas().stream().map(l -> Linea.de(empresaId, l.descripcion().strip(), l.calculo())).toList());
@@ -180,8 +198,12 @@ public class Borradores {
         try {
             return cuenta.get();
         } catch (IllegalArgumentException e) {
-            throw new DatoNoValido("lineas", "El importe es demasiado grande");
+            throw demasiadoGrande();
         }
+    }
+
+    private static DatoNoValido demasiadoGrande() {
+        return new DatoNoValido("lineas", "El importe es demasiado grande");
     }
 
     static NoEncontrado noExiste() {

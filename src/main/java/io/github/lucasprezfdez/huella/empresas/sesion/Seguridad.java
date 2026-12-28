@@ -14,6 +14,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -77,7 +78,11 @@ class Seguridad {
                         })
                         // El mismo mensaje si el usuario no existe que si la contraseña está mal.
                         .failureHandler((peticion, respuesta, error) -> {
-                            limite.fallo(origen(peticion));
+                            if (error instanceof InternalAuthenticationServiceException) {
+                                limite.devolver(origen(peticion));
+                                responder(respuesta, HttpStatus.SERVICE_UNAVAILABLE, "Ahora mismo no se puede entrar. Prueba dentro de un momento.");
+                                return;
+                            }
                             responder(respuesta, HttpStatus.UNAUTHORIZED, "El correo o la contraseña no son correctos.");
                         }))
                 .logout(l -> l.logoutUrl(SALIR)
@@ -120,10 +125,10 @@ class Seguridad {
         @Override
         protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
                 throws ServletException, IOException {
-            if (limite.frenado(origen(peticion))) {
-                responder(respuesta, HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos. Espera un minuto y vuelve a probar.");
-            } else {
+            if (limite.intentar(origen(peticion))) {
                 cadena.doFilter(peticion, respuesta);
+            } else {
+                responder(respuesta, HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos. Espera un minuto y vuelve a probar.");
             }
         }
     }

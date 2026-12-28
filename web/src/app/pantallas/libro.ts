@@ -48,6 +48,7 @@ import { Libro } from '../comun/tipos';
             </tbody>
           </table>
         </div>
+        @if (conPruebas()) { <p class="nota">Hay facturas de una serie de pruebas y están sumando. Anúlalas para que dejen de contar.</p> }
         <dl class="papel sumas num">
           <div><dt>Base</dt><dd>{{ euros(l.base) }}</dd></div>
           <div><dt>Cuota de IVA</dt><dd>{{ euros(l.cuota) }}</dd></div>
@@ -60,6 +61,7 @@ import { Libro } from '../comun/tipos';
     }
   `,
   styles: `
+    .nota { margin-top: 1rem; }
     .anulada .importe { text-decoration: line-through; color: var(--suave); }
     .sumas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin-top: 1rem; padding: 1.25rem; }
     @media (max-width: 40rem) { td .etiqueta { display: block; width: fit-content; margin-left: 0; } .sumas { grid-template-columns: 1fr 1fr; } }
@@ -81,6 +83,7 @@ export class PantallaLibro {
 
   protected readonly consulta = computed(() => new URLSearchParams({ desde: this.desde(), hasta: this.hasta() }).toString());
   protected readonly libro = leer<Libro>(() => (this.desde() && this.hasta() ? this.api.ruta(`/libro?${this.consulta()}`) : undefined));
+  protected readonly conPruebas = computed(() => !!this.libro.datos()?.filas.some((f) => !f.anulada && f.numero.startsWith('PRU')));
   protected readonly errorHasta = computed(() => erroresDe(this.libro.error())['hasta']);
 
   protected readonly euros = euros;

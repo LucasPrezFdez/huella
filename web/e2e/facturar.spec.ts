@@ -141,13 +141,16 @@ test('si la sesión caduca a medias, lo escrito sigue ahí al volver a entrar', 
   await page.getByRole('link', { name: 'Nueva factura' }).click();
   await page.getByText('Simplificada, sin cliente').click();
   await page.getByLabel('Descripción').fill('Algo largo de escribir');
-  await context.clearCookies({ name: 'JSESSIONID' });
   await page.getByLabel('Precio sin IVA').fill('33');
+  await expect(page.getByRole('region', { name: 'Totales' })).toContainText('39,93 €'); // que no quede ninguna cuenta en marcha
+  await context.clearCookies({ name: 'JSESSIONID' });
+  await page.getByLabel('Cantidad').fill('2');
   await expect(page).toHaveURL(/\/entrar\?volver=/);
   await page.getByRole('button', { name: /^Facturación/ }).click();
   await expect(page.getByText('Hemos recuperado lo que tenías sin guardar')).toBeVisible();
   await expect(page.getByLabel('Descripción')).toHaveValue('Algo largo de escribir');
   await expect(page.getByLabel('Precio sin IVA')).toHaveValue('33');
+  await expect(page.getByLabel('Cantidad')).toHaveValue('2');
   await expect(page.getByLabel('Simplificada, sin cliente')).toBeChecked();
 });
 

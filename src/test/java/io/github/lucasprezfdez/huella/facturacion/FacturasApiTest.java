@@ -76,12 +76,36 @@ class FacturasApiTest {
     @Test
     void unBorradorDescartadoNoGastaNumeroYNoSeBorra() {
         var descartado = e.borrador(e.completa("0", linea("1", "10", "21")));
-        assertThat(api.post(e.administrador, e.ruta + "/facturas/" + descartado + "/descartar", null).estado()).isEqualTo(204);
+        assertThat(api.post(e.administrador, e.ruta + "/facturas/" + descartado + "/descartar", "{\"version\":0}").estado()).isEqualTo(204);
         assertThat(e.ver(descartado).<String>leer("$.estado")).isEqualTo("DESCARTADA");
         assertThat(e.emitir(descartado).estado()).isEqualTo(409);
         assertThat(e.ver(e.emitida(e.completa("0", linea("1", "10", "21")))).<String>leer("$.numero")).isEqualTo("F-2026-000001");
         assertThat(api.get(e.administrador, e.ruta + "/facturas").<Integer>leer("$.total")).isEqualTo(1);
         assertThat(api.get(e.administrador, e.ruta + "/facturas?estado=DESCARTADA").<Integer>leer("$.total")).isEqualTo(1);
+    }
+
+    @Test
+    void descartarNoTiraLoQueOtraPersonaAcabaDeGuardar() {
+        var id = e.borrador(e.completa("0", linea("1", "10", "21")));
+        var ruta = e.ruta + "/facturas/" + id;
+        assertThat(api.put(e.administrador, ruta, e.completa("0", linea("2", "10", "21"))).estado()).isEqualTo(200);
+        assertThat(api.post(e.administrador, ruta + "/descartar", "{\"version\":0}").estado()).isEqualTo(409);
+        assertThat(e.ver(id).<String>leer("$.estado")).isEqualTo("BORRADOR");
+    }
+
+    @Test
+    void unTipoDeIvaQueNoEstaVigenteElDiaDeEmitirNoGastaNumero() {
+        var id = e.borrador(e.completa("0", linea("1", "10", "21")));
+        reloj.fijar("2012-08-31T12:00:00"); // el 21 % empieza al día siguiente
+        assertThat(e.emitir(id).error("lineas[0].tipoIva")).contains("vigente");
+        reloj.fijar("2012-09-01T12:00:00");
+        assertThat(e.emitir(id).<String>leer("$.numero")).isEqualTo("F-2012-000001");
+    }
+
+    @Test
+    void unRegistroNuncaPideElCampoDeLosImportesDeCienMillones() {
+        assertThat(crear(e.completa("0", linea("1", "82644628.10", "21"))).error("lineas")).contains("demasiado grande"); // 100.000.000,00 €
+        assertThat(crear(e.completa("0", linea("1", "82644628.09", "21"))).estado()).isEqualTo(201); // 99.999.999,99 €
     }
 
     @Test
@@ -130,6 +154,8 @@ class FacturasApiTest {
         var pendiente = e.borrador(e.completa("0", linea("1", "10", "21")));
         reloj.fijar("2027-01-01T10:00:00");
         assertThat(e.emitir(pendiente).estado()).isEqualTo(409);
+        reloj.fijar("2026-12-31T23:59:59");
+        assertThat(e.emitir(pendiente).estado()).as("tampoco si vuelve al año anterior").isEqualTo(409);
         reloj.fijar("2027-01-02T10:00:01");
         assertThat(e.emitir(pendiente).<String>leer("$.numero")).isEqualTo("F-2027-000003");
     }
@@ -149,6 +175,40 @@ class FacturasApiTest {
         }
         assertThat(b.<String>leer("$.rectifica.numero")).isEqualTo("F-2026-000001");
         assertThat(a.<String>leer("$.rectificativa.numero")).isEqualTo("R-2026-000001");
+    }
+
+    @Test
+    void unaRectificativaVaAlMismoNifQueLaFacturaQueCorrige() {
+        var original = e.emitida(e.completa("0", linea("1", "10", "21")));
+        var otra = e.emitida(e.completa("0", linea("1", "10", "21")));
+        api.put(e.administrador, e.ruta + "/clientes/" + e.cliente, Escenario.cliente("89890002E", "Nombre corregido"));
+        var abono = rectificar(original, "R1", e.rectificativa);
+        assertThat(e.ver(abono).<String>leer("$.cliente.nombre")).isEqualTo("Nombre corregido");
+
+        assertThat(api.put(e.administrador, e.ruta + "/clientes/" + e.cliente, Escenario.cliente("89890001K", "Otra persona")).estado()).isEqualTo(200);
+        assertThat(e.emitir(abono).estado()).isEqualTo(200);
+        assertThat(e.ver(abono).<String>leer("$.cliente.nif")).isEqualTo("89890002E");
+        assertThat(e.ver(abono).<String>leer("$.cliente.nombre")).isEqualTo("Cliente de prueba");
+        assertThat(e.ver(rectificar(otra, "R1", e.rectificativa)).<String>leer("$.cliente.nif")).isEqualTo("89890002E");
+    }
+
+    @Test
+    void unaFacturaDePruebasNoSeRectifica() {
+        var pruebas = e.serie("PRU", "PRUEBAS");
+        var id = e.emitida(e.completa("0", linea("1", "10", "21")).replace(e.ordinaria.toString(), pruebas.toString()));
+        assertThat(api.post(e.administrador, rutaDeRectificar(id), e.rectificativa("R1", e.rectificativa)).estado()).isEqualTo(409);
+        assertThat(api.post(e.administrador, e.ruta + "/facturas/" + id + "/anular", null).estado()).isEqualTo(200);
+    }
+
+    @Test
+    void laFechaDeLaOperacionNoPuedeSerAbsurda() {
+        var abono = rectificar(e.emitida(e.completa("0", linea("1", "10", "21"))), "R1", e.rectificativa);
+        String cuerpo = """
+                {"tipo":"R1","serieId":"%s","retencion":"0","motivo":"Devolución","version":0,"fechaOperacion":"%s","lineas":[%s]}""";
+        assertThat(api.put(e.administrador, e.ruta + "/facturas/" + abono, cuerpo.formatted(e.rectificativa, "0026-12-28", linea("-1", "10", "21")))
+                .error("fechaOperacion")).contains("20 años");
+        assertThat(api.put(e.administrador, e.ruta + "/facturas/" + abono, cuerpo.formatted(e.rectificativa, "2026-12-27", linea("-1", "10", "21")))
+                .estado()).isEqualTo(200);
     }
 
     @Test

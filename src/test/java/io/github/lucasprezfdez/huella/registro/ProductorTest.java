@@ -21,6 +21,8 @@ class ProductorTest {
         assertThat(productor.nif().valor()).isEqualTo(NIF);
         assertThat(productor.toString()).doesNotContain(NIF);
         assertThat(Productor.de(new ProductorPropiedades("Uno", null, new IdOtro("PT", "02", "X1"))).idOtro().id()).isEqualTo("X1");
+        assertThat(Productor.de(new ProductorPropiedades("Uno", null, new IdOtro(" PT", "02 ", " X1 "))).idOtro())
+                .as("sin los espacios que se cuelan en la configuración").isEqualTo(new Productor.IdOtro("PT", "02", "X1"));
     }
 
     @ParameterizedTest
@@ -37,7 +39,8 @@ class ProductorTest {
                 Arguments.of(new ProductorPropiedades("Uno", NIF, new IdOtro("PT", "02", "X1")), "nif"),
                 Arguments.of(new ProductorPropiedades("Uno", "89890001Z", null), "nif"),
                 Arguments.of(new ProductorPropiedades("Uno", null, new IdOtro("PT", "07", "X1")), "id-otro.id-type"),
-                Arguments.of(new ProductorPropiedades("Uno", null, new IdOtro("ES", "02", "X1")), "id-otro.id-type"));
+                Arguments.of(new ProductorPropiedades("Uno", null, new IdOtro("ES", "02", "X1")), "id-otro.id-type"),
+                Arguments.of(new ProductorPropiedades("Uno", null, new IdOtro("ES ", "02", "X1")), "id-otro.id-type"));
     }
 
     @Test

@@ -33,11 +33,14 @@ public record Productor(String nombreRazon, Nif nif, IdOtro idOtro) {
     }
 
     private static IdOtro idOtro(ProductorPropiedades.IdOtro o) {
-        exigir(TIPO.matcher(texto(o.idType())).matches(), "id-otro.id-type", "tiene que ser de 02 a 06");
-        exigir(PAIS.matcher(texto(o.codigoPais())).matches(), "id-otro.codigo-pais", "tiene que ser un código de dos letras");
-        exigir(!"ES".equals(o.codigoPais()) || "03".equals(o.idType()), "id-otro.id-type", "con país ES solo vale 03");
-        exigir(!texto(o.id()).isEmpty() && o.id().length() <= 20, "id-otro.id", "tiene que tener de 1 a 20 caracteres");
-        return new IdOtro(o.codigoPais(), o.idType(), o.id());
+        String pais = texto(o.codigoPais());
+        String tipo = texto(o.idType());
+        String id = texto(o.id());
+        exigir(TIPO.matcher(tipo).matches(), "id-otro.id-type", "tiene que ser de 02 a 06");
+        exigir(PAIS.matcher(pais).matches(), "id-otro.codigo-pais", "tiene que ser un código de dos letras");
+        exigir(!"ES".equals(pais) || "03".equals(tipo), "id-otro.id-type", "con país ES solo vale 03");
+        exigir(!id.isEmpty() && id.length() <= 20, "id-otro.id", "tiene que tener de 1 a 20 caracteres");
+        return new IdOtro(pais, tipo, id);
     }
 
     private static String texto(String valor) {
