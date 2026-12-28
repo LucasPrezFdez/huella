@@ -2,7 +2,7 @@
 
 *Nombre provisional.*
 
-Programa de facturación para pymes y autónomos, con varias empresas en la misma instalación. Genera los registros de facturación encadenados que exige el reglamento antifraude (Real Decreto 1007/2023) los guarda de forma inalterable y comprueba que nadie los ha tocado.
+Programa de facturación para pymes y autónomos, con varias empresas en la misma instalación. Genera los registros de facturación encadenados que exige el reglamento antifraude (Real Decreto 1007/2023), los guarda de forma inalterable y comprueba que nadie los ha tocado.
 
 Es un proyecto de portfolio. Lo que quiero demostrar es cómo se construye software de gestión de empresa: un dominio regulado, concurrencia, roles, aislamiento entre empresas y auditoría.
 
