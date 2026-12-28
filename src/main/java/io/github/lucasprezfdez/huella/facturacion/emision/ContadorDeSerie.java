@@ -18,12 +18,14 @@ public class ContadorDeSerie {
         this.jdbc = jdbc;
     }
 
-    /** Vacío si la fecha es anterior a la última factura de la serie. */
+    /** Vacío si la fecha es anterior a la última factura de la serie, sea del año que sea. */
     @Transactional(propagation = Propagation.MANDATORY)
     public OptionalInt siguiente(UUID empresa, UUID serie, LocalDate hoy) {
         return jdbc.sql("""
                 INSERT INTO contador_serie AS c (empresa_id, serie_id, anio, ultimo, ultima_fecha)
-                VALUES (:empresa, :serie, :anio, 1, :hoy)
+                SELECT :empresa, :serie, :anio, 1, CAST(:hoy AS date)
+                 WHERE NOT EXISTS (SELECT 1 FROM contador_serie o WHERE o.empresa_id = :empresa AND o.serie_id = :serie
+                                      AND o.ultima_fecha > CAST(:hoy AS date))
                 ON CONFLICT (empresa_id, serie_id, anio) DO UPDATE
                    SET ultimo = c.ultimo + 1, ultima_fecha = EXCLUDED.ultima_fecha
                  WHERE c.ultima_fecha <= EXCLUDED.ultima_fecha

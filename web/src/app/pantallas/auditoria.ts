@@ -20,10 +20,10 @@ import { Evento, Pagina } from '../comun/tipos';
       @if (p.elementos.length) {
         <div class="papel tabla" tabindex="0" role="region" aria-label="Anotaciones">
           <table>
-            <thead><tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr></thead>
+            <thead><tr><th class="solo-ancho">Cuándo</th><th class="solo-ancho">Quién</th><th>Qué</th><th>Detalle</th></tr></thead>
             <tbody>
               @for (e of p.elementos; track e.id) {
-                <tr><td class="num">{{ instante(e.cuando) }}</td><td>{{ e.usuario }}</td><td>{{ e.accion }}</td><td class="detalle">{{ e.detalle }}</td></tr>
+                <tr><td class="num solo-ancho">{{ instante(e.cuando) }}</td><td class="solo-ancho">{{ e.usuario }}</td><td>{{ e.accion }}<span class="solo-movil suave chico">{{ instante(e.cuando) }}, {{ e.usuario }}</span></td><td class="detalle">{{ e.detalle }}</td></tr>
               }
             </tbody>
           </table>
@@ -34,7 +34,7 @@ import { Evento, Pagina } from '../comun/tipos';
       }
     }
   `,
-  styles: `.detalle { overflow-wrap: anywhere; min-width: 10rem; }`,
+  styles: `.detalle { overflow-wrap: anywhere; min-width: 8rem; }`,
 })
 export class Auditoria {
   private readonly api = inject(Api);

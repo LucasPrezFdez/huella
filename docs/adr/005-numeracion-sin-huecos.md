@@ -128,6 +128,7 @@ Los tests de abajo pasan contra el servicio real, en `EmisionTest` y `FacturasAp
 - **La cabeza de la cadena** se bloquea con `INSERT … ON CONFLICT DO UPDATE` en vez de `SELECT … FOR UPDATE`: bloquea igual y crea la fila la primera vez.
 - **El borrador** se bloquea entre la cabeza de la cadena y el contador. Quien cambia o descarta un borrador solo bloquea el borrador, así que no hay ciclos.
 - **Dos personas con el mismo borrador:** cada cambio y cada emisión lleva la versión que se estaba viendo. Si no es la última, responde 409 y no toca nada. Emitir dos veces el mismo borrador da una sola factura.
+- **El reloj hacia atrás** se compara con la última fecha de la serie en cualquier año. Con el contador de un solo año, volver del 2 de enero al 31 de diciembre habría colado una factura.
 - **Una factura emitida** tampoco se puede cambiar con SQL desde el usuario de la aplicación: lo impide un trigger.
 
 ### Confirmación
