@@ -196,8 +196,8 @@ class FacturasApi {
 
     @PostMapping("/{facturaId}/descartar")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void descartar(@PathVariable UUID empresaId, @PathVariable UUID facturaId) {
-        borradores.descartar(facturaId);
+    public void descartar(@PathVariable UUID empresaId, @PathVariable UUID facturaId, @Valid @RequestBody VersionVista vista) {
+        borradores.descartar(facturaId, vista.version());
     }
 
     @PostMapping("/{facturaId}/emitir")

@@ -69,13 +69,13 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
           @if (usuarios.datos(); as lista) {
             <div class="tabla" tabindex="0" role="region" aria-label="Lista de accesos">
               <table>
-                <thead><tr><th>Nombre</th><th class="solo-ancho">Correo</th><th>Rol</th><th><span class="solo-lector">Acciones</span></th></tr></thead>
+                <thead><tr><th class="solo-ancho">Nombre</th><th class="solo-ancho">Correo</th><th>Rol</th><th><span class="solo-lector">Acciones</span></th></tr></thead>
                 <tbody>
                   @for (u of lista; track u) {
                     <tr>
-                      <td>{{ u.nombre }}</td>
+                      <td class="solo-ancho">{{ u.nombre }}</td>
                       <td class="solo-ancho">{{ u.correo }}</td>
-                      <td><h-campo [compacto]="true" etiqueta="Rol de {{ u.nombre }}" [opciones]="roles" [valor]="u.rol" (valorChange)="cambiarRol(u, $event)" /></td>
+                      <td><span class="solo-movil">{{ u.nombre }}</span><h-campo [compacto]="true" etiqueta="Rol de {{ u.nombre }}" [opciones]="roles" [valor]="u.rol" (valorChange)="cambiarRol(u, $event)" /></td>
                       <td class="derecha"><button type="button" class="boton discreto" (click)="elegido.set(u); retirada.abrir()">Quitar<span class="solo-lector"> a {{ u.nombre }}</span></button></td>
                     </tr>
                   }
@@ -104,7 +104,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
     form.filtros h-campo { flex: 0 1 17rem; }
     form.filtros .boton { margin-top: 1.6rem; }
     td { vertical-align: middle; }
-    td h-campo { min-width: 9rem; }
+    td h-campo { min-width: 10.5rem; }
     .seccion .tabla { margin-inline: -1rem; }
     h-dialogo .botones { margin-top: 1.25rem; }
   `,

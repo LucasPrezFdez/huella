@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,14 +27,24 @@ class LimiteDeIntentos {
         this.reloj = reloj;
     }
 
-    boolean frenado(String clave) {
-        var f = fallos.get(clave);
-        return f != null && f.cuantos() >= MAXIMO && !caducado(f);
+    /**
+     * Apunta el intento antes de mirar la contraseña, que es lento: si se apuntara después, muchos a la vez pasarían todos.
+     * Falso si ya no le quedan.
+     */
+    boolean intentar(String clave) {
+        fallos.values().removeIf(this::caducado);
+        var admitido = new AtomicBoolean();
+        fallos.compute(clave, (k, antes) -> {
+            int cuantos = antes == null || caducado(antes) ? 0 : antes.cuantos();
+            admitido.set(cuantos < MAXIMO);
+            return admitido.get() ? new Fallos(cuantos + 1, reloj.instant()) : antes;
+        });
+        return admitido.get();
     }
 
-    void fallo(String clave) {
-        fallos.values().removeIf(this::caducado);
-        fallos.merge(clave, new Fallos(1, reloj.instant()), (antes, nuevo) -> new Fallos(antes.cuantos() + 1, nuevo.ultimo()));
+    /** El intento no llegó a comprobarse: no cuenta. */
+    void devolver(String clave) {
+        fallos.computeIfPresent(clave, (k, antes) -> antes.cuantos() == 1 ? null : new Fallos(antes.cuantos() - 1, antes.ultimo()));
     }
 
     void acierto(String clave) {

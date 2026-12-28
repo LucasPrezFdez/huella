@@ -33,7 +33,7 @@ import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registr
           }
           @if (f.estado === 'EMITIDA' && sesion.escribe() && !f.rectificativa) {
             <button type="button" class="boton peligro" (click)="anulacion.abrir()">Anular</button>
-            @if (!f.rectifica) { <button type="button" class="boton" (click)="abrirRectificacion(f)">Rectificar</button> }
+            @if (!f.rectifica && !f.serie.startsWith('PRU')) { <button type="button" class="boton" (click)="abrirRectificacion(f)">Rectificar</button> }
           }
           @if (f.numero) { <a class="boton principal" [href]="api.ruta('/facturas/' + f.id + '/pdf')" download>Descargar PDF</a> }
         </div>
@@ -258,7 +258,7 @@ export class VerFactura {
 
   protected descartar(f: Factura): Promise<void> {
     return this.form.enviar(async () => {
-      await this.api.crear(`/facturas/${f.id}/descartar`);
+      await this.api.crear(`/facturas/${f.id}/descartar`, { version: f.version });
       this.avisos.bien('Borrador descartado');
       await this.router.navigate(['/e', this.sesion.empresaId(), 'facturas']);
     });

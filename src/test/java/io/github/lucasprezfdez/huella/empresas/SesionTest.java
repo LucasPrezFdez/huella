@@ -9,6 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import io.github.lucasprezfdez.huella.Datos;
 import io.github.lucasprezfdez.huella.TestDeAplicacion;
+import java.util.Collections;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,6 +77,26 @@ class SesionTest {
         }
         entrar(correo, Datos.CLAVE).andExpect(status().isTooManyRequests());
         entrar(datos.usuario().getUsername(), Datos.CLAVE).andExpect(status().isNoContent()); // a otro usuario no le afecta
+    }
+
+    @Test
+    void muchosIntentosALaVezNoSeSaltanElLimite() throws Exception {
+        String correo = datos.usuario().getUsername();
+        try (var hilos = Executors.newFixedThreadPool(20)) {
+            var estados = hilos.invokeAll(Collections.<Callable<Integer>>nCopies(20, () -> entrar(correo, "otra").andReturn().getResponse().getStatus()));
+            int comprobados = 0;
+            for (var estado : estados) {
+                comprobados += estado.get() == 401 ? 1 : 0;
+            }
+            assertThat(comprobados).isEqualTo(5);
+        }
+    }
+
+    @Test
+    void siFallaLaBaseDeDatosNoDiceQueLaClaveEstaMalNiCuentaElIntento() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            entrar("nulo\0@ejemplo.test", "otra").andExpect(status().isServiceUnavailable()); // PostgreSQL no admite ese carácter
+        }
     }
 
     @Test

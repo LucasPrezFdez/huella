@@ -91,10 +91,11 @@ public class Emision {
         factura.exigirBorrador();
         factura.exigirVersion(version);
         var empresa = empresas.findById(empresaId).orElseThrow();
+        var original = factura.getRectificadaId() == null ? null : facturas.findById(factura.getRectificadaId()).orElseThrow();
         if (factura.getTipo().llevaCliente()) {
-            ponerClienteDeHoy(factura);
+            ponerClienteDeHoy(factura, original);
         }
-        comprobar(factura, empresa);
+        comprobar(factura, original, empresa);
 
         var hoy = LocalDate.now(reloj);
         var numero = contador.siguiente(empresaId, factura.getSerie().getId(), hoy);
@@ -106,15 +107,15 @@ public class Emision {
         if (numero.isEmpty()) {
             throw new OperacionNoPermitida("La fecha del sistema es anterior a la última factura de la serie. No se ha emitido nada.");
         }
+        comprobarIva(factura, hoy);
         factura.emitir(empresa, hoy, numero.getAsInt());
         facturas.flush();
-        registros.alta(datosDelAlta(factura));
+        registros.alta(datosDelAlta(factura, original));
         auditoria.anotar("Factura emitida", factura.getNumSerie());
         return factura;
     }
 
-    private DatosAlta datosDelAlta(Factura f) {
-        var original = f.getRectificadaId() == null ? null : facturas.findById(f.getRectificadaId()).orElseThrow();
+    private DatosAlta datosDelAlta(Factura f, Factura original) {
         return new DatosAlta(f.getId(), f.getEmisorNif(), f.getEmisorNombre(), f.getNumSerie(), f.getFechaExpedicion(), f.getTipo().name(),
                 original == null ? null : new DatosAlta.Rectificada(original.getNumSerie(), original.getFechaExpedicion()),
                 f.getFechaOperacion(), f.getLineas().stream().map(Linea::descripcion).distinct().collect(Collectors.joining("; ")),
@@ -123,14 +124,28 @@ public class Emision {
                 f.getCuota(), f.getTotal());
     }
 
-    private void ponerClienteDeHoy(Factura factura) {
+    private void ponerClienteDeHoy(Factura factura, Factura original) {
         if (factura.getClienteId() == null) {
             throw new DatoNoValido("clienteId", "Elige el cliente antes de emitir");
         }
-        factura.ponerCliente(factura.getClienteId(), catalogo.cliente(factura.getClienteId()).orElseThrow());
+        var deHoy = catalogo.cliente(factura.getClienteId()).orElseThrow();
+        factura.ponerCliente(factura.getClienteId(), original == null ? deHoy : original.destinatario(deHoy));
     }
 
-    private void comprobar(Factura factura, Empresa empresa) {
+    /** El borrador se guardó otro día, y el tipo ha podido cambiar desde entonces. Una rectificativa usa los de la original. */
+    private void comprobarIva(Factura factura, LocalDate hoy) {
+        if (factura.getTipo().esRectificativa()) {
+            return;
+        }
+        var dia = factura.getFechaOperacion() == null ? hoy : factura.getFechaOperacion();
+        for (int i = 0; i < factura.getLineas().size(); i++) {
+            if (!catalogo.ivaVigente(factura.getLineas().get(i).tipoIva(), dia)) {
+                throw new DatoNoValido("lineas[" + i + "].tipoIva", "El IVA de la línea " + (i + 1) + " ya no está vigente. Cámbialo antes de emitir.");
+            }
+        }
+    }
+
+    private void comprobar(Factura factura, Factura original, Empresa empresa) {
         if (factura.getLineas().isEmpty()) {
             throw new DatoNoValido("lineas", "Añade al menos una línea antes de emitir");
         }
@@ -141,8 +156,7 @@ public class Emision {
                         + " € con IVA. Haz una factura completa.");
             }
         }
-        if (factura.getRectificadaId() != null
-                && facturas.findById(factura.getRectificadaId()).orElseThrow().getEstado() != Factura.Estado.EMITIDA) {
+        if (original != null && original.getEstado() != Factura.Estado.EMITIDA) {
             throw new OperacionNoPermitida("La factura que corrige está anulada");
         }
     }

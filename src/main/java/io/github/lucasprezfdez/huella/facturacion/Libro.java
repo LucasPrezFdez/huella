@@ -5,7 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-/** El libro de facturas emitidas entre dos fechas: una fila por factura y tipo de IVA. Las anuladas salen, pero no suman. */
+/**
+ * El libro de facturas emitidas entre dos fechas: una fila por factura y tipo de IVA. Las anuladas salen, pero no suman.
+ * Las de pruebas suman hasta que se anulan: para la AEAT son facturas como las demás (FAQ nº 10, ADR-005).
+ */
 record Libro(LocalDate desde, LocalDate hasta, List<Fila> filas, Importe base, Importe cuota, Importe total, Importe retencion) {
 
     record Fila(UUID facturaId, LocalDate fecha, LocalDate fechaOperacion, String numero, TipoFactura tipo, boolean anulada, String nif, String cliente,
