@@ -283,7 +283,7 @@ test('si tras caducar entra otra persona, no ve lo que estaba escrito', async ({
   await expect(page.getByText('Hemos recuperado')).toHaveCount(0);
 });
 
-test('emitir una factura solo con el teclado', async ({ page }) => {
+test('emitir una factura solo con el teclado', async ({ page, browserName }) => {
   await entrar(page, 'Facturación');
   const tabular = async (hasta: Locator) => {
     for (let i = 0; i < 20; i++) {
@@ -292,7 +292,9 @@ test('emitir una factura solo con el teclado', async ({ page }) => {
     }
     throw new Error('No se llega con el tabulador');
   };
-  await tabular(page.getByRole('link', { name: 'Nueva factura' }));
+  // Safari, de fábrica, no para en los enlaces con el tabulador: allí se empieza ya en él.
+  const nueva = page.getByRole('link', { name: 'Nueva factura' });
+  await (browserName === 'webkit' ? nueva.focus() : tabular(nueva));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main', { name: 'Nueva factura' })).toBeFocused();
 
