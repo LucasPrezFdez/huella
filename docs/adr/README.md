@@ -29,6 +29,7 @@ Este registro recoge las decisiones de arquitectura de huella, en español y con
 | 014 | Inicio de sesión: Spring Security con sesión en el servidor y los usuarios en la base de datos. Sustituye la parte de autenticación del 001 | M1 | aceptada (28-12-2026) | [014-inicio-de-sesion-con-spring-security.md](014-inicio-de-sesion-con-spring-security.md) |
 | 012 | Datos del productor y del emisor: el productor por configuración, las empresas en la base de datos, solo los NIF de ejemplo de la AEAT y ninguna declaración responsable | M1 | propuesta (14-12-2026) | [012-datos-del-productor-y-del-emisor.md](012-datos-del-productor-y-del-emisor.md) |
 | 013 | Una cadena por empresa, con un número de instalación aleatorio y los indicadores calculados | M2 | propuesta (28-12-2026) | [013-cadena-por-empresa.md](013-cadena-por-empresa.md) |
+| 015 | Cobros, inicio y cuentas: los cobros van aparte de la factura, y las empresas y los usuarios se crean desde la aplicación. Amplía el 014 | 1.0.0 | propuesta (28-12-2026) | [015-cobros-y-cuentas.md](015-cobros-y-cuentas.md) |
 
 ## Plantilla
 

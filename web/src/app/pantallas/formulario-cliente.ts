@@ -4,6 +4,8 @@ import { Campo } from '../comun/campo';
 import { formulario } from '../comun/formulario';
 import { Cliente } from '../comun/tipos';
 
+const pareceNif = (texto: string) => /^[A-Z\d]\d{7}[A-Z\d]$/i.test(texto);
+
 @Component({
   selector: 'h-formulario-cliente',
   imports: [Campo],
@@ -23,7 +25,7 @@ import { Cliente } from '../comun/tipos';
       </div>
     </form>
   `,
-  styles: `form { display: grid; gap: 1rem; } .dos { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; }`,
+  styles: `form { display: grid; gap: var(--e4); } .dos { display: grid; grid-template-columns: 1fr 2fr; gap: var(--e4); }`,
 })
 export class FormularioCliente {
   private readonly api = inject(Api);
@@ -31,12 +33,14 @@ export class FormularioCliente {
 
   /** El cliente que se cambia, o `null` si es nuevo. */
   readonly cliente = input<Cliente | null>(null);
+  /** Lo que ya se había escrito al buscarlo: su nombre o su NIF. */
+  readonly escrito = input('');
   /** Una función y no un `output`: si se cierra la ventana mientras guarda, el resultado tiene que llegar igual. */
   readonly alGuardar = input.required<(cliente: Cliente) => void>();
   readonly cancelado = output<void>();
 
-  protected readonly nif = linkedSignal(() => this.cliente()?.nif ?? '');
-  protected readonly nombre = linkedSignal(() => this.cliente()?.nombre ?? '');
+  protected readonly nif = linkedSignal(() => this.cliente()?.nif ?? (pareceNif(this.escrito()) ? this.escrito().toUpperCase() : ''));
+  protected readonly nombre = linkedSignal(() => this.cliente()?.nombre ?? (pareceNif(this.escrito()) ? '' : this.escrito()));
   protected readonly domicilio = linkedSignal(() => this.cliente()?.domicilio ?? '');
   protected readonly codigoPostal = linkedSignal(() => this.cliente()?.codigoPostal ?? '');
   protected readonly municipio = linkedSignal(() => this.cliente()?.municipio ?? '');

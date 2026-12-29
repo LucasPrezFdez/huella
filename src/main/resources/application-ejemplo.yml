@@ -1,6 +1,7 @@
 # Datos de ejemplo: el productor y los NIF son los de los ejemplos de la AEAT (ADR-012).
 huella:
   solo-nif-de-ejemplo: true
+  usuarios-compartidos: admin@ejemplo.test, facturacion@ejemplo.test, consulta@ejemplo.test # su contraseña es pública
   productor:
     nombre-razon: CERTIFICADO UNO TELEMATICAS
     nif: 89890001K

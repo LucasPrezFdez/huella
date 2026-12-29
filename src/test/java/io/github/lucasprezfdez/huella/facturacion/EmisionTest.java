@@ -139,7 +139,7 @@ class EmisionTest {
     private List<UUID> borradores(Escenario s, int cuantos) throws Exception {
         var ids = new UUID[cuantos];
         var linea = new Borradores.DatosLinea("Trabajo", BigDecimal.ONE, BigDecimal.TEN, BigDecimal.ZERO, BigDecimal.valueOf(21));
-        var contenido = new Borradores.Datos(TipoFactura.F1, s.ordinaria, s.cliente, null, BigDecimal.ZERO, null, List.of(linea));
+        var contenido = new Borradores.Datos(TipoFactura.F1, s.ordinaria, s.cliente, null, null, BigDecimal.ZERO, null, List.of(linea));
         enParalelo(cuantos, i -> ids[i] = EmpresaActiva.en(s.empresa, () -> borradores.crear(s.empresa, contenido)).getId());
         return List.of(ids);
     }

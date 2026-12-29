@@ -36,6 +36,7 @@ The password is `prueba-huella`. Only the AEAT's own sample tax IDs are accepted
 - PDF with the tax QR code.
 - One record for each invoice issued or cancelled, with its hash and its XML.
 - Ledger of issued invoices, with CSV export.
+- A home page with what is paid, pending and overdue, and payments recorded per invoice, including partial ones.
 - Customers, products, invoice series, three roles per company and an audit log.
 
 ## What it guarantees, and how that is checked
@@ -93,7 +94,7 @@ npm start                            # interface on :4200, against the API on :8
 ## What is missing
 
 - Sending the records to a simulator of the AEAT service, planned for 1.1.0.
-- User registration and password recovery: users are created in the database for now.
+- Recovering a forgotten password: an administrator creates the users and each one changes their own, but huella sends no email.
 - Everything the [proposal](docs/propuesta.md#fuera-de-alcance) leaves out on purpose.
 
 [lacre](https://github.com/manuel-umu/lacre) is an existing Java component for VERI\*FACTU records. huella is a complete application, with its users and invoices.

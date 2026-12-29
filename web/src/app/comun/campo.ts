@@ -16,24 +16,17 @@ let siguiente = 0;
         @for (o of lista; track o.valor) { <option [value]="o.valor" [selected]="o.valor === valor()">{{ o.texto }}</option> }
       </select>
     } @else {
-      <input [id]="id" [type]="tipo()" [value]="valor()" [required]="obligatorio()" [disabled]="bloqueado()" [class.derecha]="decimal()"
+      <input [id]="id" [type]="tipo()" [value]="valor()" [required]="obligatorio()" [disabled]="bloqueado()" [class.importe]="decimal()"
         [attr.inputmode]="decimal() ? 'decimal' : null" [attr.autocomplete]="autocompletar()" [attr.maxlength]="maximo()" [attr.list]="lista()"
-        [attr.max]="hasta()" [attr.aria-invalid]="error() ? true : null" [attr.aria-describedby]="descrito()" (input)="valor.set($any($event.target).value)" />
+        [attr.max]="hasta()" [attr.placeholder]="muestra()" [attr.aria-invalid]="error() ? true : null" [attr.aria-describedby]="descrito()" (input)="valor.set($any($event.target).value)" />
     }
     @if (ayuda() && !error()) { <small [id]="id + '-ayuda'">{{ ayuda() }}</small> }
     @if (error()) { <small class="error" [id]="id + '-error'">{{ error() }}</small> }
   `,
+  host: { class: 'campo' },
   styles: `
-    :host { position: relative; display: grid; gap: 0.3rem; align-content: start; min-width: 0; }
-    label { font-size: 0.875rem; font-weight: 550; }
-    input, select { width: 100%; min-height: 2.5rem; padding: 0.4rem 0.7rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--papel); }
-    input:hover:enabled, select:hover:enabled { border-color: var(--tinta); }
-    input:disabled, select:disabled { background: var(--hundido); color: var(--suave); border-color: var(--raya); opacity: 1; }
-    [aria-invalid] { border-color: var(--sello); border-width: 2px; }
+    :host { position: relative; }
     @media (min-width: 64rem) { :host(.en-fila) label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-    .derecha { text-align: right; font-variant-numeric: tabular-nums; }
-    small { font-size: 0.8125rem; color: var(--suave); }
-    .error { color: var(--sello); font-weight: 550; }
   `,
 })
 export class Campo {
@@ -52,6 +45,8 @@ export class Campo {
   readonly compacto = input(false);
   readonly autocompletar = input('off');
   readonly maximo = input<number>();
+  /** Un ejemplo de lo que se espera, dentro del campo vacío. */
+  readonly muestra = input<string>();
   readonly hasta = input<string>();
   readonly lista = input<string>();
 

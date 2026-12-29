@@ -22,9 +22,9 @@ final class PdfDeFactura {
 
     private static final Locale ES = Locale.of("es", "ES");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
-    private static final Color TINTA = new Color(0x1B, 0x24, 0x30);
-    private static final Color GRIS = new Color(0x5B, 0x66, 0x73);
-    private static final Color RAYA = new Color(0xC9, 0xCF, 0xD6);
+    private static final Color TINTA = new Color(0x15, 0x1B, 0x23);
+    private static final Color GRIS = new Color(0x55, 0x60, 0x6E);
+    private static final Color RAYA = new Color(0xC5, 0xCC, 0xD4);
     private static final Color SELLO = new Color(0x9A, 0x2F, 0x1C);
     private static final float MARGEN = 48;
     private static final float DERECHA = Lienzo.ANCHO - MARGEN;
@@ -81,12 +81,16 @@ final class PdfDeFactura {
         hoja.negrita(MARGEN, bajoElQr, 10, SELLO, AVISO);
 
         float x = MARGEN + lado + Lienzo.mm(12);
-        hoja.negrita(x, 74, 19, TINTA, titulo(f));
-        float fila = 100;
+        hoja.negrita(x, 76, 20, TINTA, titulo(f));
+        hoja.linea(x, DERECHA, 88, 0.8f, TINTA);
+        float fila = 106;
         fila = dato(x, fila, "Número", f.getNumSerie());
         fila = dato(x, fila, "Fecha de expedición", FECHA.format(f.getFechaExpedicion()));
         if (f.getFechaOperacion() != null) {
             fila = dato(x, fila, "Fecha de la operación", FECHA.format(f.getFechaOperacion()));
+        }
+        if (f.getVencimiento() != null) {
+            fila = dato(x, fila, "Vencimiento", FECHA.format(f.getVencimiento()));
         }
         if (rectificada != null) {
             fila = dato(x, fila, "Rectifica a", rectificada.getNumSerie() + ", del " + FECHA.format(rectificada.getFechaExpedicion()));
@@ -156,7 +160,8 @@ final class PdfDeFactura {
                 hoja.texto(MARGEN, y, CUERPO, TINTA, renglon);
                 y += RENGLON;
             }
-            y += 5;
+            hoja.linea(MARGEN, DERECHA, y - 3, 0.4f, RAYA);
+            y += 11;
         }
     }
 
@@ -172,13 +177,12 @@ final class PdfDeFactura {
 
     private void totales() {
         var totales = f.totales();
-        float alto = (totales.desgloses().size() + 6) * RENGLON + 40;
+        float alto = (totales.desgloses().size() + 6) * RENGLON + 64;
         if (y + alto > FONDO) {
             hoja.nuevaPagina();
             y = 60;
         }
-        hoja.linea(MARGEN, DERECHA, y, 0.5f, RAYA);
-        y += 18;
+        y += 10;
         float[] x = {350, 440, DERECHA};
         hoja.textoALaDerecha(x[0], y, 8, GRIS, "Tipo de IVA");
         hoja.textoALaDerecha(x[1], y, 8, GRIS, "Base imponible");
@@ -191,10 +195,11 @@ final class PdfDeFactura {
             y += RENGLON;
         }
         y += 4;
-        hoja.linea(300, DERECHA, y - 6, 0.5f, RAYA);
-        y += 8;
-        total("Total factura", totales.total(), true);
-        if (f.getRetencion().signum() != 0) {
+        hoja.linea(300, DERECHA, y - 6, 0.8f, TINTA);
+        y += 12;
+        boolean conRetencion = f.getRetencion().signum() != 0;
+        total("Total factura", totales.total(), !conRetencion);
+        if (conRetencion) {
             total("Retención de IRPF, " + numero(f.getRetencion(), 0, 2) + " % de " + euros(totales.base()), Importe.CERO.menos(totales.retencion()), false);
             total("Total a pagar", totales.aPagar(), true);
         }
@@ -202,13 +207,14 @@ final class PdfDeFactura {
 
     private void total(String nombre, Importe importe, boolean destacado) {
         if (destacado) {
-            hoja.negrita(300, y, 10, TINTA, nombre);
-            hoja.negritaALaDerecha(DERECHA, y, 10, TINTA, euros(importe));
+            y += 4;
+            hoja.negrita(300, y, 13, TINTA, nombre);
+            hoja.negritaALaDerecha(DERECHA, y, 13, TINTA, euros(importe));
         } else {
             hoja.texto(300, y, CUERPO, TINTA, nombre);
             hoja.textoALaDerecha(DERECHA, y, CUERPO, TINTA, euros(importe));
         }
-        y += 16;
+        y += RENGLON + 5;
     }
 
     private static String euros(Importe importe) {

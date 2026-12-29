@@ -48,10 +48,19 @@ class DatosDeEjemploTest {
         for (var empresa : empresas.findAll()) {
             String ruta = "/api/empresas/" + empresa.getId();
             var facturas = api.get(admin, ruta + "/facturas?size=50");
-            assertThat(facturas.<List<String>>leer("$.elementos[*].tipo")).hasSize(9).contains("F1", "F2", "R1", "R5");
+            assertThat(facturas.<List<String>>leer("$.elementos[*].tipo")).hasSize(10).contains("F1", "F2", "R1", "R5");
             assertThat(facturas.<List<String>>leer("$.elementos[*].estado")).contains("BORRADOR", "EMITIDA", "ANULADA");
             assertThat(api.get(admin, ruta + "/registros/verificacion").<Boolean>leer("$.correcta")).isTrue();
         }
+    }
+
+    @Test
+    void enLaDemoNadieDejaFueraALosDemasNiEscribeUnCorreoReal() {
+        var admin = sesion("admin@ejemplo.test");
+        assertThat(api.put(admin, "/api/sesion/clave", "{\"actual\":\"prueba-huella\",\"nueva\":\"otra-contraseña\"}").estado()).isEqualTo(409);
+        String ruta = "/api/empresas/" + empresas.findAll().getFirst().getId() + "/usuarios/nuevos";
+        String nuevo = "{\"nombre\":\"Alguien\",\"correo\":\"%s\",\"clave\":\"una-clave-larga\",\"rol\":\"CONSULTA\"}";
+        assertThat(api.post(admin, ruta, nuevo.formatted("alguien@otro.test")).error("correo")).contains("@ejemplo.test");
     }
 
     @Test

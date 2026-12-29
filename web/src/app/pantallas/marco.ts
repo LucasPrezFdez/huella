@@ -1,4 +1,5 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Avisos } from '../comun/avisos';
@@ -7,6 +8,7 @@ import { Sesion } from '../comun/sesion';
 import { NOMBRE_ROL } from '../comun/tipos';
 
 const MENU = [
+  { ruta: 'inicio', texto: 'Inicio' },
   { ruta: 'facturas', texto: 'Facturas' },
   { ruta: 'clientes', texto: 'Clientes' },
   { ruta: 'productos', texto: 'Productos' },
@@ -20,88 +22,90 @@ const MENU = [
   selector: 'h-marco',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
-    <a class="saltar" href="#contenido" (click)="$event.preventDefault(); enfocar()">Saltar al contenido</a>
+    <a class="saltar boton" href="#contenido" (click)="$event.preventDefault(); enfocar()">Saltar al contenido</a>
     <header [class.abierto]="abierto()">
-      <div class="arriba">
-        <a class="logo" routerLink="/"><img src="favicon.svg" alt="" width="32" height="32" />huella</a>
-        <button type="button" class="menu" [attr.aria-expanded]="abierto()" aria-controls="lateral" (click)="abierto.set(!abierto())">
-          {{ abierto() ? 'Cerrar' : 'Menú' }}
-        </button>
-      </div>
+      <a class="logo" routerLink="/"><svg viewBox="4 5 24 23" aria-hidden="true"><path d="M6 22.500C5 17 5.500 12.500 8 9.500a10.500 10.500 0 0 1 16-.2c2.300 2.900 2.900 7.200 2 12.700M11 25.500c-1.200-4-1.500-8-.5-10.300a6 6 0 0 1 11 .3c.6 2 .5 4.500 0 7.500M16 16.500c.6 3.500.6 6.500.1 9.500" /></svg>huella</a>
       @if (sesion.empresa(); as empresa) {
-        <section class="empresa" aria-label="Empresa activa">
-          <p class="razon">{{ empresa.razonSocial }}</p>
-          <p class="chico">NIF {{ empresa.nif }} · {{ nombreRol[empresa.rol] }}</p>
-        </section>
-      }
-      <div id="lateral" class="plegable">
-        @if (sesion.datos(); as datos) {
-          @if (datos.empresas.length > 1) {
-            <label for="cambiar-empresa" class="chico">Cambiar de empresa</label>
-            <select id="cambiar-empresa" (change)="cambiarEmpresa($any($event.target))">
-              @for (e of datos.empresas; track e.id) {
+        <div class="cambio" [class.varias]="variasMias()">
+          <section aria-label="Empresa activa">
+            <p class="recorta razon">{{ empresa.razonSocial }}</p>
+            <p class="recorta chico suave">{{ empresa.nif }} · {{ nombreRol[empresa.rol] }}</p>
+          </section>
+          @if (variasMias()) {
+            <select aria-label="Cambiar de empresa" (change)="cambiarEmpresa($any($event.target))">
+              @for (e of sesion.datos()?.empresas; track e.id) {
                 <option [value]="e.id" [selected]="e.id === sesion.empresaId()">{{ e.razonSocial }}</option>
               }
             </select>
           }
-          @if (datos.variasEmpresas) {
-            <p class="chico aviso">Esta instalación lleva la facturación de varias empresas.</p>
+        </div>
+      }
+      <button type="button" class="menu boton" [attr.aria-expanded]="abierto()" aria-controls="plegable" (click)="abierto.set(!abierto())">{{ abierto() ? 'Cerrar' : 'Menú' }}</button>
+      <div id="plegable" class="plegable">
+        <nav class="secciones" aria-label="Principal">
+          @for (m of menu; track m.ruta) {
+            <a [routerLink]="['/e', sesion.empresaId(), m.ruta]" routerLinkActive="activo" ariaCurrentWhenActive="page" (click)="abierto.set(false)">{{ m.texto }}</a>
           }
-        }
-        <nav aria-label="Principal">
-          <ul>
-            @for (m of menu; track m.ruta) {
-              <li><a [routerLink]="['/e', sesion.empresaId(), m.ruta]" routerLinkActive="activo" ariaCurrentWhenActive="page" (click)="abierto.set(false)">{{ m.texto }}</a></li>
-            }
-          </ul>
         </nav>
-        <div class="abajo chico">
-          <p>{{ sesion.datos()?.nombre }}</p>
-          <p><a routerLink="/acerca">Acerca de huella</a></p>
-          <button type="button" (click)="salir()">Salir</button>
+        <div class="cuenta">
+          <a class="boton discreto" [routerLink]="['/e', sesion.empresaId(), 'cuenta']" [title]="sesion.datos()?.nombre ?? ''">Mi cuenta</a>
+          <button type="button" class="boton discreto" (click)="salir()">Salir</button>
         </div>
       </div>
     </header>
-    <div class="cuerpo">
-      <main id="contenido" #contenido tabindex="-1"><router-outlet /></main>
-      <footer class="chico suave">Demostración. huella no envía registros a la AEAT y no sirve para facturar.</footer>
-    </div>
+    <main id="contenido" #contenido tabindex="-1"><router-outlet /></main>
+    <footer class="chico suave">
+      <p>Demostración: huella no envía registros a la AEAT y no sirve para facturar.</p>
+      @if (sesion.datos()?.variasEmpresas) { <p>Esta instalación lleva la facturación de varias empresas.</p> }
+      <a routerLink="/acerca">Acerca de huella</a>
+    </footer>
   `,
   styles: `
-    :host { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; }
-    header { padding: 0.75rem 1rem; background: var(--lateral); color: var(--lateral-tinta); }
-    header a { color: inherit; }
-    header :focus-visible { outline-color: #fff; }
-    .saltar { position: absolute; z-index: 20; left: 1rem; top: -5rem; padding: 0.6rem 1rem; background: var(--papel); border-radius: var(--radio); }
-    .saltar:focus { top: 1rem; }
-    .arriba { display: flex; justify-content: space-between; align-items: center; }
-    .logo { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
-    .logo img { border-radius: 7px; border: 1px solid rgb(255 255 255 / 25%); }
-    header button { padding: 0.35rem 0.8rem; border: 1px solid rgb(255 255 255 / 45%); border-radius: var(--radio); background: none; color: inherit; cursor: pointer; }
-    header button:hover { background: var(--lateral-activo); }
-    .empresa { margin-top: 0.6rem; overflow-wrap: anywhere; }
-    .razon { font-weight: 650; line-height: 1.25; color: #fff; }
-    .plegable { display: none; }
-    .abierto .plegable { display: block; }
-    label { display: block; margin: 0.9rem 0 0.25rem; }
-    select { width: 100%; min-height: 2.4rem; padding: 0.3rem 0.5rem; border: 1px solid rgb(255 255 255 / 45%); border-radius: var(--radio); background: var(--lateral-activo); color: #fff; }
-    .aviso { margin-top: 0.6rem; }
-    nav { margin: 1.25rem -0.5rem; }
-    nav a { display: block; padding: 0.5rem 0.75rem; border-radius: var(--radio); text-decoration: none; font-weight: 500; }
-    nav a:hover { background: var(--lateral-activo); }
-    nav a.activo { background: var(--lateral-activo); color: #fff; font-weight: 650; }
-    .abajo { display: grid; gap: 0.5rem; justify-items: start; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 20%); }
-    .cuerpo { display: grid; grid-template-rows: 1fr auto; min-width: 0; padding: 1.5rem 1rem; }
-    main { width: 100%; max-width: 74rem; min-width: 0; }
-    footer { margin-top: 2.5rem; }
-    @media (min-width: 60rem) {
-      :host { grid-template: 1fr / 15.5rem minmax(0, 1fr); background: linear-gradient(90deg, var(--lateral) 15.5rem, transparent 0); }
-      header { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: 1.25rem; overflow-y: auto; }
-      .menu { display: none; }
-      .empresa { margin-top: 1.5rem; }
-      .plegable, .abierto .plegable { display: flex; flex-direction: column; flex: 1; }
-      .abajo { margin-top: auto; }
-      .cuerpo { padding: 2rem 2.5rem 1.25rem; }
+    :host { --lado: max(var(--e8), (100% - 80rem) / 2); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 100dvh; }
+    .saltar { position: absolute; z-index: 20; left: var(--e4); top: -5rem; }
+    .saltar:focus { top: var(--e2); }
+    header { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(8rem, auto); align-items: center; gap: 0 var(--e6); padding: 0 var(--lado); border-bottom: 1px solid var(--linea); }
+    .logo { display: flex; align-items: center; gap: var(--e2); min-height: var(--alto); color: var(--texto); font: 600 var(--letra-20); }
+    .logo:hover { color: var(--texto); text-decoration: none; }
+    .logo svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+    .menu { display: none; }
+    .plegable { grid-area: 1 / 2; display: flex; align-items: center; justify-content: space-between; gap: var(--e3); min-width: 0; }
+    .secciones { gap: 1.125rem; }
+    .secciones a { white-space: nowrap; }
+    .cuenta { display: flex; }
+
+    /* El nombre es el control a la vista. Encima, transparente, está el selector del navegador. */
+    .cambio { position: relative; grid-area: 1 / 3; max-width: 15rem; padding: var(--e1) var(--e2); border: 1px solid transparent; border-radius: var(--radio); }
+    .cambio.varias { padding-right: var(--e8); border-color: var(--linea); }
+    .cambio.varias::after { content: ''; position: absolute; right: 0.875rem; top: calc(50% - 0.3rem); width: 0.4rem; height: 0.4rem; border: solid var(--texto-2); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+    .cambio.varias:hover { border-color: var(--control); background: var(--fondo); }
+    .cambio:has(:focus-visible) { outline: 2px solid var(--accion); outline-offset: 2px; }
+    .razon { font-weight: 500; }
+    .cambio select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    option { background: var(--superficie); color: var(--texto); }
+
+    main { min-width: 0; padding: var(--e8) var(--lado); }
+    footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e6); margin: 0 var(--lado); padding: var(--e4) 0; border-top: 1px solid var(--linea); }
+    footer a { display: inline-flex; align-items: center; min-height: 1.5rem; }
+    @media (max-width: 48rem) { footer a { min-height: 2.75rem; } }
+
+    @media (max-width: 78rem) {
+      header { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 4rem; }
+      .cambio { grid-area: 1 / 2; justify-self: end; min-width: 0; max-width: min(100%, 20rem); }
+      header.abierto { grid-template-rows: 4rem auto; }
+      .menu { display: inline-flex; grid-area: 1 / 3; }
+      .plegable { display: none; }
+      .abierto .plegable { grid-area: 2 / 1 / 3 / -1; display: grid; justify-content: stretch; padding-bottom: var(--e4); animation: aparecer var(--tiempo) ease-out; }
+      .secciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0 var(--e6); }
+      .secciones a { min-height: 2.75rem; border-block: 0; border-bottom: 1px solid var(--linea); }
+      .secciones a[aria-current='page'] { border-bottom: 2px solid var(--accion); }
+      .cuenta { gap: var(--e2); margin-left: calc(-1 * var(--e2)); }
+    }
+    @media (max-width: 48rem) {
+      :host { --lado: var(--e4); }
+      header { gap: 0 var(--e3); }
+      main { padding-block: var(--e6); }
+      footer { padding-bottom: 5.5rem; }
     }
   `,
 })
@@ -109,10 +113,12 @@ export class Marco {
   protected readonly sesion = inject(Sesion);
   private readonly router = inject(Router);
   private readonly avisos = inject(Avisos);
+  private readonly titulo = inject(Title);
   private readonly contenido = viewChild.required<ElementRef<HTMLElement>>('contenido');
 
   protected readonly menu = MENU;
   protected readonly nombreRol = NOMBRE_ROL;
+  protected readonly variasMias = computed(() => (this.sesion.datos()?.empresas.length ?? 0) > 1);
   protected readonly abierto = signal(false);
 
   constructor() {
@@ -130,11 +136,14 @@ export class Marco {
   }
 
   protected enfocar(): void {
-    this.contenido().nativeElement.focus({ preventScroll: true });
+    const contenido = this.contenido().nativeElement;
+    contenido.focus({ preventScroll: true });
+    // Un lector de pantalla dice el nombre de lo que recibe el foco. El router cambia el título justo después de este evento.
+    queueMicrotask(() => contenido.setAttribute('aria-label', this.titulo.getTitle().split(' · ')[0]));
   }
 
   protected async cambiarEmpresa(selector: HTMLSelectElement): Promise<void> {
-    const cambiada = await this.router.navigate(['/e', selector.value, 'facturas']);
+    const cambiada = await this.router.navigate(['/e', selector.value, 'inicio']);
     // Si había cambios sin guardar y la persona se queda, el selector vuelve a decir la verdad.
     if (!cambiada) selector.value = this.sesion.empresaId();
   }

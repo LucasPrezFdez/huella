@@ -48,6 +48,9 @@ class AislamientoTest {
             caso("POST", "/facturas/{facturaId}/emitir", t -> t.facturaDeB, "{\"version\":0}"),
             caso("POST", "/facturas/{facturaId}/anular", t -> t.facturaDeB, null),
             caso("GET", "/facturas/{facturaId}/pdf", t -> t.facturaDeB, null),
+            caso("GET", "/facturas/{facturaId}/cobros", t -> t.facturaDeB, null),
+            caso("POST", "/facturas/{facturaId}/cobros", t -> t.facturaDeB, "{\"fecha\":\"2026-01-01\",\"importe\":\"1\",\"medio\":\"OTRO\"}"),
+            caso("DELETE", "/facturas/{facturaId}/cobros/{cobroId}", t -> t.facturaDeB, null),
             caso("GET", "/registros/{registroId}/xml", t -> t.registroDeB, null),
             caso("POST", "/facturas/{facturaId}/rectificar", t -> t.facturaDeB, null));
 
@@ -129,7 +132,7 @@ class AislamientoTest {
     private List<String> endpoints() {
         var todos = new TreeMap<String, Boolean>();
         rutas.getHandlerMethods().forEach((info, metodo) -> info.getPatternValues().stream()
-                .filter(p -> p.startsWith("/api/empresas"))
+                .filter(p -> p.startsWith("/api/empresas/")) // dar de alta una empresa no cuelga de ninguna: lo prueba CuentasTest
                 .forEach(p -> info.getMethodsCondition().getMethods().forEach(m -> todos.put(m + " " + p, true))));
         assertThat(todos).isNotEmpty();
         return new ArrayList<>(todos.keySet());

@@ -16,23 +16,23 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
   template: `
     <div class="cabecera">
       <h1>Productos y servicios</h1>
-      @if (sesion.escribe()) { <button type="button" class="boton principal" (click)="abrir(null)">Nuevo producto</button> }
+      @if (sesion.escribe()) { <button type="button" class="boton principal al-pulgar" (click)="abrir(null)">Nuevo producto</button> }
     </div>
     <div class="filtros"><h-campo etiqueta="Buscar por nombre" tipo="search" [(valor)]="texto" /></div>
     <h-espera [de]="lista" />
     @if (lista.datos(); as p) {
       @if (p.elementos.length) {
-        <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de productos">
+        <div class="tabla" tabindex="0" role="region" aria-label="Lista de productos">
           <table>
-            <thead><tr><th>Nombre</th><th class="derecha">Precio sin IVA</th><th class="solo-ancho">IVA</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
+            <thead><tr><th>Nombre</th><th class="importe">Precio sin IVA</th><th class="solo-ancho">IVA</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
             <tbody>
               @for (p of p.elementos; track p.id) {
                 <tr>
-                  <td>{{ p.nombre }}<span class="solo-movil suave chico">{{ nombreIva(p.claseIva) }}</span></td>
-                  <td class="derecha num">{{ conDosDecimales(p.precio) }}</td>
+                  <td>{{ p.nombre }}<span class="solo-movil suave">{{ nombreIva(p.claseIva) }}</span></td>
+                  <td class="importe">{{ conDosDecimales(p.precio) }}</td>
                   <td class="solo-ancho">{{ nombreIva(p.claseIva) }}</td>
                   @if (sesion.escribe()) {
-                    <td class="derecha"><button type="button" class="boton discreto" (click)="abrir(p)">Cambiar<span class="solo-lector"> {{ p.nombre }}</span></button></td>
+                    <td class="importe"><button type="button" class="boton discreto" (click)="abrir(p)">Cambiar<span class="solo-lector"> {{ p.nombre }}</span></button></td>
                   }
                 </tr>
               }
@@ -41,7 +41,7 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
         </div>
         <h-paginador [(pagina)]="pagina" [paginas]="p.paginas" />
       } @else {
-        <div class="papel vacio">
+        <div class="vacio">
           <h2>{{ texto() ? 'Ningún producto coincide' : 'Todavía no hay productos' }}</h2>
           <p>{{ texto() ? 'Prueba con parte del nombre.' : 'Guarda lo que vendes a menudo y rellena una línea de factura con solo escribir su nombre.' }}</p>
         </div>
@@ -59,7 +59,13 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
       </form>
     </h-dialogo>
   `,
-  styles: `.filtros h-campo { flex: 0 1 22rem; }`,
+  styles: `
+    .filtros h-campo { flex: 0 1 22rem; }
+    td { vertical-align: middle; }
+    td:first-child { overflow-wrap: anywhere; }
+    td .boton { margin-block: calc(-1 * var(--e3)); }
+    @media (max-width: 48rem) { .filtros h-campo { flex: 1 1 100%; } }
+  `,
 })
 export class Productos {
   protected readonly sesion = inject(Sesion);

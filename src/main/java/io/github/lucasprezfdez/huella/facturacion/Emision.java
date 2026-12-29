@@ -32,6 +32,7 @@ public class Emision {
     private static final Importe LIMITE_SIMPLIFICADA_MINORISTA = Importe.de("3000.00");
 
     private final Facturas facturas;
+    private final Cobros cobros;
     private final Empresas empresas;
     private final Catalogo catalogo;
     private final Cadena cadena;
@@ -41,9 +42,10 @@ public class Emision {
     private final Clock reloj;
     private final TransactionTemplate transaccion;
 
-    Emision(Facturas facturas, Empresas empresas, Catalogo catalogo, Cadena cadena, ContadorDeSerie contador,
+    Emision(Facturas facturas, Cobros cobros, Empresas empresas, Catalogo catalogo, Cadena cadena, ContadorDeSerie contador,
             Registros registros, Auditoria auditoria, Clock reloj, TransactionTemplate transaccion) {
         this.facturas = facturas;
+        this.cobros = cobros;
         this.empresas = empresas;
         this.catalogo = catalogo;
         this.cadena = cadena;
@@ -66,6 +68,9 @@ public class Emision {
             var factura = facturas.bloquear(id).orElseThrow(Borradores::noExiste);
             if (facturas.rectificativaDe(id).isPresent()) {
                 throw new OperacionNoPermitida("Esta factura tiene una rectificativa. Descártala o anúlala antes.");
+            }
+            if (cobros.existsByFacturaId(id)) {
+                throw new OperacionNoPermitida("Esta factura tiene cobros anotados. Si son un error, quítalos antes; si no lo son, rectifícala.");
             }
             factura.anular();
             facturas.flush();

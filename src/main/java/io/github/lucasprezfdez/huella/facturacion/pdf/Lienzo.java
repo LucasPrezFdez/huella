@@ -11,7 +11,6 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
-import org.apache.pdfbox.pdmodel.graphics.state.RenderingMode;
 
 /**
  * Lo justo para componer una factura en A4 con PDFBox. Mide en puntos y {@code y} crece hacia abajo, desde el borde
@@ -22,21 +21,29 @@ public final class Lienzo implements AutoCloseable {
     public static final float ANCHO = PDRectangle.A4.getWidth();
     public static final float ALTO = PDRectangle.A4.getHeight();
     private static final float MM = 72 / 25.4f;
-    private static final String FUENTE = "/org/apache/pdfbox/resources/ttf/LiberationSans-Regular.ttf"; // viene con PDFBox
 
     private final PDDocument documento = new PDDocument();
-    private final PDType0Font fuente;
+    private final PDType0Font normal;
+    private final PDType0Font negrita;
     private PDPageContentStream pagina;
 
     public Lienzo(String titulo) {
-        try (var ttf = PDDocument.class.getResourceAsStream(FUENTE)) {
-            fuente = PDType0Font.load(documento, ttf);
+        try {
+            normal = fuente("Regular");
+            negrita = fuente("SemiBold");
             documento.getDocumentInformation().setTitle(titulo);
             documento.getDocumentInformation().setCreator("huella");
             documento.getDocumentCatalog().setLanguage("es-ES");
             nuevaPagina();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /** La misma letra que la interfaz. */
+    private PDType0Font fuente(String peso) throws IOException {
+        try (var ttf = Lienzo.class.getResourceAsStream("/fuentes/IBMPlexSans-" + peso + ".ttf")) {
+            return PDType0Font.load(documento, ttf);
         }
     }
 
@@ -56,20 +63,19 @@ public final class Lienzo implements AutoCloseable {
     }
 
     public void texto(float x, float y, float cuerpo, Color color, String texto) {
-        escribir(x, y, cuerpo, color, false, texto);
+        escribir(x, y, cuerpo, color, normal, texto);
     }
 
-    /** La fuente que trae PDFBox no tiene negrita: se engorda el trazo. */
     public void negrita(float x, float y, float cuerpo, Color color, String texto) {
-        escribir(x, y, cuerpo, color, true, texto);
+        escribir(x, y, cuerpo, color, negrita, texto);
     }
 
     public void textoALaDerecha(float derecha, float y, float cuerpo, Color color, String texto) {
-        escribir(derecha - ancho(texto, cuerpo), y, cuerpo, color, false, texto);
+        escribir(derecha - ancho(texto, cuerpo, normal), y, cuerpo, color, normal, texto);
     }
 
     public void negritaALaDerecha(float derecha, float y, float cuerpo, Color color, String texto) {
-        escribir(derecha - ancho(texto, cuerpo), y, cuerpo, color, true, texto);
+        escribir(derecha - ancho(texto, cuerpo, negrita), y, cuerpo, color, negrita, texto);
     }
 
     public void linea(float x1, float x2, float y, float grosor, Color color) {
@@ -103,27 +109,27 @@ public final class Lienzo implements AutoCloseable {
         });
     }
 
-    public float ancho(String texto, float cuerpo) {
+    private static float ancho(String texto, float cuerpo, PDType0Font fuente) {
         try {
-            return fuente.getStringWidth(imprimible(texto)) / 1000 * cuerpo;
+            return fuente.getStringWidth(imprimible(texto, fuente)) / 1000 * cuerpo;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    /** Parte un texto en renglones que caben en un ancho. Una palabra más larga que el renglón se corta. */
+    /** Parte un texto en renglones que caben en un ancho. Una palabra más larga que el renglón se corta. Mide en negrita, la más ancha. */
     public List<String> renglones(String texto, float cuerpo, float ancho) {
         var renglones = new ArrayList<String>();
         var actual = new StringBuilder();
         for (String palabra : texto.strip().split("\\s+")) {
             String resto = palabra;
-            if (!actual.isEmpty() && ancho(actual + " " + resto, cuerpo) > ancho) {
+            if (!actual.isEmpty() && ancho(actual + " " + resto, cuerpo, negrita) > ancho) {
                 renglones.add(actual.toString());
                 actual.setLength(0);
             }
-            while (ancho(resto, cuerpo) > ancho) {
+            while (ancho(resto, cuerpo, negrita) > ancho) {
                 int corte = resto.length();
-                while (corte > 1 && ancho(resto.substring(0, corte), cuerpo) > ancho) {
+                while (corte > 1 && ancho(resto.substring(0, corte), cuerpo, negrita) > ancho) {
                     corte = resto.offsetByCodePoints(corte, -1);
                 }
                 corte = Math.max(corte, resto.offsetByCodePoints(0, 1));
@@ -160,22 +166,19 @@ public final class Lienzo implements AutoCloseable {
         hacer(documento::close);
     }
 
-    private void escribir(float x, float y, float cuerpo, Color color, boolean negrita, String texto) {
+    private void escribir(float x, float y, float cuerpo, Color color, PDType0Font fuente, String texto) {
         hacer(() -> {
             pagina.beginText();
             pagina.setFont(fuente, cuerpo);
             pagina.setNonStrokingColor(color);
-            pagina.setStrokingColor(color);
-            pagina.setLineWidth(cuerpo / 28);
-            pagina.setRenderingMode(negrita ? RenderingMode.FILL_STROKE : RenderingMode.FILL);
             pagina.newLineAtOffset(x, ALTO - y);
-            pagina.showText(imprimible(texto));
+            pagina.showText(imprimible(texto, fuente));
             pagina.endText();
         });
     }
 
     /** La fuente no tiene todos los caracteres, por ejemplo los emojis. Los que faltan salen como «?». */
-    private String imprimible(String texto) {
+    private static String imprimible(String texto, PDType0Font fuente) {
         var salida = new StringBuilder();
         texto.codePoints().forEach(c -> {
             String letra = Character.toString(c);

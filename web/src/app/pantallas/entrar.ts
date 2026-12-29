@@ -7,7 +7,7 @@ import { leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
 import { Acerca } from '../comun/tipos';
 
-/** Los usuarios de `DatosDeEjemplo`. Solo se enseñan si la instalación dice que es una demo. */
+/** Los usuarios de `DatosDeEjemplo`. Solo se enseñan si la instalación dice que los tiene. */
 const DE_EJEMPLO = [
   { correo: 'admin@ejemplo.test', rol: 'Administración', puede: 'Lo hace todo en las dos empresas' },
   { correo: 'facturacion@ejemplo.test', rol: 'Facturación', puede: 'Emite en una y consulta la otra' },
@@ -20,9 +20,10 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
   imports: [Campo, DibujoHuella, RouterLink],
   template: `
     <section class="portada" aria-hidden="true">
-      <h-dibujo-huella [huella]="dibujo" [lado]="26" />
+      <h-dibujo-huella [huella]="dibujo" />
+      <p class="marca">huella</p>
       <p class="lema">Cada factura deja huella.</p>
-      <p>Al emitirla queda un registro enlazado con el anterior. Si alguien cambia uno, se nota.</p>
+      <p class="porque">Al emitirla queda un registro enlazado con el anterior. Si alguien cambia uno, se nota.</p>
     </section>
     <main>
       <div class="caja">
@@ -31,16 +32,16 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
         <form novalidate (submit)="$event.preventDefault(); entrar(correo(), clave())">
           <h-campo etiqueta="Correo" tipo="email" autocompletar="username" [obligatorio]="true" [(valor)]="correo" />
           <h-campo etiqueta="Contraseña" tipo="password" autocompletar="current-password" [obligatorio]="true" [(valor)]="clave" />
-          <button class="boton principal" [disabled]="entrando()">{{ entrando() ? 'Entrando…' : 'Entrar' }}</button>
+          <button class="boton principal" [disabled]="entrando()" [attr.aria-busy]="entrando()">{{ entrando() ? 'Entrando…' : 'Entrar' }}</button>
         </form>
-        @if (acerca.datos()?.demo) {
+        @if (acerca.datos()?.conEjemplos) {
           <section aria-labelledby="demo">
-            <h2 id="demo">Prueba la demo sin registrarte</h2>
+            <h2 id="demo">O entra con un usuario de ejemplo</h2>
             <ul>
               @for (u of deEjemplo; track u.correo) {
                 <li>
                   <button type="button" [disabled]="entrando()" (click)="entrar(u.correo, claveDeEjemplo)">
-                    <strong>{{ u.rol }}</strong><span class="suave chico">{{ u.puede }}</span>
+                    <strong>{{ u.rol }}</strong><span class="suave">{{ u.puede }}</span>
                   </button>
                 </li>
               }
@@ -52,21 +53,26 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
     </main>
   `,
   styles: `
-    :host { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
-    .portada { display: none; }
-    main { display: grid; place-items: center; padding: 2rem 1rem; }
-    .caja { display: grid; gap: 1.5rem; width: min(100%, 25rem); }
-    form { display: grid; gap: 1rem; }
-    form .boton { min-height: 2.75rem; margin-top: 0.25rem; }
-    ul { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
-    li button { display: grid; width: 100%; padding: 0.65rem 0.9rem; text-align: left; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--papel); cursor: pointer; }
-    li button:hover { border-color: var(--marca); background: var(--marca-suave); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; }
+    .portada { position: relative; overflow: hidden; display: grid; align-content: end; gap: var(--e2); padding: var(--e4); border-bottom: 1px solid var(--linea); background: var(--fondo); }
+    .portada h-dibujo-huella { display: none; }
+    .marca { font: 600 var(--letra-20); }
+    .lema { font: 600 var(--letra-24); }
+    .lema, .porque { display: none; }
+    main { display: grid; align-content: center; justify-items: center; padding: var(--e8) var(--e4); }
+    .caja { display: grid; gap: var(--e6); width: min(100%, 24rem); }
+    form { display: grid; gap: var(--e4); }
+    ul { margin-top: var(--e2); border-top: 1px solid var(--texto); }
+    li button { display: grid; width: 100%; min-height: 3.5rem; padding: var(--e2); align-content: center; text-align: left; border: 0; border-bottom: 1px solid var(--linea); background: none; cursor: pointer; }
+    li button:hover { background: var(--seleccion); }
+    li strong { color: var(--accion); font-weight: 500; }
     @media (min-width: 60rem) {
-      :host { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-      .portada { display: grid; align-content: center; gap: 0.75rem; padding: 3rem clamp(2rem, 6vw, 6rem); background: var(--lateral); color: var(--lateral-tinta); overflow: hidden; }
-      .portada h-dibujo-huella { color: #6fcdbc; margin: 0 0 1.5rem -2rem; }
-      .portada p { max-width: 34ch; font-size: 1.125rem; }
-      .portada .lema { max-width: none; font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; color: #fff; }
+      :host { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+      .portada { grid-template-rows: auto 1fr auto auto; padding: var(--e10); border: 0; border-right: 1px solid var(--linea); }
+      .portada h-dibujo-huella { display: block; place-self: center; width: min(40%, 16rem); color: var(--texto); }
+      .marca { order: -1; }
+      .lema, .porque { display: block; }
+      .porque { max-width: 44ch; color: var(--texto-2); font: var(--letra-16); }
     }
   `,
 })

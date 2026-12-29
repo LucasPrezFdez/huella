@@ -37,40 +37,41 @@ import { Pagina, Registro, Verificacion } from '../comun/tipos';
     <h-espera [de]="lista" />
     @if (lista.datos(); as p) {
       @if (p.elementos.length) {
-        <ol class="cadena">
+        <ol class="cadena" [class.entera]="resultado()?.correcta">
           @for (r of p.elementos; track r.id) {
-            <li>
-              <h-dibujo-huella [huella]="r.huella" [lado]="4" />
-              <article class="papel" [attr.aria-label]="'Registro ' + r.posicion">
+            <li >
+              <div class="talon"><h-dibujo-huella [huella]="r.huella" /></div>
+              <article [attr.aria-label]="'Registro ' + r.posicion">
                 <div class="linea">
                   <h2>{{ r.posicion }}. <a [routerLink]="['../facturas', r.facturaId]">{{ r.numSerie }}</a></h2>
                   <span class="etiqueta {{ r.tipo }}">{{ r.tipo === 'ALTA' ? 'Alta' : 'Anulación' }}</span>
-                  <span class="suave chico num">{{ momento(r.generado) }}</span>
-                  <a class="chico xml" [href]="api.ruta('/registros/' + r.id + '/xml')" download>XML<span class="solo-lector"> del registro {{ r.posicion }}</span></a>
+                  <span class="suave num">{{ momento(r.generado) }}</span>
+                  <a class="xml" [href]="api.ruta('/registros/' + r.id + '/xml')" download>XML<span class="solo-lector"> del registro {{ r.posicion }}</span></a>
                 </div>
-                <p class="codigo suave">{{ r.huella }}</p>
+                <p class="codigo">{{ r.huella }}</p>
+                <p class="suave chico">{{ r.posicion > 1 ? 'Enlaza con el registro ' + (r.posicion - 1) : 'Es el primero: aquí empieza la cadena' }}</p>
               </article>
             </li>
           }
         </ol>
         <h-paginador [(pagina)]="pagina" [paginas]="p.paginas" />
       } @else {
-        <div class="papel vacio"><h2>Todavía no hay registros</h2><p>El primero se crea al emitir la primera factura.</p></div>
+        <div class="vacio"><h2>Todavía no hay registros</h2><p>El primero se crea al emitir la primera factura.</p></div>
       }
     }
   `,
   styles: `
-    .nota { margin-bottom: 1.25rem; }
-    .nota ul { margin-top: 0.5rem; }
-    .cadena { display: grid; gap: 0.75rem; }
-    li { position: relative; }
-    .cadena > li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; align-items: center; }
-    /* El eslabón que une cada registro con el anterior */
-    .cadena > li:not(:last-child)::before { content: ''; position: absolute; left: calc(2rem - 1px); top: calc(50% + 2.4rem); height: calc(100% + 0.75rem - 4.8rem); min-height: 0.5rem; border-left: 2px solid var(--marca); }
-    article { padding: 0.9rem 1.1rem; }
-    .linea { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; margin-bottom: 0.35rem; }
+    .nota { margin-bottom: var(--e6); }
+    .nota.bien { display: block; }
+    .nota ul { margin-top: var(--e2); }
+    strong { font-weight: 600; }
+    .cadena { border-top: 1px solid var(--texto); }
+    .cadena > li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--e4); padding: var(--e4) 0; border-bottom: 1px solid var(--linea); }
+    .talon h-dibujo-huella { width: 3rem; transition: color var(--tiempo); }
+    .entera .talon h-dibujo-huella { color: var(--pagada); }
+    article { display: grid; align-content: center; gap: var(--e1); }
+    .linea { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e4); }
     .xml { margin-left: auto; }
-    @media (max-width: 40rem) { .cadena > li { grid-template-columns: 3rem minmax(0, 1fr); gap: 0.6rem; } .cadena > li::before { display: none; } }
   `,
 })
 export class Registros {

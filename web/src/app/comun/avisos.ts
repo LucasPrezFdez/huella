@@ -1,6 +1,8 @@
 import { Component, Service, inject, signal } from '@angular/core';
 
-interface Aviso { id: number; texto: string; mal: boolean }
+/** Lo que se puede hacer desde el propio aviso, como deshacer. */
+export interface Accion { texto: string; hacer: () => void }
+interface Aviso { id: number; texto: string; mal: boolean; accion?: Accion }
 
 /** Mensajes cortos después de una acción. */
 @Service()
@@ -8,8 +10,8 @@ export class Avisos {
   readonly lista = signal<Aviso[]>([]);
   private siguiente = 0;
 
-  bien(texto: string): void {
-    this.poner(texto, false);
+  bien(texto: string, accion?: Accion): void {
+    this.poner(texto, false, accion);
   }
 
   mal(texto: string): void {
@@ -20,10 +22,10 @@ export class Avisos {
     this.lista.update((lista) => lista.filter((a) => a.id !== id));
   }
 
-  private poner(texto: string, mal: boolean): void {
+  private poner(texto: string, mal: boolean, accion?: Accion): void {
     const id = ++this.siguiente;
-    this.lista.update((lista) => [...lista.slice(-2), { id, texto, mal }]);
-    setTimeout(() => this.quitar(id), mal ? 12_000 : 6_000);
+    this.lista.update((lista) => [...lista.slice(-2), { id, texto, mal, accion }]);
+    setTimeout(() => this.quitar(id), mal || accion ? 12_000 : 6_000);
   }
 }
 
@@ -32,17 +34,24 @@ export class Avisos {
   template: `
     <div role="status" aria-live="polite">
       @for (a of avisos.lista(); track a.id) {
-        <p class="nota" [class.bien]="!a.mal" [class.mal]="a.mal">
-          {{ a.texto }}
-          <button type="button" (click)="avisos.quitar(a.id)" aria-label="Cerrar el aviso">✕</button>
+        <p class="flotante">
+          <span>@if (a.mal) { <strong>Atención:</strong> }{{ a.texto }}</span>
+          <span class="acciones">
+            @if (a.accion; as accion) { <button type="button" class="boton" (click)="avisos.quitar(a.id); accion.hacer()">{{ accion.texto }}</button> }
+            <button type="button" class="boton cerrar" (click)="avisos.quitar(a.id)" aria-label="Cerrar el aviso">✕</button>
+          </span>
         </p>
       }
     </div>
   `,
   styles: `
-    div { position: fixed; z-index: 10; right: 1rem; bottom: 1rem; display: grid; gap: 0.5rem; width: min(26rem, calc(100vw - 2rem)); }
-    p { display: flex; justify-content: space-between; gap: 1rem; box-shadow: var(--sombra); font-weight: 550; }
-    button { border: 0; background: none; cursor: pointer; padding: 0 0.25rem; }
+    div { position: fixed; z-index: 10; right: var(--e4); bottom: var(--e4); display: grid; gap: var(--e2); }
+    strong { font-weight: 600; }
+    strong::after { content: ' '; }
+    .acciones { display: flex; }
+    .flotante .boton:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+    .flotante .cerrar { min-width: var(--alto); padding: 0; text-decoration: none; }
+    @media (max-width: 48rem) { div { left: var(--e4); bottom: 5rem; } .flotante { width: auto; } }
   `,
 })
 export class ListaDeAvisos {

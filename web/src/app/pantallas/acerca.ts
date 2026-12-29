@@ -7,6 +7,7 @@ import { Acerca } from '../comun/tipos';
   selector: 'h-acerca',
   imports: [Espera, RouterLink],
   template: `
+    <header><a routerLink="/">huella</a></header>
     <main class="pila">
       <a routerLink="/">Volver a la aplicación</a>
       <h1>Acerca de huella</h1>
@@ -20,7 +21,7 @@ import { Acerca } from '../comun/tipos';
       </p>
       <h-espera [de]="acerca" />
       @if (acerca.datos(); as a) {
-        <section class="papel seccion" aria-labelledby="sistema">
+        <section class="sistema" aria-labelledby="sistema">
           <h2 id="sistema">Lo que huella dice de sí misma en cada registro</h2>
           <dl class="datos">
             <dt>Sistema</dt><dd>{{ a.sistema }} ({{ a.idSistema }})</dd>
@@ -35,12 +36,17 @@ import { Acerca } from '../comun/tipos';
           <p>En la demo, las empresas, los nombres y los NIF son los de los ejemplos de la AEAT. No escribas datos reales de nadie.</p>
         }
       }
-      <p><a href="https://github.com/LucasPrezFdez/huella">Código en GitHub</a> · <a href="/api-docs">Documentación de la API</a></p>
+      <p><a href="https://github.com/LucasPrezFdez/huella">Código en GitHub</a> · <a href="/api-docs">Documentación de la API</a> · <a href="/ibm-plex-sans-OFL.txt">Licencia de la tipografía IBM Plex Sans</a></p>
     </main>
   `,
   styles: `
-    main { width: min(100% - 2rem, 46rem); margin: 2.5rem auto; }
-    dl + p { margin-top: 1rem; }
+    header { padding: var(--e4) max(var(--e4), (100% - 42rem) / 2); border-bottom: 1px solid var(--linea); }
+    header a { color: var(--texto); font: 600 var(--letra-20); }
+    main { width: min(100% - 2rem, 42rem); margin: var(--e8) auto; font: var(--letra-16); }
+    strong { font-weight: 600; }
+    .sistema { padding-block: var(--e4); border-block: 1px solid var(--linea); font: var(--letra-14); }
+    .sistema h2 { margin-bottom: var(--e3); }
+    dl + p { margin-top: var(--e4); }
   `,
 })
 export class PantallaAcerca {

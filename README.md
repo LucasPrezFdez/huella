@@ -36,6 +36,7 @@ La contraseña es `prueba-huella`. Solo se admiten los NIF de ejemplo de la AEAT
 - PDF con el código QR tributario.
 - Un registro de alta o de anulación por cada operación, con su huella y su XML.
 - Libro de facturas emitidas, con descarga en CSV.
+- Un inicio con lo cobrado, lo pendiente y lo vencido, y cobros anotados por factura, también por partes.
 - Clientes, productos, series, tres roles por empresa y una auditoría de quién hizo qué.
 
 ## Lo que garantiza, y cómo se comprueba
@@ -100,7 +101,7 @@ npm start                            # la interfaz en :4200, contra la API en :8
 ## Qué falta
 
 - Enviar los registros a un simulador propio de la AEAT, en la versión 1.1.0.
-- Registro de usuarios y recuperación de la contraseña: hoy los usuarios se crean en la base de datos.
+- Recuperar una contraseña olvidada: los usuarios los crea un administrador y cada uno cambia la suya, pero huella no envía correos.
 - Todo lo que la [propuesta](docs/propuesta.md#fuera-de-alcance) deja fuera a propósito.
 
 Ya existe [lacre](https://github.com/manuel-umu/lacre), un componente en Java para los registros de VERI\*FACTU. huella es una aplicación completa, con sus usuarios y sus facturas.
