@@ -39,14 +39,14 @@ import { Pagina, Registro, Verificacion } from '../comun/tipos';
       @if (p.elementos.length) {
         <ol class="cadena" [class.entera]="resultado()?.correcta">
           @for (r of p.elementos; track r.id) {
-            <li [style.--turno]="$index">
-              <div class="talon picado {{ r.tipo }}"><h-dibujo-huella [huella]="r.huella" /></div>
+            <li >
+              <div class="talon"><h-dibujo-huella [huella]="r.huella" /></div>
               <article [attr.aria-label]="'Registro ' + r.posicion">
                 <div class="linea">
                   <h2>{{ r.posicion }}. <a [routerLink]="['../facturas', r.facturaId]">{{ r.numSerie }}</a></h2>
                   <span class="etiqueta {{ r.tipo }}">{{ r.tipo === 'ALTA' ? 'Alta' : 'Anulación' }}</span>
-                  <span class="suave chico num">{{ momento(r.generado) }}</span>
-                  <a class="chico xml" [href]="api.ruta('/registros/' + r.id + '/xml')" download>XML<span class="solo-lector"> del registro {{ r.posicion }}</span></a>
+                  <span class="suave num">{{ momento(r.generado) }}</span>
+                  <a class="xml" [href]="api.ruta('/registros/' + r.id + '/xml')" download>XML<span class="solo-lector"> del registro {{ r.posicion }}</span></a>
                 </div>
                 <p class="codigo">{{ r.huella }}</p>
                 <p class="suave chico">{{ r.posicion > 1 ? 'Enlaza con el registro ' + (r.posicion - 1) : 'Es el primero: aquí empieza la cadena' }}</p>
@@ -61,22 +61,17 @@ import { Pagina, Registro, Verificacion } from '../comun/tipos';
     }
   `,
   styles: `
-    .nota { margin-bottom: 1.5rem; }
-    .nota ul { margin-top: 0.5rem; }
-    /* Una tira continua: cada talón sigue unido al anterior por la línea de puntos. */
-    .cadena { border-top: 2px solid var(--tinta); }
-    .cadena > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); }
-    .talon { display: grid; place-items: center; padding: 0.875rem; background-color: var(--copia); }
-    .talon h-dibujo-huella { width: 4.25rem; }
-    .talon, .talon h-dibujo-huella { transition: background-color 0.25s, color 0.25s; transition-delay: calc(var(--turno) * 40ms); }
-    .entera .talon { background-color: var(--verde); }
-    .entera .talon h-dibujo-huella { color: var(--tinta-verde); }
-    article { display: grid; align-content: center; gap: 0.35rem; padding: 0.875rem 0 0.875rem 1.5rem; border-bottom: 1px solid var(--raya); }
-    .linea { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; }
-    .linea h2 a { text-decoration-color: transparent; }
-    .linea h2 a:hover { text-decoration-color: currentColor; }
-    .xml { margin-left: auto; font-weight: 600; }
-    @media (max-width: 40rem) { .cadena > li { grid-template-columns: 4.5rem minmax(0, 1fr); } .talon { padding: 0.5rem; } .talon h-dibujo-huella { width: 3.25rem; } article { padding-left: 0.875rem; } }
+    .nota { margin-bottom: var(--e6); }
+    .nota.bien { display: block; }
+    .nota ul { margin-top: var(--e2); }
+    strong { font-weight: 600; }
+    .cadena { border-top: 1px solid var(--texto); }
+    .cadena > li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: var(--e4); padding: var(--e4) 0; border-bottom: 1px solid var(--linea); }
+    .talon h-dibujo-huella { width: 3rem; transition: color var(--tiempo); }
+    .entera .talon h-dibujo-huella { color: var(--pagada); }
+    article { display: grid; align-content: center; gap: var(--e1); }
+    .linea { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e4); }
+    .xml { margin-left: auto; }
   `,
 })
 export class Registros {

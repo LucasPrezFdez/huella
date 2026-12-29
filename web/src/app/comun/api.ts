@@ -16,7 +16,7 @@ export function mensajeDe(error: unknown): string {
 
 export const erroresDe = (error: unknown): Errores => (error instanceof HttpErrorResponse && error.error?.errores) || {};
 
-/** Las escrituras. Las lecturas usan `httpResource` en cada pantalla. */
+/** Las escrituras, y las lecturas sueltas que hacen falta en medio de una. Las de cada pantalla usan `leer`. */
 @Service()
 export class Api {
   private readonly http = inject(HttpClient);
@@ -25,6 +25,14 @@ export class Api {
   /** La ruta de la empresa activa. */
   ruta(resto = ''): string {
     return `/api/empresas/${this.sesion.empresaId()}${resto}`;
+  }
+
+  leer<T>(resto: string): Promise<T> {
+    return firstValueFrom(this.http.get<T>(this.ruta(resto)));
+  }
+
+  descargar(resto: string): Promise<Blob> {
+    return firstValueFrom(this.http.get(this.ruta(resto), { responseType: 'blob' }));
   }
 
   crear<T>(resto: string, cuerpo: unknown = null): Promise<T> {

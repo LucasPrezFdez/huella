@@ -130,6 +130,13 @@
           }
         }, {
           "in" : "query",
+          "name" : "factura",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
           "name" : "pagina",
           "required" : true,
           "schema" : {
@@ -343,6 +350,39 @@
           }
         }, {
           "in" : "query",
+          "name" : "clienteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasta",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "orden",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "RECIENTES",
+            "enum" : [ "RECIENTES", "VENCIMIENTO", "IMPORTE", "CLIENTE" ]
+          }
+        }, {
+          "in" : "query",
           "name" : "pagina",
           "required" : true,
           "schema" : {
@@ -427,6 +467,111 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/TotalesVista"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/saldos-por-cliente" : {
+      "get" : {
+        "operationId" : "saldosPorClienteFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SaldoDeCliente"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Facturas" ]
+      }
+    },
+    "/api/empresas/{empresaId}/facturas/sumas" : {
+      "get" : {
+        "operationId" : "sumarFacturas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empresaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "estado",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BORRADOR", "DESCARTADA", "EMITIDA", "ANULADA" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "texto",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        }, {
+          "in" : "query",
+          "name" : "cobro",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "PENDIENTE", "VENCIDA", "COBRADA" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "clienteId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "desde",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "hasta",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SumasVista"
                 }
               }
             },
@@ -2038,6 +2183,9 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "cobradoEsteAnio" : {
+            "type" : "string"
+          },
           "esteAnio" : {
             "type" : "string"
           },
@@ -2559,6 +2707,21 @@
           }
         }
       },
+      "SaldoDeCliente" : {
+        "type" : "object",
+        "properties" : {
+          "clienteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pendiente" : {
+            "type" : "string"
+          },
+          "vencido" : {
+            "type" : "string"
+          }
+        }
+      },
       "SerieVista" : {
         "type" : "object",
         "properties" : {
@@ -2603,6 +2766,24 @@
             "format" : "int64"
           },
           "importe" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SumasVista" : {
+        "type" : "object",
+        "properties" : {
+          "facturas" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "pendiente" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "string"
+          },
+          "vencido" : {
             "type" : "string"
           }
         }

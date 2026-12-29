@@ -63,10 +63,11 @@ import { NOMBRE_ROL } from '../comun/tipos';
     </h-dialogo>
   `,
   styles: `
-    ul { margin-bottom: 1.25rem; }
-    li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--raya); }
+    ul { margin-bottom: var(--e4); }
+    strong { font-weight: 500; }
+    li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e2) var(--e4); padding: var(--e3) 0; border-bottom: 1px solid var(--linea); }
     li:first-child { padding-top: 0; }
-    .estrecho { position: relative; display: grid; gap: 1rem; max-width: 24rem; justify-items: start; }
+    .estrecho { position: relative; display: grid; gap: var(--e4); max-width: 24rem; justify-items: start; }
     .estrecho h-campo { width: 100%; }
   `,
 })

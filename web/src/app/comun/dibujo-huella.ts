@@ -6,7 +6,7 @@ import { crestas } from './formato';
   selector: 'h-dibujo-huella',
   template: `<svg viewBox="0 0 100 124" aria-hidden="true"><path [attr.d]="trazo()" /></svg>`,
   styles: `
-    :host { display: block; width: 4rem; color: var(--calco); }
+    :host { display: block; width: 4rem; color: var(--texto-2); }
     svg { display: block; width: 100%; height: auto; }
     path { fill: none; stroke: currentColor; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
   `,

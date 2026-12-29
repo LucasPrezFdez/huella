@@ -36,6 +36,7 @@ La contraseña es `prueba-huella`. Solo se admiten los NIF de ejemplo de la AEAT
 - PDF con el código QR tributario.
 - Un registro de alta o de anulación por cada operación, con su huella y su XML.
 - Libro de facturas emitidas, con descarga en CSV.
+- Un inicio con lo cobrado, lo pendiente y lo vencido, y cobros anotados por factura, también por partes.
 - Clientes, productos, series, tres roles por empresa y una auditoría de quién hizo qué.
 
 ## Lo que garantiza, y cómo se comprueba

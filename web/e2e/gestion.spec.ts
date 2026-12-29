@@ -3,16 +3,15 @@ import { DOS, entrar, revisar } from './comun';
 
 test('cobrar una factura por partes y ver el cambio en el inicio', async ({ page }) => {
   await entrar(page, 'Facturación');
-  const porCobrar = page.getByRole('link', { name: /^Por cobrar/ });
+  const porCobrar = page.getByRole('link', { name: /^Pendiente de cobro/ });
   const antes = await porCobrar.innerText();
   await page.getByRole('link', { name: 'Nueva factura' }).click();
   await page.getByText('Simplificada, sin cliente').click();
   await expect(page.getByLabel('Plazo de pago')).toHaveValue('0');
   await page.getByLabel('Descripción').fill('Arreglo de una silla');
   await page.getByLabel('Precio sin IVA').fill('100');
-  await page.getByRole('button', { name: 'Guardar y revisar' }).click();
-  await page.getByRole('button', { name: 'Emitir', exact: true }).click();
   await page.getByRole('button', { name: 'Emitir factura' }).click();
+  await page.getByRole('button', { name: 'Confirmar y emitir' }).click();
 
   const cobro = page.getByRole('region', { name: 'Cobro', exact: true });
   await expect(cobro).toContainText('121,00 €');
@@ -37,16 +36,17 @@ test('cobrar una factura por partes y ver el cambio en el inicio', async ({ page
   await expect(cobro).toContainText('Cobrada');
   await expect(cobro.getByRole('button', { name: 'Anotar cobro' })).toHaveCount(0);
   await cobro.getByRole('button', { name: /^Quitar/ }).first().click();
-  await page.getByRole('button', { name: 'Quitar apunte' }).click();
-  await expect(cobro).toContainText('21,00 €');
+  await expect(cobro).toContainText('Cobrada en parte');
+  await page.getByRole('button', { name: 'Deshacer' }).last().click();
+  await expect(cobro.getByRole('button', { name: 'Anotar cobro' })).toHaveCount(0);
   await revisar(page);
 });
 
 test('desde el inicio se llega a lo que falta por cobrar', async ({ page }) => {
   await entrar(page, 'Consulta');
-  await page.getByRole('link', { name: /^Por cobrar/ }).click();
-  await expect(page.getByRole('radio', { name: 'Por cobrar' })).toBeChecked();
-  await expect(page.locator('tbody tr').first()).toContainText(/Por cobrar|Cobrada en parte|Vencida/);
+  await page.getByRole('link', { name: /^Pendiente de cobro/ }).click();
+  await expect(page.getByLabel('Estado')).toHaveValue('cobro:PENDIENTE');
+  await expect(page.locator('tbody tr').first()).toContainText(/Pendiente|Cobrada en parte|Vencida/);
   await page.locator('tbody a').first().click();
   await expect(page.getByRole('region', { name: 'Cobro', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Anotar cobro' })).toHaveCount(0);
@@ -106,4 +106,16 @@ test('en la demo, una empresa nueva también pide un NIF de ejemplo', async ({ p
   await ventana.getByRole('button', { name: 'Crear empresa' }).click();
   await expect(ventana.getByText('En la demo solo se admiten los NIF de ejemplo')).toBeVisible();
   await revisar(page);
+});
+
+test('la ficha de un cliente lleva a sus facturas y a hacerle otra', async ({ page }) => {
+  await entrar(page, 'Facturación');
+  await page.getByRole('link', { name: 'Clientes', exact: true }).click();
+  await page.getByRole('link', { name: DOS }).click();
+  await expect(page.getByRole('heading', { name: DOS, level: 1 })).toBeVisible();
+  await expect(page.getByText('Pendiente de cobro')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Sus facturas', exact: true })).toContainText('F-');
+  await revisar(page);
+  await page.getByRole('link', { name: 'Nueva factura' }).click();
+  await expect(page.getByRole('combobox', { name: 'Cliente', exact: true })).toHaveValue(DOS);
 });

@@ -43,9 +43,12 @@ export interface Cobro { id: string; fecha: string; importe: string; medio: Medi
 export interface CobrosDeFactura { estado: EstadoCobro | null; pendiente: string | null; cobrado: string | null; vencimiento: string | null; cobros: Cobro[] }
 export interface Suma { facturas: number; importe: string }
 export interface Inicio {
-  sinFacturas: boolean; meses: { mes: string; base: string }[]; esteAnio: string; porCobrar: Suma; vencido: Suma; borradores: number;
+  sinFacturas: boolean; meses: { mes: string; base: string }[]; esteAnio: string; cobradoEsteAnio: string; porCobrar: Suma; vencido: Suma; borradores: number;
   urgentes: { facturaId: string; numero: string; cliente: string | null; pendiente: string; vencimiento: string | null; estado: EstadoCobro }[];
 }
+/** Lo que suma todo lo que cumple unos filtros, no solo una página. `vencido` forma parte de `pendiente`. */
+export interface Sumas { facturas: number; total: string; pendiente: string; vencido: string }
+export interface SaldoDeCliente { clienteId: string; pendiente: string; vencido: string }
 export interface Registro {
   id: string; posicion: number; tipo: 'ALTA' | 'ANULACION'; facturaId: string; numSerie: string; fechaExpedicion: string; generado: string; huella: string;
 }
@@ -62,7 +65,7 @@ export interface Acerca {
 export const NOMBRE_ROL: Record<Rol, string> = { ADMINISTRADOR: 'Administrador', FACTURACION: 'Facturación', CONSULTA: 'Consulta' };
 export const NOMBRE_ESTADO: Record<EstadoFactura, string> = { BORRADOR: 'Borrador', DESCARTADA: 'Descartada', EMITIDA: 'Emitida', ANULADA: 'Anulada' };
 export const NOMBRE_COBRO: Record<EstadoCobro, string> = {
-  PENDIENTE: 'Por cobrar', PARCIAL: 'Cobrada en parte', VENCIDA: 'Vencida', COBRADA: 'Cobrada', SALDADA: 'Saldada', A_DEVOLVER: 'Por devolver',
+  PENDIENTE: 'Pendiente', PARCIAL: 'Cobrada en parte', VENCIDA: 'Vencida', COBRADA: 'Cobrada', SALDADA: 'Saldada', A_DEVOLVER: 'Por devolver',
 };
 export const NOMBRE_MEDIO: Record<MedioDeCobro, string> = {
   TRANSFERENCIA: 'Transferencia', TARJETA: 'Tarjeta', EFECTIVO: 'Efectivo', BIZUM: 'Bizum', DOMICILIACION: 'Domiciliación', OTRO: 'Otro',

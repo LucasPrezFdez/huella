@@ -40,7 +40,7 @@ for (const [nombre, ancho, tema] of [['escritorio', 1360, 'light'], ['oscuro', 1
     await revisar(page);
     await foto('factura');
 
-    await page.getByRole('link', { name: 'Todas las facturas' }).click();
+    await page.getByRole('link', { name: '‹ Facturas' }).click();
     await page.getByRole('link', { name: 'Nueva factura' }).click();
     await expect(page.getByRole('listitem', { name: 'Línea 1' })).toBeVisible();
     await revisar(page);

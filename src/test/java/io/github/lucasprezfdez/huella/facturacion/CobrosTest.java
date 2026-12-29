@@ -171,6 +171,68 @@ class CobrosTest {
         assertThat(r.<List<String>>leer("$.urgentes[*].facturaId")).containsExactly(vieja.toString(), nueva.toString());
     }
 
+    @Test
+    void elInicioSumaLoCobradoEsteAnioConLasDevolucionesRestando() {
+        assertThat(inicio().<String>leer("$.cobradoEsteAnio")).isEqualTo("0.00");
+        var f = aTreintaDias();
+        api.post(e.administrador, ruta(f), cobro("50").replace("2026-06-10", "2025-12-31"));
+        cobrar(f, "71");
+        assertThat(inicio().<String>leer("$.cobradoEsteAnio")).isEqualTo("71.00");
+        e.emitir(api.crear(e.administrador, e.ruta + "/facturas/" + f + "/rectificar", e.rectificativa("R1", e.rectificativa)));
+        cobrar(f, "-21");
+        assertThat(inicio().<String>leer("$.cobradoEsteAnio")).isEqualTo("50.00");
+    }
+
+    @Test
+    void elListadoSeFiltraSeOrdenaYSusSumasCuentanTodasLasPaginas() {
+        reloj.fijar("2026-05-01T12:00:00");
+        var vieja = aTreintaDias();
+        reloj.fijar("2026-06-10T12:00:00");
+        cobrar(vieja, "21");
+        var grande = e.emitida(e.completa("0", Escenario.linea("1", "1000", "21")).replace("\"version\":0", "\"version\":0,\"diasPago\":60"));
+        reloj.fijar("2026-06-10T12:01:00");
+        var sinCliente = e.emitida(e.simplificada(Escenario.linea("1", "10", "21")));
+        reloj.fijar("2026-06-10T12:02:00");
+        var borrador = e.borrador(e.completa("0", Escenario.linea("1", "7", "21")));
+
+        assertThat(listado("")).containsExactly(texto(borrador, sinCliente, grande, vieja));
+        assertThat(listado("orden=VENCIMIENTO")).startsWith(texto(vieja, grande));
+        assertThat(listado("orden=IMPORTE")).containsExactly(texto(grande, vieja, sinCliente, borrador));
+        assertThat(listado("desde=2026-05-02&hasta=2026-06-10")).containsExactly(texto(sinCliente, grande));
+        assertThat(listado("clienteId=" + e.cliente)).containsExactly(texto(borrador, grande, vieja));
+
+        var sumas = api.get(e.administrador, e.ruta + "/facturas/sumas?size=1");
+        assertThat(sumas.<Integer>leer("$.facturas")).isEqualTo(4);
+        assertThat(sumas.<String>leer("$.total")).isEqualTo("1343.10"); // el borrador no cuenta
+        assertThat(sumas.<String>leer("$.pendiente")).isEqualTo("1322.10");
+        assertThat(sumas.<String>leer("$.vencido")).isEqualTo("100.00");
+        assertThat(api.get(e.administrador, e.ruta + "/facturas/sumas?texto=nada-de-esto").<String>leer("$.total")).isEqualTo("0.00");
+
+        var saldos = api.get(e.administrador, e.ruta + "/facturas/saldos-por-cliente");
+        assertThat(saldos.<List<String>>leer("$[*].clienteId")).containsExactly(e.cliente.toString());
+        assertThat(saldos.<List<String>>leer("$[*].pendiente")).containsExactly("1310.00");
+        assertThat(saldos.<List<String>>leer("$[*].vencido")).containsExactly("100.00");
+    }
+
+    private List<String> listado(String filtro) {
+        return api.get(e.administrador, e.ruta + "/facturas?" + filtro).leer("$.elementos[*].id");
+    }
+
+    private static String[] texto(UUID... ids) {
+        return java.util.Arrays.stream(ids).map(UUID::toString).toArray(String[]::new);
+    }
+
+    @Test
+    void elHistorialDeUnaFacturaSoloLlevaLoSuyo() {
+        var una = aTreintaDias();
+        aTreintaDias();
+        cobrar(una, "21");
+        api.crear(e.administrador, e.ruta + "/facturas/" + una + "/rectificar", e.rectificativa("R1", e.rectificativa));
+        String numero = e.ver(una).leer("$.numero");
+        assertThat(api.get(e.administrador, e.ruta + "/auditoria?factura=" + numero).<List<String>>leer("$.elementos[*].accion"))
+                .containsExactly("Rectificativa creada", "Cobro anotado", "Factura emitida");
+    }
+
     private Api.Respuesta inicio() {
         return api.get(e.administrador, e.ruta + "/inicio");
     }

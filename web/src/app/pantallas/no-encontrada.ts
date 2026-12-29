@@ -3,11 +3,9 @@ import { Router, RouterLink } from '@angular/router';
 import { Sesion } from '../comun/sesion';
 
 const ESTILOS = `
-  main { display: grid; align-content: center; justify-items: start; gap: 1rem; min-height: 100dvh; padding: 2rem max(var(--margen), (100% - 46rem) / 2); background: var(--banda); color: #fff; }
-  .marca { font-size: 1.5rem; line-height: 1; letter-spacing: -0.035em; }
-  h1 { max-width: 16ch; font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4rem); line-height: 1; }
-  p:not(.marca) { max-width: 46ch; margin-bottom: 0.75rem; font-size: 1.125rem; }
-  main :focus-visible { outline-color: #fff; }
+  main { display: grid; align-content: center; justify-items: start; gap: var(--e2); min-height: 100dvh; padding: var(--e8) max(var(--e4), (100% - 42rem) / 2); }
+  .marca { margin-bottom: var(--e6); font: 600 var(--letra-20); }
+  p:not(.marca) { max-width: 60ch; margin-bottom: var(--e4); color: var(--texto-2); font: var(--letra-16); }
 `;
 
 @Component({
@@ -15,7 +13,7 @@ const ESTILOS = `
   imports: [RouterLink],
   template: `
     <main>
-      <p class="marca ancha">huella</p>
+      <p class="marca">huella</p>
       <h1>Esta página no existe</h1>
       <p>Puede que la dirección esté mal escrita o que la página haya cambiado de sitio.</p>
       <a class="boton" routerLink="/">Ir al inicio</a>
@@ -29,7 +27,7 @@ export class NoEncontrada {}
   selector: 'h-sin-empresas',
   template: `
     <main>
-      <p class="marca ancha">huella</p>
+      <p class="marca">huella</p>
       <h1>Aún no tienes acceso a ninguna empresa</h1>
       <p>Pide a quien administre la tuya que te lo dé con el correo con el que has entrado.</p>
       <button type="button" class="boton" (click)="salir()">Salir</button>

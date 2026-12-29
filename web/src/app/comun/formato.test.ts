@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aDecimal, crestas, euros, fecha, fechasDe, instante, menos, momento, numero, porcentaje, precio, trimestreDe } from './formato.ts';
+import { aDecimal, crestas, euros, fecha, fechasDe, instante, menos, momento, numero, plazo, porcentaje, precio, sumarDias, trimestreDe } from './formato.ts';
 
 test('los números se enseñan en español sin perder cifras', () => {
   assert.equal(numero('1234567.89'), '1.234.567,89');
@@ -32,7 +32,7 @@ test('fechas y trimestres', () => {
   assert.equal(fecha('2026-12-28'), '28/12/2026');
   assert.equal(fecha(null), '');
   assert.equal(momento('2026-12-28T12:00:05+01:00'), '28/12/2026, 12:00:05');
-  assert.match(instante('2026-12-28T11:00:05Z'), /^28\/12\/26, 12:00:05$/);
+  assert.match(instante('2026-12-28T11:00:05Z'), /^28\/12\/2026, 12:00:05$/);
   assert.deepEqual(trimestreDe(new Date(2026, 11, 28)), { anio: 2026, trimestre: 4 });
   assert.deepEqual(fechasDe({ anio: 2027, trimestre: 1 }), { desde: '2027-01-01', hasta: '2027-03-31' });
   assert.deepEqual(fechasDe({ anio: 2026, trimestre: 2 }), { desde: '2026-04-01', hasta: '2026-06-30' });
@@ -43,4 +43,14 @@ test('cada huella tiene su dibujo, y siempre el mismo', () => {
   const otra = 'F7B94CFD8924EDFF273501B01EE5153E4CE8F259766F88CF6ACB8935802A2B97';
   assert.deepEqual(crestas(una), crestas(una));
   assert.notDeepEqual(crestas(una), crestas(otra));
+});
+
+test('el plazo de un vencimiento se dice en días', () => {
+  assert.equal(plazo('2026-12-29', '2026-12-29'), 'Vence hoy');
+  assert.equal(plazo('2026-12-30', '2026-12-29'), 'Vence en 1 día');
+  assert.equal(plazo('2027-01-28', '2026-12-29'), 'Vence en 30 días');
+  assert.equal(plazo('2026-12-28', '2026-12-29'), '1 día de retraso');
+  assert.equal(plazo('2026-03-01', '2026-04-01'), '31 días de retraso'); // con un cambio de hora por medio
+  assert.equal(plazo(null, '2026-12-29'), 'Sin vencimiento');
+  assert.equal(sumarDias('2028-02-28', 2), '2028-03-01');
 });

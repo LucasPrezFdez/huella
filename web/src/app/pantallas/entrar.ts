@@ -21,8 +21,8 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
   template: `
     <section class="portada" aria-hidden="true">
       <h-dibujo-huella [huella]="dibujo" />
-      <p class="marca ancha">huella</p>
-      <p class="lema ancha">Cada factura deja huella.</p>
+      <p class="marca">huella</p>
+      <p class="lema">Cada factura deja huella.</p>
       <p class="porque">Al emitirla queda un registro enlazado con el anterior. Si alguien cambia uno, se nota.</p>
     </section>
     <main>
@@ -32,7 +32,7 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
         <form novalidate (submit)="$event.preventDefault(); entrar(correo(), clave())">
           <h-campo etiqueta="Correo" tipo="email" autocompletar="username" [obligatorio]="true" [(valor)]="correo" />
           <h-campo etiqueta="Contraseña" tipo="password" autocompletar="current-password" [obligatorio]="true" [(valor)]="clave" />
-          <button class="boton principal" [disabled]="entrando()">{{ entrando() ? 'Entrando…' : 'Entrar' }}</button>
+          <button class="boton principal" [disabled]="entrando()" [attr.aria-busy]="entrando()">{{ entrando() ? 'Entrando…' : 'Entrar' }}</button>
         </form>
         @if (acerca.datos()?.conEjemplos) {
           <section aria-labelledby="demo">
@@ -41,7 +41,7 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
               @for (u of deEjemplo; track u.correo) {
                 <li>
                   <button type="button" [disabled]="entrando()" (click)="entrar(u.correo, claveDeEjemplo)">
-                    <strong>{{ u.rol }}</strong><span class="suave chico">{{ u.puede }}</span>
+                    <strong>{{ u.rol }}</strong><span class="suave">{{ u.puede }}</span>
                   </button>
                 </li>
               }
@@ -54,28 +54,25 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
   `,
   styles: `
     :host { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; }
-    .portada { position: relative; overflow: hidden; display: grid; align-content: end; gap: 0.5rem; min-height: 10.5rem; padding: 1.25rem var(--margen); background: var(--banda); color: #fff; }
-    .portada h-dibujo-huella { position: absolute; right: -2.5rem; top: -4.5rem; width: 15rem; color: #7f90ec; rotate: 14deg; }
-    .portada p { position: relative; }
-    .marca { align-self: start; font-size: 1.5rem; line-height: 1; letter-spacing: -0.035em; }
-    .lema { font-size: 1.75rem; line-height: 1; max-width: 7.5em; letter-spacing: -0.03em; }
-    .porque { display: none; }
-    main { display: grid; place-items: center; padding: 2rem var(--margen); }
-    .caja { display: grid; gap: 1.75rem; width: min(100%, 25rem); }
-    form { display: grid; gap: 1rem; }
-    form .boton { margin-top: 0.25rem; }
-    ul { margin-top: 0.75rem; border-top: 2px solid var(--tinta); }
-    li button { display: grid; width: 100%; padding: 0.7rem 0.5rem; text-align: left; border: 0; border-bottom: 1px solid var(--raya); background: none; cursor: pointer; }
-    li button:hover { background: var(--hundido); }
-    li button:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
-    li strong { color: var(--calco); font-weight: 650; }
+    .portada { position: relative; overflow: hidden; display: grid; align-content: end; gap: var(--e2); padding: var(--e4); border-bottom: 1px solid var(--linea); background: var(--fondo); }
+    .portada h-dibujo-huella { display: none; }
+    .marca { font: 600 var(--letra-20); }
+    .lema { font: 600 var(--letra-24); }
+    .lema, .porque { display: none; }
+    main { display: grid; align-content: center; justify-items: center; padding: var(--e8) var(--e4); }
+    .caja { display: grid; gap: var(--e6); width: min(100%, 24rem); }
+    form { display: grid; gap: var(--e4); }
+    ul { margin-top: var(--e2); border-top: 1px solid var(--texto); }
+    li button { display: grid; width: 100%; min-height: 3.5rem; padding: var(--e2); align-content: center; text-align: left; border: 0; border-bottom: 1px solid var(--linea); background: none; cursor: pointer; }
+    li button:hover { background: var(--seleccion); }
+    li strong { color: var(--accion); font-weight: 500; }
     @media (min-width: 60rem) {
-      :host { grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
-      .portada { gap: 1rem; padding: 2.5rem clamp(2.5rem, 5vw, 5rem) 3.5rem; grid-template-rows: 1fr auto auto; }
-      .portada h-dibujo-huella { right: -16%; top: -24%; width: min(84%, 50rem); }
-      .marca { font-size: 2rem; }
-      .lema { font-size: clamp(3.25rem, 6vw, 6rem); line-height: 0.94; letter-spacing: -0.045em; }
-      .porque { display: block; max-width: 36ch; font-size: 1.125rem; }
+      :host { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+      .portada { grid-template-rows: auto 1fr auto auto; padding: var(--e10); border: 0; border-right: 1px solid var(--linea); }
+      .portada h-dibujo-huella { display: block; place-self: center; width: min(40%, 16rem); color: var(--texto); }
+      .marca { order: -1; }
+      .lema, .porque { display: block; }
+      .porque { max-width: 44ch; color: var(--texto-2); font: var(--letra-16); }
     }
   `,
 })

@@ -3,7 +3,7 @@ import { Api } from '../comun/api';
 import { instante, numero } from '../comun/formato';
 import { Espera, leer } from '../comun/leer';
 import { Paginador } from '../comun/paginador';
-import { Evento, Pagina } from '../comun/tipos';
+import { Evento, NOMBRE_FACTURA, Pagina, TipoFactura } from '../comun/tipos';
 
 @Component({
   selector: 'h-auditoria',
@@ -23,7 +23,7 @@ import { Evento, Pagina } from '../comun/tipos';
             <thead><tr><th class="solo-ancho">Cuándo</th><th class="solo-ancho">Quién</th><th>Qué</th><th>Detalle</th></tr></thead>
             <tbody>
               @for (e of p.elementos; track e.id) {
-                <tr><td class="num solo-ancho">{{ instante(e.cuando) }}</td><td class="solo-ancho">{{ e.usuario }}</td><td class="accion">{{ e.accion }}<span class="solo-movil suave chico">{{ instante(e.cuando) }}, {{ e.usuario }}</span></td><td class="detalle">{{ conComa(e.detalle) }}</td></tr>
+                <tr><td class="num solo-ancho">{{ instante(e.cuando) }}</td><td class="solo-ancho">{{ e.usuario }}</td><td class="accion">{{ e.accion }}<span class="solo-movil suave">{{ instante(e.cuando) }}, {{ e.usuario }}</span></td><td class="detalle">{{ conComa(e.detalle) }}</td></tr>
               }
             </tbody>
           </table>
@@ -34,7 +34,7 @@ import { Evento, Pagina } from '../comun/tipos';
       }
     }
   `,
-  styles: `.detalle { overflow-wrap: anywhere; min-width: 8rem; font-variant-numeric: tabular-nums; } .accion { font-weight: 600; } .accion span { font-weight: 400; } td { padding-block: 0.5rem; }`,
+  styles: ` .detalle { overflow-wrap: anywhere; min-width: 8rem; } .accion { font-weight: 500; } .accion span { font-weight: 400; } td { padding-block: var(--e2); } `,
 })
 export class Auditoria {
   private readonly api = inject(Api);
@@ -42,5 +42,5 @@ export class Auditoria {
   protected readonly lista = leer<Pagina<Evento>>(() => this.api.ruta(`/auditoria?page=${this.pagina()}&size=50`));
   protected readonly instante = instante;
   /** El servidor anota los importes con punto: `F-1: 21.00 €` → `F-1: 21,00 €` */
-  protected readonly conComa = (detalle: string) => detalle.replace(/(?<![\d.])-?\d+\.\d{2}(?= €)/g, numero);
+  protected readonly conComa = (detalle: string) => NOMBRE_FACTURA[detalle as TipoFactura] ?? detalle.replace(/(?<![\d.])-?\d+\.\d{2}(?= €)/g, numero);
 }

@@ -41,8 +41,10 @@ export class Sesion {
     return id;
   }
 
+  /** Al salir a propósito no se deja nada escrito en el navegador: puede ser de otra persona. */
   async salir(): Promise<void> {
     await firstValueFrom(this.http.post('/api/sesion/cerrar', null));
+    Object.keys(localStorage).filter((clave) => clave.startsWith('huella borrador ')).forEach((clave) => localStorage.removeItem(clave));
     this.datos.set(null);
   }
 }

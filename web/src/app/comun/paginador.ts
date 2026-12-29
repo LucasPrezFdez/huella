@@ -11,7 +11,7 @@ import { Component, input, model } from '@angular/core';
       </nav>
     }
   `,
-  styles: `nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; }`,
+  styles: `nav { display: flex; align-items: center; justify-content: space-between; gap: var(--e4); margin-top: var(--e4); }`,
 })
 export class Paginador {
   readonly pagina = model.required<number>();

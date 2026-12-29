@@ -82,7 +82,7 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
                       <td class="solo-ancho">{{ u.nombre }}</td>
                       <td class="solo-ancho">{{ u.correo }}</td>
                       <td><span class="solo-movil">{{ u.nombre }}</span><h-campo [compacto]="true" etiqueta="Rol de {{ u.nombre }}" [opciones]="roles" [valor]="u.rol" (valorChange)="cambiarRol(u, $event)" /></td>
-                      <td class="derecha"><button type="button" class="boton discreto" (click)="elegido.set(u); retirada.abrir()">Quitar<span class="solo-lector"> a {{ u.nombre }}</span></button></td>
+                      <td class="importe"><button type="button" class="boton discreto" (click)="elegido.set(u); retirada.abrir()">Quitar<span class="solo-lector"> a {{ u.nombre }}</span></button></td>
                     </tr>
                   }
                 </tbody>
@@ -119,15 +119,14 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
     </h-dialogo>
   `,
   styles: `
-    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
-    form.filtros { margin: 1.5rem 0 0; align-items: start; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--e4); }
+    form.filtros { margin: var(--e6) 0 0; }
     form.filtros h-campo { flex: 0 1 17rem; }
-    form.filtros .boton { margin-top: 1.6rem; }
-    .nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
+    form.filtros .boton { margin-top: calc(1.25rem + var(--e1)); }
+    .nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); margin-top: var(--e6); }
     td { vertical-align: middle; }
     td h-campo { min-width: 10.5rem; }
-    h-dialogo .botones { margin-top: 1.25rem; }
-    @media (max-width: 40rem) { form.filtros .boton { margin-top: 0; } form.filtros h-campo { flex: 1 1 100%; } }
+    @media (max-width: 48rem) { form.filtros .boton { margin-top: 0; } form.filtros h-campo { flex: 1 1 100%; } }
   `,
 })
 export class Ajustes {

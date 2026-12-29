@@ -5,132 +5,81 @@ import { Avisos } from '../comun/avisos';
 import { Campo } from '../comun/campo';
 import { Dialogo } from '../comun/dialogo';
 import { DibujoHuella } from '../comun/dibujo-huella';
-import { euros, fecha, menos, momento, numero, porcentaje, precio } from '../comun/formato';
+import { euros, instante, momento, numero } from '../comun/formato';
 import { formulario } from '../comun/formulario';
 import { Espera, leer } from '../comun/leer';
 import { Sesion } from '../comun/sesion';
-import { Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registro, Serie, TipoFactura } from '../comun/tipos';
+import { Evento, Factura, FacturaResumen, NOMBRE_ESTADO, NOMBRE_FACTURA, Pagina, Registro, Serie, TipoFactura } from '../comun/tipos';
 import { CobrosFactura } from './cobros-de-factura';
+import { HojaFactura } from './hoja-factura';
 
 @Component({
   selector: 'h-factura',
-  imports: [RouterLink, Campo, CobrosFactura, Dialogo, DibujoHuella, Espera],
+  imports: [RouterLink, Campo, CobrosFactura, Dialogo, DibujoHuella, Espera, HojaFactura],
   template: `
+    <p class="volver"><a routerLink="..">‹ Facturas</a></p>
     <h-espera [de]="factura" />
     @if (factura.datos(); as f) {
-      <p class="volver"><a routerLink="..">Todas las facturas</a></p>
       <div class="cabecera">
         <div>
-          <h1>{{ f.numero ?? 'Factura sin número' }} <span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span></h1>
-          @if (f.estado === 'BORRADOR') { <p>Es un borrador: puedes cambiarlo o descartarlo. El número lo recibe al emitirla.</p> }
-          @if (f.estado === 'EMITIDA' && f.serie.startsWith('PRU')) { <p>Es de una serie de pruebas. Anúlala cuando termines: mientras no lo hagas, cuenta como las demás.</p> }
-          @if (f.estado === 'ANULADA') { <p>Se expidió por error y ya no tiene efecto. Conserva su número y sus registros.</p> }
+          <h1>{{ f.numero ?? 'Factura sin número' }} @if (f.estado !== 'EMITIDA') { <span class="etiqueta {{ f.estado }}">{{ nombreEstado[f.estado] }}</span> }</h1>
+          <p>{{ f.cliente?.nombre ?? 'Sin cliente' }} · {{ euros(f.totales.total) }}</p>
         </div>
         <div class="botones">
           @if (f.estado === 'BORRADOR' && sesion.escribe()) {
-            <button type="button" class="boton peligro" (click)="descarte.abrir()">Descartar</button>
+            <button type="button" class="boton principal al-pulgar" (click)="emision.abrir()">Emitir factura</button>
             <a class="boton" routerLink="editar">Cambiar</a>
-            <button type="button" class="boton principal" (click)="emision.abrir()">Emitir</button>
           }
+          @if (f.numero) { <a class="boton" [href]="api.ruta('/facturas/' + f.id + '/pdf')" download>Descargar PDF</a> }
+          @if (sesion.escribe() && !f.rectifica) { <a class="boton" routerLink="../nueva" [queryParams]="{ copia: f.id }">Duplicar</a> }
           @if (f.estado === 'EMITIDA' && sesion.escribe() && !f.rectificativa) {
-            <button type="button" class="boton peligro" (click)="anulacion.abrir()">Anular</button>
             @if (!f.rectifica && !f.serie.startsWith('PRU')) { <button type="button" class="boton" (click)="abrirRectificacion(f)">Rectificar</button> }
+            <button type="button" class="boton discreto peligro" (click)="anulacion.abrir()">Anular</button>
           }
-          @if (f.numero) { <a class="boton principal" [href]="api.ruta('/facturas/' + f.id + '/pdf')" download>Descargar PDF</a> }
+          @if (f.estado === 'BORRADOR' && sesion.escribe()) { <button type="button" class="boton discreto peligro" (click)="descarte.abrir()">Descartar</button> }
         </div>
       </div>
 
-      <div class="columnas">
-        <article class="hoja {{ f.estado }}" aria-label="La factura">
-          <header>
-            <div>
-              <h2>{{ nombreFactura[f.tipo] }}</h2>
-              <p class="suave">Serie {{ f.serie }} · {{ f.tipo }}</p>
-            </div>
-            <dl class="datos">
-              <dt>Expedida</dt><dd class="num">{{ f.fechaExpedicion ? fecha(f.fechaExpedicion) : 'Al emitirla' }}</dd>
-              @if (f.fechaOperacion) { <dt>Operación</dt><dd class="num">{{ fecha(f.fechaOperacion) }}</dd> }
-              @if (f.vencimiento) { <dt>Vence</dt><dd class="num">{{ fecha(f.vencimiento) }}</dd> }
-              @else if (f.diasPago !== null) { <dt>Vence</dt><dd>{{ f.diasPago === 0 ? 'El mismo día' : 'A los ' + f.diasPago + ' días' }}</dd> }
-            </dl>
-          </header>
-          <div class="partes">
-            <div>
-              <h3>De</h3>
-              @if (f.emisor; as e) { <p><strong>{{ e.nombre }}</strong><br />NIF {{ e.nif }}<br />{{ e.direccion }}</p> }
-              @else if (sesion.empresa(); as e) { <p><strong>{{ e.razonSocial }}</strong><br />NIF {{ e.nif }}</p> }
-            </div>
-            <div>
-              <h3>Para</h3>
-              @if (f.cliente; as c) { <p><strong>{{ c.nombre }}</strong><br />NIF {{ c.nif }}<br />{{ c.direccion }}</p> }
-              @else if (f.tipo === 'F2' || f.tipo === 'R5') { <p class="suave">Las simplificadas van sin cliente.</p> }
-              @else { <p class="nota">Falta elegir el cliente.</p> }
-            </div>
-          </div>
-          @if (f.rectifica; as r) {
-            <p class="nexo">Corrige la factura <a [routerLink]="['..', r.id]">{{ r.numero }}</a> por diferencias. Motivo: {{ f.motivo }}.</p>
-          }
-          @if (f.rectificativa; as r) {
-            <p class="nexo">La corrige <a [routerLink]="['..', r.id]">{{ r.numero ?? 'un borrador de rectificativa' }}</a>.</p>
-          }
-          <div class="tabla" tabindex="0" role="region" aria-label="Líneas">
-            <table>
-              <thead>
-                <tr><th>Descripción</th><th class="derecha solo-ancho">Cantidad</th><th class="derecha solo-ancho">Precio</th><th class="derecha solo-ancho">Dto.</th><th class="derecha solo-ancho">IVA</th><th class="derecha">Importe</th></tr>
-              </thead>
-              <tbody>
-                @for (l of f.lineas; track $index) {
-                  <tr>
-                    <td class="descripcion">
-                      {{ l.descripcion }}
-                      <span class="solo-movil suave chico">{{ numero(l.cantidad) }} × {{ precio(l.precio) }}{{ l.descuento === '0' ? '' : ' − ' + porcentaje(l.descuento) }}, IVA {{ porcentaje(l.tipoIva) }}</span>
-                    </td>
-                    <td class="derecha num solo-ancho">{{ numero(l.cantidad) }}</td>
-                    <td class="derecha num solo-ancho">{{ precio(l.precio) }}</td>
-                    <td class="derecha num solo-ancho">{{ porcentaje(l.descuento) }}</td>
-                    <td class="derecha num solo-ancho">{{ porcentaje(l.tipoIva) }}</td>
-                    <td class="derecha num">{{ euros(l.importe) }}</td>
-                  </tr>
-                } @empty {
-                  <tr><td colspan="6" class="suave">Sin líneas todavía.</td></tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          @if (f.estado === 'ANULADA') { <p class="sello ancha" aria-hidden="true">Anulada</p> }
-          <dl class="totales num">
-            @for (d of f.totales.desgloses; track d.tipoIva) {
-              <dt>Base al {{ porcentaje(d.tipoIva) }}</dt><dd>{{ euros(d.base) }}</dd>
-              <dt>IVA {{ porcentaje(d.tipoIva) }}</dt><dd>{{ euros(d.cuota) }}</dd>
-            }
-            <dt class="total">Total</dt><dd class="total">{{ euros(f.totales.total) }}</dd>
-            @if (f.retencion !== '0') {
-              <dt>Retención IRPF {{ porcentaje(f.retencion) }}</dt><dd>{{ menos(f.totales.retencion) }}</dd>
-              <dt class="total">A pagar</dt><dd class="total">{{ euros(f.totales.aPagar) }}</dd>
-            }
-          </dl>
-        </article>
+      @if (f.estado === 'BORRADOR') { <p class="nota gris">Es un borrador: puedes cambiarlo o descartarlo. El número lo recibe al emitirla.</p> }
+      @if (f.estado === 'ANULADA') { <p class="nota gris">Se expidió por error y ya no tiene efecto. Conserva su número y sus registros.</p> }
+      @if (f.estado === 'EMITIDA' && f.serie.startsWith('PRU')) { <p class="nota">Es de una serie de pruebas. Anúlala cuando termines: mientras no lo hagas, cuenta como las demás.</p> }
+      @if (f.rectifica; as r) {
+        <p class="nota gris"><span>Corrige la factura <a [routerLink]="['..', r.id]">{{ r.numero }}</a> por diferencias. Motivo: {{ f.motivo }}. No se cobra aparte: ajusta lo pendiente de ella.</span></p>
+      }
+      @if (f.rectificativa; as r) {
+        <p class="nota gris"><span>La corrige <a [routerLink]="['..', r.id]">{{ r.numero ?? 'un borrador de rectificativa' }}</a>.</span></p>
+      }
+      @if (f.estado === 'EMITIDA' && !f.rectifica && !f.serie.startsWith('PRU')) {
+        <h-cobros-de-factura [facturaId]="f.id" [numero]="f.numero!" (cambiado)="historial.repetir()" />
+      }
 
+      <div class="columnas" [class.sola]="!f.numero">
+        <article aria-label="La factura"><h-hoja-factura [factura]="f" /></article>
         @if (f.numero) {
-          <aside aria-label="Cobro y registros">
-            @if (f.estado === 'EMITIDA' && !f.rectifica && !f.serie.startsWith('PRU')) { <h-cobros-de-factura [facturaId]="f.id" /> }
-            @if (f.estado === 'EMITIDA' && f.rectifica; as r) { <p class="copia SALDADA picado">No se cobra aparte: ajusta lo pendiente de <a [routerLink]="['..', r.id]">{{ r.numero }}</a>.</p> }
-            <section class="copia picado ALTA">
-              <h2 id="sus-registros">Su huella</h2>
+          <aside>
+            <section aria-labelledby="historial">
+              <h2 id="historial">Historial</h2>
+              <h-espera [de]="historial" />
+              <ol>
+                @for (e of historial.datos()?.elementos; track e.id) {
+                  <li><p>{{ e.accion }}{{ detalle(e.detalle, f.numero) }}</p><p class="chico suave">{{ instante(e.cuando) }}<br />{{ e.usuario }}</p></li>
+                }
+              </ol>
+            </section>
+            <section aria-labelledby="sus-registros">
+              <h2 id="sus-registros">Registro de facturación</h2>
               @for (r of registros.datos()?.elementos; track r.id) {
                 <div class="registro">
                   <h-dibujo-huella [huella]="r.huella" />
                   <div>
-                    <p><strong>Registro {{ r.posicion }}</strong> <span class="etiqueta {{ r.tipo }}">{{ r.tipo === 'ALTA' ? 'Alta' : 'Anulación' }}</span></p>
-                    <p class="suave chico num">{{ momento(r.generado) }}</p>
+                    <p>{{ r.tipo === 'ALTA' ? 'Alta' : 'Anulación' }}, número {{ r.posicion }} de la cadena</p>
+                    <p class="chico suave">{{ momento(r.generado) }}</p>
+                    <a class="chico" [href]="api.ruta('/registros/' + r.id + '/xml')" download>Descargar su XML</a>
                   </div>
-                  <p class="codigo">{{ r.huella }}</p>
-                  <p class="chico"><a [href]="api.ruta('/registros/' + r.id + '/xml')" download>Descargar su XML</a></p>
+                  <p class="codigo suave">{{ r.huella }}</p>
                 </div>
-              } @empty {
-                <p class="suave">Cargando…</p>
               }
-              <p class="chico qr">El QR del PDF lleva a la página de cotejo de la AEAT, que no encontrará esta factura: huella no envía registros.</p>
+              <p class="chico suave">El QR del PDF lleva a la página de cotejo de la AEAT, que no encontrará esta factura: huella no envía registros.</p>
             </section>
           </aside>
         }
@@ -145,7 +94,7 @@ import { CobrosFactura } from './cobros-de-factura';
         <p class="explica">Recibirá su número y la fecha de hoy, y dejará un registro en la cadena. Después no se puede cambiar ni borrar: solo rectificar o anular.</p>
         @for (e of motivos(); track e) { <p class="nota mal" role="alert">{{ e }}</p> }
         <div class="botones">
-          <button type="button" class="boton principal" [disabled]="form.enviando()" (click)="emitir(f)">Emitir factura</button>
+          <button type="button" class="boton principal" [disabled]="form.enviando()" (click)="emitir(f)">Confirmar y emitir</button>
           <button type="button" class="boton" (click)="emision.cerrar()">Volver</button>
         </div>
       </h-dialogo>
@@ -188,45 +137,21 @@ import { CobrosFactura } from './cobros-de-factura';
     }
   `,
   styles: `
-    .volver { margin-bottom: 0.75rem; }
+    h1 { overflow-wrap: anywhere; }
     h1 .etiqueta { vertical-align: middle; }
-    .columnas { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
-
-    /* La hoja, y su talón al otro lado de la línea de puntos */
-    .hoja { position: relative; padding: clamp(1.125rem, 3vw, 2.5rem); border: 1px solid var(--borde); min-width: 0; }
-    .hoja.BORRADOR, .hoja.DESCARTADA { border-style: dashed; }
-    .hoja > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--tinta); }
-    .hoja h2 { font-size: 1.625rem; font-stretch: 116%; font-weight: 700; letter-spacing: -0.02em; }
-    .partes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 2rem; overflow-wrap: anywhere; }
-    h3 { font-size: 0.875rem; font-weight: 600; font-stretch: 88%; color: var(--suave); margin-bottom: 0.2rem; }
-    .nexo { margin-bottom: 1.25rem; }
-    .hoja th:first-child, .hoja td:first-child { padding-left: 0; }
-    .hoja th:last-child, .hoja td:last-child { padding-right: 0; }
-    .descripcion { min-width: 9rem; overflow-wrap: anywhere; }
-    .totales { display: grid; grid-template-columns: max-content max-content; justify-content: end; gap: 0.35rem 1.75rem; margin-top: 1.5rem; text-align: right; }
-    .totales dt { color: var(--suave); }
-    .totales .total { font-size: 1.5rem; line-height: 1.3; font-weight: 700; font-stretch: 108%; color: var(--tinta); }
-    .sello { position: absolute; margin: 2.25rem 0 0 2rem; padding: 0.1em 0.35em; border: 5px solid; color: var(--error); font-size: clamp(1.5rem, 4vw, 2.75rem); line-height: 1.15; rotate: -8deg; pointer-events: none; }
-
-    aside { display: grid; }
-    aside h2 { margin-bottom: 0.875rem; }
-    .registro h-dibujo-huella { width: 11.5rem; margin-bottom: 1.25rem; }
-    .registro:has(+ .registro) h-dibujo-huella, .registro + .registro h-dibujo-huella { width: 7rem; }
-    .registro + .registro { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); }
-    /* Las 64 cifras, en cuatro renglones de 16 */
-    .registro .codigo { width: 16ch; margin: 0.75rem 0; font-size: 1.25rem; line-height: 1.3; }
-    .qr { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
-    .explica { margin: 0.9rem 0 1.25rem; }
-    h-dialogo .nota { margin-bottom: 1rem; }
-    @media (max-width: 40rem) { .sello { position: static; width: fit-content; margin: 2rem auto; } }
-    @media (max-width: 71.99rem) { aside { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); } .columnas:has(aside) .hoja { border-bottom: 0; } }
-    @media (min-width: 72rem) {
-      .columnas:has(aside) { grid-template-columns: minmax(0, 1fr) 19rem; }
-      .columnas:has(aside) .hoja { border-right: 0; }
-      aside { position: relative; display: flex; flex-direction: column; }
-      aside > section { flex: 1; }
-      aside::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 -4px; width: 8px; background: var(--puntos) 0 0 / 8px 10px repeat-y; }
-    }
+    .nota { margin-bottom: var(--e6); }
+    .nota.gris { background: var(--fondo); color: var(--texto); }
+    .columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e10); }
+    .sola { max-width: 60rem; }
+    aside { display: grid; align-content: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--e8); }
+    aside h2 { margin-bottom: var(--e2); }
+    li { padding: var(--e2) 0; border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
+    .registro { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--e2) var(--e3); margin-bottom: var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linea); }
+    .registro h-dibujo-huella { width: 2.5rem; }
+    .registro .codigo { grid-column: 1 / -1; }
+    .explica { margin-top: var(--e3); }
+    h-dialogo .nota { margin: var(--e4) 0 0; }
+    @media (min-width: 64rem) { .columnas:not(.sola) { grid-template-columns: minmax(0, 1fr) 17rem; } aside { grid-template-columns: minmax(0, 1fr); } }
   `,
 })
 export class VerFactura {
@@ -242,17 +167,22 @@ export class VerFactura {
   protected readonly registros = leer<Pagina<Registro>>(() =>
     this.factura.datos()?.numero ? this.api.ruta(`/registros?facturaId=${this.factura.datos()?.id}`) : undefined,
   );
+  protected readonly historial = leer<Pagina<Evento>>(() => {
+    const numero = this.factura.datos()?.numero;
+    return numero ? this.api.ruta(`/auditoria?${new URLSearchParams({ factura: numero, size: '50' })}`) : undefined;
+  });
   private readonly series = leer<Serie[]>(() => this.api.ruta('/series'));
 
   protected readonly nombreEstado = NOMBRE_ESTADO;
   protected readonly nombreFactura = NOMBRE_FACTURA;
   protected readonly euros = euros;
-  protected readonly fecha = fecha;
   protected readonly momento = momento;
-  protected readonly menos = menos;
-  protected readonly numero = numero;
-  protected readonly precio = precio;
-  protected readonly porcentaje = porcentaje;
+  protected readonly instante = instante;
+  /** `F-1: 21.00 €` → `, 21,00 €`. El número de esta factura ya se sabe. */
+  protected readonly detalle = (detalle: string, suyo: string | null) => {
+    const resto = detalle.replace(suyo ?? '', '').replace(/^: /, '').replace(/ de $/, '').replace(/-?\d+\.\d{2}(?= €)/, numero);
+    return resto ? `, ${resto}` : '';
+  };
 
   protected readonly causas = [
     { valor: 'R1', texto: 'Devolución, descuento o importe mal calculado' },
@@ -277,6 +207,7 @@ export class VerFactura {
       this.emision()?.cerrar();
       this.avisos.bien(`Emitida con el número ${emitida.numero}`);
       this.factura.repetir();
+      this.historial.repetir();
     });
   }
 
@@ -294,6 +225,7 @@ export class VerFactura {
       this.anulacion()?.cerrar();
       this.avisos.bien(`${f.numero} está anulada`);
       this.factura.repetir();
+      this.historial.repetir();
       this.registros.repetir();
     });
   }

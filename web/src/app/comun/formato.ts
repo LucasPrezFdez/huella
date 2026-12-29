@@ -31,6 +31,20 @@ export function hoy(dia = new Date()): string {
   return `${dia.getFullYear()}-${dos(dia.getMonth() + 1)}-${dos(dia.getDate())}`;
 }
 
+const diaDe = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+
+/** `2026-12-28` y 30 → `2027-01-27` */
+export const sumarDias = (iso: string, dias: number): string => new Date(diaDe(iso) + dias * 86_400_000).toISOString().slice(0, 10);
+
+/** Cuánto falta para un vencimiento, o cuánto hace que pasó. */
+export function plazo(vence: string | null, desde = hoy()): string {
+  if (!vence) return 'Sin vencimiento';
+  const dias = Math.round((diaDe(vence) - diaDe(desde)) / 86_400_000);
+  if (dias === 0) return 'Vence hoy';
+  const cuantos = Math.abs(dias) === 1 ? '1 día' : `${Math.abs(dias)} días`;
+  return dias > 0 ? `Vence en ${cuantos}` : `${cuantos} de retraso`;
+}
+
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** `2026-12` → `diciembre` */
@@ -42,7 +56,7 @@ export const mesCorto = (mes: string): string => mesLargo(mes).slice(0, 3);
 /** `2026-12-28T12:00:00+01:00` → `28/12/2026, 12:00:00`, con la hora tal como está escrita. */
 export const momento = (iso: string): string => `${fecha(iso)}, ${iso.slice(11, 19)}`;
 
-const enEspana = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Europe/Madrid' });
+const enEspana = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Europe/Madrid' });
 
 /** Un instante en UTC → la hora peninsular. */
 export const instante = (iso: string): string => enEspana.format(new Date(iso));

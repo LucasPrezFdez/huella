@@ -24,7 +24,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -49,6 +52,20 @@ class FacturasApi {
 
     enum FiltroDeCobro {
         PENDIENTE, VENCIDA, COBRADA
+    }
+
+    /** Con el mismo valor, primero la más reciente. */
+    enum Orden {
+        RECIENTES(Sort.unsorted()),
+        VENCIMIENTO(JpaSort.unsafe("s.vencimiento")),
+        IMPORTE(Sort.by(Sort.Direction.DESC, "total")),
+        CLIENTE(Sort.by("clienteNombre"));
+
+        private final Sort sort;
+
+        Orden(Sort primero) {
+            this.sort = primero.and(Sort.by(Sort.Direction.DESC, "creada")).and(Sort.by("id"));
+        }
     }
 
     record NuevaLinea(
@@ -147,6 +164,11 @@ class FacturasApi {
             LocalDate fechaExpedicion, LocalDate fechaOperacion, Integer diasPago, LocalDate vencimiento, UUID clienteId, Parte cliente, Parte emisor, String retencion,
             String motivo, Referencia rectifica, Referencia rectificativa, List<LineaVista> lineas, TotalesVista totales) { }
 
+    /** {@code total}: lo emitido. {@code vencido} forma parte de {@code pendiente}. */
+    record SumasVista(long facturas, Importe total, Importe pendiente, Importe vencido) { }
+
+    record SaldoDeCliente(UUID clienteId, Importe pendiente, Importe vencido) { }
+
     private final Facturas facturas;
     private final Borradores borradores;
     private final Emision emision;
@@ -164,11 +186,32 @@ class FacturasApi {
     @GetMapping
     @Transactional(readOnly = true)
     public Pagina<FacturaResumen> listar(@PathVariable UUID empresaId, @RequestParam(required = false) Factura.Estado estado,
-            @RequestParam(defaultValue = "") String texto, @RequestParam(required = false) FiltroDeCobro cobro, Pageable pagina) {
+            @RequestParam(defaultValue = "") String texto, @RequestParam(required = false) FiltroDeCobro cobro,
+            @RequestParam(required = false) UUID clienteId, @RequestParam(required = false) LocalDate desde, @RequestParam(required = false) LocalDate hasta,
+            @RequestParam(defaultValue = "RECIENTES") Orden orden, Pageable pagina) {
         var hoy = LocalDate.now(reloj);
-        var encontradas = facturas.buscar(estado, texto, cobro == null ? "" : cobro.name(), hoy, Pagina.sinOrden(pagina));
+        var encontradas = facturas.buscar(estado, texto, cobro == null ? "" : cobro.name(), clienteId, desde, hasta, hoy,
+                PageRequest.of(pagina.getPageNumber(), pagina.getPageSize(), orden.sort));
         var suyos = saldos.findAllById(encontradas.map(Factura::getId).toList()).stream().collect(Collectors.toMap(Saldo::getFacturaId, s -> s));
         return Pagina.de(encontradas, f -> FacturaResumen.de(f, suyos.get(f.getId()), hoy));
+    }
+
+    /** Las sumas de todo lo que cumple los filtros, no solo de una página. */
+    @GetMapping("/sumas")
+    @Transactional(readOnly = true)
+    public SumasVista sumar(@PathVariable UUID empresaId, @RequestParam(required = false) Factura.Estado estado,
+            @RequestParam(defaultValue = "") String texto, @RequestParam(required = false) FiltroDeCobro cobro,
+            @RequestParam(required = false) UUID clienteId, @RequestParam(required = false) LocalDate desde, @RequestParam(required = false) LocalDate hasta) {
+        var s = facturas.sumar(estado, texto, cobro == null ? "" : cobro.name(), clienteId, desde, hasta, LocalDate.now(reloj));
+        return new SumasVista(s.facturas(), new Importe(s.total()), new Importe(s.pendiente()), new Importe(s.vencido()));
+    }
+
+    /** Solo los clientes con algo pendiente. */
+    @GetMapping("/saldos-por-cliente")
+    @Transactional(readOnly = true)
+    public List<SaldoDeCliente> saldosPorCliente(@PathVariable UUID empresaId) {
+        return facturas.saldosPorCliente(LocalDate.now(reloj)).stream()
+                .map(s -> new SaldoDeCliente(s.clienteId(), new Importe(s.pendiente()), new Importe(s.vencido()))).toList();
     }
 
     @GetMapping("/{facturaId}")
