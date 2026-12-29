@@ -17,7 +17,7 @@ import { Inicio, NOMBRE_COBRO } from '../comun/tipos';
     <h-espera [de]="inicio" />
     @if (inicio.datos(); as d) {
       @if (d.sinFacturas && sesion.escribe()) {
-        <section class="papel seccion pasos" aria-labelledby="pasos">
+        <section class="pasos" aria-labelledby="pasos">
           <h2 id="pasos">Tu primera factura, en tres pasos</h2>
           <ol>
             <li><a routerLink="../clientes">Añade un cliente</a><p class="suave">Con su NIF y su domicilio, que salen en la factura.</p></li>
@@ -26,31 +26,11 @@ import { Inicio, NOMBRE_COBRO } from '../comun/tipos';
           </ol>
         </section>
       } @else {
-        <div class="cifras">
-          <div class="papel cifra">
-            <h2>Facturado en {{ mesLargo(actual()!.mes) }}</h2>
-            <p class="valor num">{{ euros(actual()!.base) }}</p>
-            <p class="suave chico">Sin IVA. En {{ actual()!.mes.slice(0, 4) }}: <span class="num">{{ euros(d.esteAnio) }}</span></p>
-          </div>
-          <a class="papel cifra" routerLink="../facturas" [queryParams]="{ cobro: 'PENDIENTE' }">
-            <h2>Por cobrar</h2>
-            <p class="valor num">{{ euros(d.porCobrar.importe) }}</p>
-            <p class="suave chico">{{ cuantas(d.porCobrar.facturas) }}</p>
-          </a>
-          <a class="papel cifra" [class.mal]="d.vencido.facturas" routerLink="../facturas" [queryParams]="{ cobro: 'VENCIDA' }">
-            <h2>Vencido</h2>
-            <p class="valor num">{{ euros(d.vencido.importe) }}</p>
-            <p class="suave chico">{{ d.vencido.facturas ? cuantas(d.vencido.facturas) : 'Nadie se retrasa' }}</p>
-          </a>
-          <a class="papel cifra" routerLink="../facturas" [queryParams]="{ estado: 'BORRADOR' }">
-            <h2>Sin emitir</h2>
-            <p class="valor num">{{ d.borradores }}</p>
-            <p class="suave chico">{{ d.borradores === 1 ? 'Borrador por terminar' : 'Borradores por terminar' }}</p>
-          </a>
-        </div>
-        <div class="dos">
-          <section class="papel seccion" aria-labelledby="por-meses">
-            <h2 id="por-meses">Facturado cada mes, sin IVA</h2>
+        <div class="resumen">
+          <section class="facturado" aria-labelledby="facturado">
+            <h2 id="facturado">Facturado en {{ mesLargo(actual()!.mes) }}</h2>
+            <p class="grande ancha num">{{ euros(actual()!.base) }}</p>
+            <p class="suave">Sin IVA. En todo {{ actual()!.mes.slice(0, 4) }}: <strong class="num">{{ euros(d.esteAnio) }}</strong></p>
             <div class="grafico" aria-hidden="true">
               @for (b of barras(); track b.mes) {
                 <div class="mes" [class.ultimo]="$last">
@@ -61,22 +41,39 @@ import { Inicio, NOMBRE_COBRO } from '../comun/tipos';
               }
             </div>
             <details>
-              <summary>Ver las cifras</summary>
+              <summary>Ver las cifras de cada mes</summary>
               <table>
-                <thead><tr><th>Mes</th><th class="derecha">Facturado</th></tr></thead>
+                <thead><tr><th>Mes</th><th class="derecha">Facturado sin IVA</th></tr></thead>
                 <tbody>@for (m of d.meses; track m.mes) { <tr><td>{{ mesLargo(m.mes) }} de {{ m.mes.slice(0, 4) }}</td><td class="derecha num">{{ euros(m.base) }}</td></tr> }</tbody>
               </table>
             </details>
           </section>
-          <section class="papel seccion" aria-labelledby="urgentes">
+          <div class="copias">
+          <a class="copia picado" [class.PENDIENTE]="d.porCobrar.facturas" routerLink="../facturas" [queryParams]="{ cobro: 'PENDIENTE' }">
+            <h2>Por cobrar</h2>
+            <p class="valor ancha num">{{ euros(d.porCobrar.importe) }}</p>
+            <p>{{ cuantas(d.porCobrar.facturas) }}</p>
+          </a>
+          <a class="copia picado" [class.VENCIDA]="d.vencido.facturas" routerLink="../facturas" [queryParams]="{ cobro: 'VENCIDA' }">
+            <h2>Vencido</h2>
+            <p class="valor ancha num">{{ euros(d.vencido.importe) }}</p>
+            <p>{{ d.vencido.facturas ? cuantas(d.vencido.facturas) : 'Nadie se retrasa' }}</p>
+          </a>
+          <a class="copia picado" routerLink="../facturas" [queryParams]="{ estado: 'BORRADOR' }">
+            <h2>Sin emitir</h2>
+            <p class="valor ancha num">{{ d.borradores }}</p>
+            <p>{{ d.borradores === 1 ? 'Borrador por terminar' : 'Borradores por terminar' }}</p>
+          </a>
+          </div>
+        </div>
+          <section class="urgentes" aria-labelledby="urgentes">
             <h2 id="urgentes">Lo próximo que te tienen que pagar</h2>
             <ul>
               @for (u of d.urgentes; track u.facturaId) {
                 <li>
-                  <div>
-                    <a class="num" [routerLink]="['../facturas', u.facturaId]">{{ u.numero }}</a> <span class="etiqueta {{ u.estado }}">{{ nombreCobro[u.estado] }}</span>
-                    <p class="suave chico">{{ u.cliente ?? 'Sin cliente' }}@if (u.vencimiento) { · {{ plazo(u.vencimiento, u.estado) }} }</p>
-                  </div>
+                  <a class="num" [routerLink]="['../facturas', u.facturaId]">{{ u.numero }}</a>
+                  <span class="cliente">{{ u.cliente ?? 'Sin cliente' }}</span>
+                  <span class="cuando"><span class="etiqueta {{ u.estado }}">{{ nombreCobro[u.estado] }}</span>@if (u.vencimiento) { <span class="suave">{{ plazo(u.vencimiento, u.estado) }}</span> }</span>
                   <strong class="num">{{ euros(u.pendiente) }}</strong>
                 </li>
               } @empty {
@@ -84,47 +81,66 @@ import { Inicio, NOMBRE_COBRO } from '../comun/tipos';
               }
             </ul>
           </section>
-        </div>
       }
     }
   `,
   styles: `
-    .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
-    .cifra { display: grid; gap: 0.15rem; padding: 1rem 1.25rem; color: inherit; text-decoration: none; transition: border-color 0.12s; }
-    a.cifra:hover { color: inherit; border-color: var(--marca); }
-    .cifra h2 { font-size: 0.875rem; font-weight: 550; color: var(--suave); }
-    .valor { font-size: 1.625rem; line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; }
-    .mal { border-color: var(--sello); }
-    .mal .valor { color: var(--sello); }
-    .dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
-    .grafico { display: flex; gap: 2px; margin-top: 2.5rem; }
-    .mes { position: relative; flex: 1; min-width: 0; text-align: center; }
-    .hueco { display: flex; align-items: end; justify-content: center; height: 10rem; border-bottom: 1px solid var(--borde); }
+    .resumen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+    .facturado { display: flex; flex-direction: column; min-width: 0; }
+    .grande { font-size: clamp(2.5rem, 1.6rem + 4vw, 4rem); line-height: 1.05; letter-spacing: -0.035em; margin: 0.35rem 0 0.5rem; }
+    .grafico { display: flex; flex: 1; gap: 2px; margin-top: 2.5rem; }
+    .mes { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; text-align: center; }
+    .hueco { display: flex; flex: 1; align-items: end; justify-content: center; min-height: 9rem; border-bottom: 2px solid var(--tinta); }
     .mes:hover .hueco { background: var(--hundido); }
-    .barra { width: min(100%, 1.5rem); border-radius: 4px 4px 0 0; background: var(--marca); }
-    .pie { display: block; padding-top: 0.35rem; color: var(--suave); }
-    .ultimo .pie { color: var(--tinta); font-weight: 650; }
-    .bocadillo { position: absolute; z-index: 1; left: 50%; top: -2.25rem; translate: -50%; padding: 0.25rem 0.6rem; border-radius: 6px; background: var(--tinta); color: var(--papel); font-size: 0.8125rem; opacity: 0; pointer-events: none; }
+    .barra { width: min(72%, 3rem); background: var(--calco); }
+    .pie { padding-top: 0.4rem; color: var(--suave); }
+    .ultimo .pie { color: var(--tinta); font-weight: 700; }
+    .bocadillo { position: absolute; z-index: 1; left: 50%; top: -2.25rem; translate: -50%; padding: 0.25rem 0.6rem; border-radius: var(--radio); background: var(--tinta); color: var(--fondo); font-size: 0.8125rem; opacity: 0; pointer-events: none; }
     .mes:nth-child(-n + 3) .bocadillo { left: 0; translate: none; }
     .mes:nth-last-child(-n + 3) .bocadillo { left: auto; right: 0; translate: none; }
     .mes:hover .bocadillo { opacity: 1; }
-    details { margin-top: 1rem; }
-    summary { width: fit-content; color: var(--marca); font-weight: 550; cursor: pointer; }
+    details { margin-top: 0.75rem; }
+    summary { width: fit-content; padding: 0.35rem 0; color: var(--calco); font-weight: 600; cursor: pointer; }
     details td, details th { padding: 0.35rem 0.25rem; }
-    li { display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--raya); }
-    li:first-child { border-top: 0; padding-top: 0; }
-    li:last-child { padding-bottom: 0; }
-    li a { font-weight: 550; }
-    .pasos ol { counter-reset: paso; }
-    .pasos li { display: block; counter-increment: paso; padding-left: 3rem; position: relative; }
-    .pasos li::before { content: counter(paso); position: absolute; left: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: var(--marca-suave); color: var(--marca-fuerte); font-weight: 700; }
+
+    /* Tres copias del mismo talonario. Sin nada pendiente, el papel no lleva color. */
+    .copias { display: grid; }
+    .copias .copia { display: grid; align-content: center; gap: 0.1rem; color: inherit; text-decoration: none; background-color: var(--copia, var(--hundido)); }
+    .copias .copia:hover .valor { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+    .copias h2 { font-size: 1rem; font-weight: 600; font-stretch: 100%; }
+    .valor { font-size: 2rem; line-height: 1.15; }
+
+    .urgentes { margin-top: 2.75rem; }
+    .urgentes h2 { padding-bottom: 0.6rem; border-bottom: 2px solid var(--tinta); }
+    .urgentes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1.25rem; padding: 0.7rem 0; border-bottom: 1px solid var(--raya); }
+    .urgentes li:not(.suave):hover { background: var(--hundido); }
+    .urgentes a { font-weight: 600; text-decoration-color: transparent; }
+    .urgentes a:hover { text-decoration-color: currentColor; }
+    .urgentes strong { grid-area: 1 / 2; }
+    .cliente, .cuando { grid-column: 1 / -1; overflow-wrap: anywhere; }
+    .cuando { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; }
+
+    .pasos h2 { font-size: 1.5rem; font-stretch: 116%; margin-bottom: 1.5rem; }
+    .pasos ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
+    .pasos li { padding-top: 1rem; border-top: 2px solid var(--tinta); }
+    .pasos a { font-size: 1.125rem; font-weight: 650; }
+
     @media (max-width: 40rem) {
-      .cifras { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-      .cifra { padding: 0.75rem; align-content: start; }
-      .valor { font-size: 1.25rem; }
+      .copias { grid-template-columns: 1fr 1fr; }
+      .copias .copia { padding: 0.9rem 0.875rem; }
+      .copias .copia:first-child { grid-column: 1 / -1; }
+      .copias .copia:not(:first-child) .valor { font-size: 1.375rem; }
+      .copias p:last-child { font-size: 0.875rem; }
+      .mes:nth-child(odd) .pie { visibility: hidden; }
     }
-    @media (max-width: 40rem) { .mes:nth-child(odd) .pie { visibility: hidden; } }
-    @media (min-width: 75rem) { .dos { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+    @media (min-width: 64rem) {
+      .urgentes li { grid-template-columns: 9rem minmax(0, 1fr) minmax(0, 19rem) 8rem; padding-inline: 0.75rem; }
+      .urgentes strong { grid-area: auto; text-align: right; }
+      .cliente, .cuando { grid-column: auto; }
+      .urgentes li.suave { display: block; }
+    }
+    @media (min-width: 40.01rem) and (max-width: 59.99rem) { .copias { grid-template-columns: repeat(3, 1fr); } .copias .valor { font-size: 1.625rem; } }
+    @media (min-width: 60rem) { .resumen { grid-template-columns: minmax(0, 1.75fr) minmax(18rem, 1fr); gap: 3.5rem; } .copias { grid-template-rows: repeat(3, 1fr); } }
   `,
 })
 export class PantallaInicio {

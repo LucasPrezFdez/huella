@@ -41,8 +41,8 @@ export class Avisos {
   `,
   styles: `
     div { position: fixed; z-index: 10; right: 1rem; bottom: 1rem; display: grid; gap: 0.5rem; width: min(26rem, calc(100vw - 2rem)); }
-    p { display: flex; justify-content: space-between; gap: 1rem; box-shadow: var(--sombra); font-weight: 550; }
-    button { border: 0; background: none; cursor: pointer; padding: 0 0.25rem; }
+    p { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid var(--tinta); box-shadow: var(--sombra); font-weight: 600; }
+    button { min-width: 2rem; min-height: 2rem; border: 0; background: none; cursor: pointer; }
   `,
 })
 export class ListaDeAvisos {

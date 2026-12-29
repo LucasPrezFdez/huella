@@ -20,9 +20,10 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
   imports: [Campo, DibujoHuella, RouterLink],
   template: `
     <section class="portada" aria-hidden="true">
-      <h-dibujo-huella [huella]="dibujo" [lado]="26" />
-      <p class="lema">Cada factura deja huella.</p>
-      <p>Al emitirla queda un registro enlazado con el anterior. Si alguien cambia uno, se nota.</p>
+      <h-dibujo-huella [huella]="dibujo" />
+      <p class="marca ancha">huella</p>
+      <p class="lema ancha">Cada factura deja huella.</p>
+      <p class="porque">Al emitirla queda un registro enlazado con el anterior. Si alguien cambia uno, se nota.</p>
     </section>
     <main>
       <div class="caja">
@@ -52,21 +53,29 @@ const CLAVE_DE_EJEMPLO = 'prueba-huella';
     </main>
   `,
   styles: `
-    :host { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100dvh; }
-    .portada { display: none; }
-    main { display: grid; place-items: center; padding: 2rem 1rem; }
-    .caja { display: grid; gap: 1.5rem; width: min(100%, 25rem); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; }
+    .portada { position: relative; overflow: hidden; display: grid; align-content: end; gap: 0.5rem; min-height: 10.5rem; padding: 1.25rem var(--margen); background: var(--banda); color: #fff; }
+    .portada h-dibujo-huella { position: absolute; right: -2.5rem; top: -4.5rem; width: 15rem; color: #7f90ec; rotate: 14deg; }
+    .portada p { position: relative; }
+    .marca { align-self: start; font-size: 1.5rem; line-height: 1; letter-spacing: -0.035em; }
+    .lema { font-size: 1.75rem; line-height: 1; max-width: 7.5em; letter-spacing: -0.03em; }
+    .porque { display: none; }
+    main { display: grid; place-items: center; padding: 2rem var(--margen); }
+    .caja { display: grid; gap: 1.75rem; width: min(100%, 25rem); }
     form { display: grid; gap: 1rem; }
-    form .boton { min-height: 2.75rem; margin-top: 0.25rem; }
-    ul { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
-    li button { display: grid; width: 100%; padding: 0.65rem 0.9rem; text-align: left; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--papel); cursor: pointer; }
-    li button:hover { border-color: var(--marca); background: var(--marca-suave); }
+    form .boton { margin-top: 0.25rem; }
+    ul { margin-top: 0.75rem; border-top: 2px solid var(--tinta); }
+    li button { display: grid; width: 100%; padding: 0.7rem 0.5rem; text-align: left; border: 0; border-bottom: 1px solid var(--raya); background: none; cursor: pointer; }
+    li button:hover { background: var(--hundido); }
+    li button:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+    li strong { color: var(--calco); font-weight: 650; }
     @media (min-width: 60rem) {
-      :host { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-      .portada { display: grid; align-content: center; gap: 0.75rem; padding: 3rem clamp(2rem, 6vw, 6rem); background: var(--lateral); color: var(--lateral-tinta); overflow: hidden; }
-      .portada h-dibujo-huella { color: #6fcdbc; margin: 0 0 1.5rem -2rem; }
-      .portada p { max-width: 34ch; font-size: 1.125rem; }
-      .portada .lema { max-width: none; font-size: clamp(2rem, 3.2vw, 3rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.02em; color: #fff; }
+      :host { grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); }
+      .portada { gap: 1rem; padding: 2.5rem clamp(2.5rem, 5vw, 5rem) 3.5rem; grid-template-rows: 1fr auto auto; }
+      .portada h-dibujo-huella { right: -16%; top: -24%; width: min(84%, 50rem); }
+      .marca { font-size: 2rem; }
+      .lema { font-size: clamp(3.25rem, 6vw, 6rem); line-height: 0.94; letter-spacing: -0.045em; }
+      .porque { display: block; max-width: 36ch; font-size: 1.125rem; }
     }
   `,
 })

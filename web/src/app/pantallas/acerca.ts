@@ -7,6 +7,7 @@ import { Acerca } from '../comun/tipos';
   selector: 'h-acerca',
   imports: [Espera, RouterLink],
   template: `
+    <header><a class="ancha" routerLink="/">huella</a></header>
     <main class="pila">
       <a routerLink="/">Volver a la aplicación</a>
       <h1>Acerca de huella</h1>
@@ -20,7 +21,7 @@ import { Acerca } from '../comun/tipos';
       </p>
       <h-espera [de]="acerca" />
       @if (acerca.datos(); as a) {
-        <section class="papel seccion" aria-labelledby="sistema">
+        <section class="sistema" aria-labelledby="sistema">
           <h2 id="sistema">Lo que huella dice de sí misma en cada registro</h2>
           <dl class="datos">
             <dt>Sistema</dt><dd>{{ a.sistema }} ({{ a.idSistema }})</dd>
@@ -35,11 +36,17 @@ import { Acerca } from '../comun/tipos';
           <p>En la demo, las empresas, los nombres y los NIF son los de los ejemplos de la AEAT. No escribas datos reales de nadie.</p>
         }
       }
-      <p><a href="https://github.com/LucasPrezFdez/huella">Código en GitHub</a> · <a href="/api-docs">Documentación de la API</a></p>
+      <p><a href="https://github.com/LucasPrezFdez/huella">Código en GitHub</a> · <a href="/api-docs">Documentación de la API</a> · <a href="/archivo-OFL.txt">Licencia de la tipografía Archivo</a></p>
     </main>
   `,
   styles: `
+    header { padding: 1rem max(1rem, (100% - 46rem) / 2); background: var(--banda); }
+    header a { color: #fff; font-size: 1.5rem; line-height: 1.5; letter-spacing: -0.035em; text-decoration: none; }
+    header a:hover { color: #fff; }
+    header :focus-visible { outline-color: #fff; }
     main { width: min(100% - 2rem, 46rem); margin: 2.5rem auto; }
+    .sistema { padding-top: 1rem; border-top: 2px solid var(--tinta); }
+    .sistema h2 { margin-bottom: 1rem; }
     dl + p { margin-top: 1rem; }
   `,
 })

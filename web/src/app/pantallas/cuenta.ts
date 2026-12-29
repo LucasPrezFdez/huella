@@ -17,9 +17,9 @@ import { NOMBRE_ROL } from '../comun/tipos';
         <p>{{ sesion.datos()?.nombre }} · {{ sesion.datos()?.correo }}</p>
       </div>
     </div>
-    <div class="pila">
-      <section class="papel seccion" aria-labelledby="mis-empresas">
-        <h2 id="mis-empresas">Mis empresas</h2>
+      <section class="apartado" aria-labelledby="mis-empresas">
+        <div><h2 id="mis-empresas">Mis empresas</h2></div>
+        <div>
         <ul>
           @for (e of sesion.datos()?.empresas; track e.id) {
             <li>
@@ -30,10 +30,11 @@ import { NOMBRE_ROL } from '../comun/tipos';
           }
         </ul>
         @if (puedeCrear()) { <button type="button" class="boton" (click)="ventana.abrir()">Nueva empresa</button> }
+        </div>
       </section>
 
-      <section class="papel seccion" aria-labelledby="contrasena">
-        <h2 id="contrasena">Cambiar la contraseña</h2>
+      <section class="apartado" aria-labelledby="contrasena">
+        <div><h2 id="contrasena">Cambiar la contraseña</h2></div>
         <form class="estrecho" novalidate (submit)="$event.preventDefault(); cambiarClave()">
           <input class="solo-lector" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly [value]="sesion.datos()?.correo ?? ''" />
           <h-campo etiqueta="Contraseña de ahora" tipo="password" autocompletar="current-password" [(valor)]="actual" [error]="clave.errores()['actual']" />
@@ -42,7 +43,6 @@ import { NOMBRE_ROL } from '../comun/tipos';
           <button class="boton principal" [disabled]="clave.enviando()">Cambiar contraseña</button>
         </form>
       </section>
-    </div>
 
     <h-dialogo #ventana titulo="Nueva empresa" [fallo]="empresa.fallo()" (cerrado)="empresa.marcar({})">
       <form class="pila" novalidate (submit)="$event.preventDefault(); crearEmpresa()">
@@ -63,9 +63,9 @@ import { NOMBRE_ROL } from '../comun/tipos';
     </h-dialogo>
   `,
   styles: `
-    ul { margin-bottom: 1rem; }
-    li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0; border-top: 1px solid var(--raya); }
-    li:first-child { border-top: 0; padding-top: 0; }
+    ul { margin-bottom: 1.25rem; }
+    li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--raya); }
+    li:first-child { padding-top: 0; }
     .estrecho { position: relative; display: grid; gap: 1rem; max-width: 24rem; justify-items: start; }
     .estrecho h-campo { width: 100%; }
   `,

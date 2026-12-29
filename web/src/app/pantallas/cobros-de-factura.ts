@@ -14,7 +14,7 @@ import { Cobro, CobrosDeFactura, NOMBRE_COBRO, NOMBRE_MEDIO } from '../comun/tip
   selector: 'h-cobros-de-factura',
   imports: [Campo, Dialogo, Espera],
   template: `
-    <section class="papel seccion" aria-labelledby="cobros">
+    <section class="copia picado {{ cobros.datos()?.estado }}" aria-labelledby="cobros">
       <h2 id="cobros">Cobro</h2>
       <h-espera [de]="cobros" />
       @if (cobros.datos(); as c) {
@@ -64,13 +64,18 @@ import { Cobro, CobrosDeFactura, NOMBRE_COBRO, NOMBRE_MEDIO } from '../comun/tip
     </h-dialogo>
   `,
   styles: `
+    :host { display: flex; flex-direction: column; }
+    section { display: grid; flex: 1; }
+    section { align-content: start; }
+    h2 { margin-bottom: 0.875rem; }
     dl { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; margin: 0.75rem 0 1rem; }
-    dt { flex: 1 0 45%; color: var(--suave); }
-    dd { flex: 1 0 45%; text-align: right; }
-    .pendiente { font-size: 1.25rem; font-weight: 700; }
+    dt { flex: 1 0 40%; }
+    dd { flex: 1 0 40%; text-align: right; }
+    .pendiente { font-size: 1.5rem; line-height: 1.3; font-weight: 700; font-stretch: 108%; }
     ul + .boton { margin-top: 0.75rem; }
     dl:last-child { margin-bottom: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--raya); }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0; border-top: 1px solid var(--borde); }
+    section .suave { color: inherit; }
     section > .boton { width: 100%; }
     h-dialogo .botones { margin-top: 1rem; }
   `,

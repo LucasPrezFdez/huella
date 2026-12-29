@@ -31,7 +31,14 @@ import { Libro } from '../comun/tipos';
     @if (!errorHasta()) { <h-espera [de]="libro" /> }
     @if (libro.datos(); as l) {
       @if (l.filas.length) {
-        <div class="papel tabla" tabindex="0" role="region" aria-label="Libro de facturas">
+        <dl class="sumas num">
+          <div><dt>Base</dt><dd>{{ euros(l.base) }}</dd></div>
+          <div><dt>Cuota de IVA</dt><dd>{{ euros(l.cuota) }}</dd></div>
+          <div><dt>Total facturado</dt><dd>{{ euros(l.total) }}</dd></div>
+          <div><dt>Retenciones</dt><dd>{{ euros(l.retencion) }}</dd></div>
+        </dl>
+        @if (conPruebas()) { <p class="nota">Hay facturas de una serie de pruebas y están sumando. Anúlalas para que dejen de contar.</p> }
+        <div class="tabla" tabindex="0" role="region" aria-label="Libro de facturas">
           <table>
             <thead><tr><th class="solo-ancho">Fecha</th><th>Número</th><th class="solo-ancho">Cliente</th><th class="derecha">Base</th><th class="derecha solo-ancho">IVA</th><th class="derecha">Cuota</th></tr></thead>
             <tbody>
@@ -39,7 +46,7 @@ import { Libro } from '../comun/tipos';
                 <tr [class.anulada]="f.anulada">
                   <td class="num solo-ancho">{{ fecha(f.fecha) }}</td>
                   <td class="num"><a [routerLink]="['../facturas', f.facturaId]">{{ f.numero }}</a> @if (f.anulada) { <span class="etiqueta ANULADA">Anulada</span> }<span class="solo-movil suave chico">{{ fecha(f.fecha) }}, IVA {{ porcentaje(f.tipoIva) }}</span></td>
-                  <td class="solo-ancho">{{ f.cliente }} <span class="suave chico">{{ f.nif }}</span></td>
+                  <td class="solo-ancho">{{ f.cliente || 'Sin cliente' }} <span class="suave chico">{{ f.nif }}</span></td>
                   <td class="derecha num importe">{{ euros(f.base) }}</td>
                   <td class="derecha num solo-ancho">{{ porcentaje(f.tipoIva) }}</td>
                   <td class="derecha num importe">{{ euros(f.cuota) }}</td>
@@ -48,25 +55,18 @@ import { Libro } from '../comun/tipos';
             </tbody>
           </table>
         </div>
-        @if (conPruebas()) { <p class="nota">Hay facturas de una serie de pruebas y están sumando. Anúlalas para que dejen de contar.</p> }
-        <dl class="papel sumas num">
-          <div><dt>Base</dt><dd>{{ euros(l.base) }}</dd></div>
-          <div><dt>Cuota de IVA</dt><dd>{{ euros(l.cuota) }}</dd></div>
-          <div><dt>Total facturado</dt><dd>{{ euros(l.total) }}</dd></div>
-          <div><dt>Retenciones</dt><dd>{{ euros(l.retencion) }}</dd></div>
-        </dl>
       } @else {
-        <div class="papel vacio"><h2>No hay facturas en esas fechas</h2><p>Elige otro trimestre u otras fechas.</p></div>
+        <div class="vacio"><h2>No hay facturas en esas fechas</h2><p>Elige otro trimestre u otras fechas.</p></div>
       }
     }
   `,
   styles: `
-    .nota { margin-top: 1rem; }
+    .nota { margin-bottom: 1.5rem; }
     .anulada .importe { text-decoration: line-through; color: var(--suave); }
-    .sumas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin-top: 1rem; padding: 1.25rem; }
+    .sumas { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem 2rem; margin: 1.75rem 0 2rem; }
+    dt { color: var(--suave); }
+    dd { font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem); line-height: 1.2; font-weight: 700; font-stretch: 112%; letter-spacing: -0.02em; }
     @media (max-width: 40rem) { td .etiqueta { display: block; width: fit-content; margin-left: 0; } .sumas { grid-template-columns: 1fr 1fr; } }
-    dt { color: var(--suave); font-size: 0.875rem; }
-    dd { font-size: 1.375rem; font-weight: 650; }
   `,
 })
 export class PantallaLibro {

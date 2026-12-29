@@ -33,7 +33,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
         </div>
       </div>
       <form class="pila" novalidate [inert]="form.enviando()" (submit)="$event.preventDefault(); guardar()">
-        <section class="papel seccion pila" aria-label="Datos de la factura">
+        <section class="pila" aria-label="Datos de la factura">
           @if (!rectificada()) {
             <fieldset class="opciones">
               <legend class="solo-lector">Tipo de factura</legend>
@@ -41,7 +41,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
               <label><input type="radio" name="tipo" [checked]="tipo() === 'F2'" (change)="cambiarTipo('F2')" />Simplificada, sin cliente</label>
             </fieldset>
           }
-          <div class="rejilla">
+          <div class="casillas">
             @if (llevaCliente()) {
               <div class="cliente">
                 <h-campo etiqueta="Cliente" lista="lista-clientes" ayuda="Escribe parte del nombre o del NIF y elígelo."
@@ -64,7 +64,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
           }
         </section>
 
-        <section class="papel seccion" aria-labelledby="titulo-lineas">
+        <section aria-labelledby="titulo-lineas">
           <h2 id="titulo-lineas">Líneas</h2>
           <div class="fila titulos" aria-hidden="true">
             <span>Descripción</span><span class="d">Cantidad</span><span class="d">Precio sin IVA</span><span class="d">Dto. %</span><span>IVA</span><span class="d">Importe</span><span></span>
@@ -89,7 +89,7 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
           <button type="button" class="boton" #botonLinea (click)="anadir()">Añadir línea</button>
         </section>
 
-        <section class="papel seccion pie" aria-label="Totales">
+        <section class="pie" aria-label="Totales">
           <div class="botones">
             <button class="boton principal" [disabled]="form.enviando()">Guardar y revisar</button>
             <a class="boton" [routerLink]="salida()">Volver sin guardar</a>
@@ -111,32 +111,39 @@ const enLista = (c: { nombre: string; nif: string }) => `${c.nombre} · ${c.nif}
   `,
   styles: `
     .opciones { width: fit-content; }
+    form.pila { gap: 2.25rem; }
+    .casillas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
     .cliente { display: grid; gap: 0.25rem; align-content: start; justify-items: start; }
     .cliente h-campo { width: 100%; }
+    .cliente .boton { margin-left: -0.6rem; }
     .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    li.fila { padding: 1rem 0; border-top: 1px solid var(--raya); }
+    li.fila { padding: 1rem 0; border-bottom: 1px solid var(--raya); }
     .larga { grid-column: 1 / -1; }
     .titulos, .equis { display: none; }
-    .importe { align-self: center; }
+    .importe { align-self: center; font-weight: 600; }
     .quitar { justify-self: end; }
+    #titulo-lineas { padding-bottom: 0.6rem; border-bottom: 2px solid var(--tinta); }
     ol { margin-bottom: 1rem; }
     .nota { margin-bottom: 1rem; }
-    .pie { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: end; gap: 1rem; position: sticky; bottom: 0; box-shadow: var(--sombra); }
-    dl { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
-    dt { font-size: 0.8125rem; color: var(--suave); }
-    .total { font-size: 1.375rem; line-height: 1.25; font-weight: 700; }
+    .pie { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; z-index: 2; bottom: 0; padding: 1rem 0; border-top: 2px solid var(--tinta); background: var(--fondo); }
+    dl { display: flex; flex-wrap: wrap; align-items: end; gap: 0.25rem 2rem; }
+    dt { font-size: 0.875rem; font-weight: 600; font-stretch: 88%; color: var(--suave); }
+    .total { font-size: 2rem; line-height: 1.1; font-weight: 700; font-stretch: 116%; letter-spacing: -0.02em; }
+    .total dt { letter-spacing: 0; line-height: 1.4; }
     @media (max-width: 40rem) { .pie { position: static; } }
     @media (min-width: 64rem) {
-      .fila { grid-template-columns: minmax(12rem, 1fr) 6rem 7.5rem 5rem 6.5rem 7rem 2.75rem; }
-      li.fila { padding: 0.4rem 0; border: 0; }
+      .casillas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cliente { grid-column: span 2; }
+      .fila { grid-template-columns: minmax(12rem, 1fr) 6.5rem 8.5rem 5.5rem 6.5rem 8rem 2.75rem; }
+      li.fila { padding: 0.5rem 0; }
       .larga { grid-column: auto; }
-      .titulos { display: grid; font-size: 0.8125rem; font-weight: 550; color: var(--suave); }
+      .titulos { display: grid; padding: 0.6rem 0 0.1rem; font-size: 0.875rem; font-weight: 600; font-stretch: 88%; color: var(--suave); }
       .d, .importe { text-align: right; }
-      .importe { align-self: start; padding-top: 0.5rem; }
+      .importe { align-self: start; padding-top: 0.6rem; }
       .movil { display: none; }
       .equis { display: inline; }
-      ol { margin-bottom: 0.75rem; }
     }
+    @media (min-width: 72rem) { .casillas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   `,
 })
 export class EditorFactura {

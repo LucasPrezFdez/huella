@@ -25,15 +25,16 @@ let siguiente = 0;
   `,
   styles: `
     :host { position: relative; display: grid; gap: 0.3rem; align-content: start; min-width: 0; }
-    label { font-size: 0.875rem; font-weight: 550; }
-    input, select { width: 100%; min-height: 2.5rem; padding: 0.4rem 0.7rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--papel); }
+    label { font-size: 0.875rem; font-weight: 600; }
+    input, select { width: 100%; min-height: 2.75rem; padding: 0.4rem 0.7rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); transition: border-color 0.12s; }
     input:hover:enabled, select:hover:enabled { border-color: var(--tinta); }
+    input:focus-visible, select:focus-visible { border-color: var(--calco); outline-offset: 0; }
     input:disabled, select:disabled { background: var(--hundido); color: var(--suave); border-color: var(--raya); opacity: 1; }
-    [aria-invalid] { border-color: var(--sello); border-width: 2px; }
+    [aria-invalid] { border-color: var(--error); border-width: 2px; }
     @media (min-width: 64rem) { :host(.en-fila) label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
     .derecha { text-align: right; font-variant-numeric: tabular-nums; }
-    small { font-size: 0.8125rem; color: var(--suave); }
-    .error { color: var(--sello); font-weight: 550; }
+    small { font-size: 0.8125rem; line-height: 1.4; color: var(--suave); }
+    .error { color: var(--error); font-weight: 600; }
   `,
 })
 export class Campo {

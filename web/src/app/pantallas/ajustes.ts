@@ -20,30 +20,34 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
         @if (!sesion.administra()) { <p>Solo un administrador de la empresa puede cambiarlos.</p> }
       </div>
     </div>
-    <div class="pila">
-      <section class="papel seccion" aria-labelledby="datos-fiscales">
-        <h2 id="datos-fiscales">Datos fiscales</h2>
+      <section class="apartado" aria-labelledby="datos-fiscales">
+        <div><h2 id="datos-fiscales">Datos fiscales</h2>@if (sesion.administra()) { <p>Un cambio solo afecta a las facturas que emitas a partir de ahora.</p> }</div>
+        <div>
         <h-espera [de]="empresa" />
         @if (empresa.datos(); as e) {
           <form class="pila" novalidate (submit)="$event.preventDefault(); guardarEmpresa()">
-            <div class="rejilla">
-              <h-campo etiqueta="NIF" ayuda="No se puede cambiar." [bloqueado]="true" [valor]="e.nif" />
+            <dl class="datos">
+              <dt>NIF</dt><dd class="num">{{ e.nif }}</dd>
+              <dt>Número de instalación</dt><dd class="codigo">{{ e.numeroInstalacion }}</dd>
+            </dl>
+            <p class="suave chico">Estos dos no se pueden cambiar. Van en cada registro de esta empresa.</p>
+            <div class="campos">
               <h-campo etiqueta="Razón social" [bloqueado]="!sesion.administra()" [maximo]="120" [(valor)]="razonSocial" [error]="datos.errores()['razonSocial']" />
               <h-campo etiqueta="Domicilio" [bloqueado]="!sesion.administra()" [maximo]="200" [(valor)]="domicilio" [error]="datos.errores()['domicilio']" />
               <h-campo etiqueta="Código postal" [bloqueado]="!sesion.administra()" [maximo]="5" [(valor)]="codigoPostal" [error]="datos.errores()['codigoPostal']" />
               <h-campo etiqueta="Municipio" [bloqueado]="!sesion.administra()" [maximo]="80" [(valor)]="municipio" [error]="datos.errores()['municipio']" />
-              <h-campo etiqueta="Número de instalación" ayuda="Va en cada registro de esta empresa." [bloqueado]="true" [valor]="e.numeroInstalacion" />
             </div>
             @if (sesion.administra()) {
-              <p class="suave">Un cambio solo afecta a las facturas que emitas a partir de ahora.</p>
               <div class="botones"><button class="boton principal" [disabled]="datos.enviando()">Guardar datos</button></div>
             }
           </form>
         }
+        </div>
       </section>
 
-      <section class="papel seccion" aria-labelledby="series">
-        <h2 id="series">Series</h2>
+      <section class="apartado" aria-labelledby="series">
+        <div><h2 id="series">Series</h2><p>Cada una lleva su propia numeración, sin huecos.</p></div>
+        <div>
         <h-espera [de]="series" />
         @if (series.datos(); as lista) {
           <div class="tabla" tabindex="0" role="region" aria-label="Lista de series">
@@ -60,11 +64,13 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
             <button class="boton" [disabled]="serie.enviando()">Crear serie</button>
           </form>
         }
+        </div>
       </section>
 
       @if (sesion.administra()) {
-        <section class="papel seccion" aria-labelledby="accesos">
-          <h2 id="accesos">Quién tiene acceso</h2>
+        <section class="apartado" aria-labelledby="accesos">
+          <div><h2 id="accesos">Quién tiene acceso</h2><p>El rol decide qué puede hacer cada persona en esta empresa.</p></div>
+          <div>
           <h-espera [de]="usuarios" />
           @if (usuarios.datos(); as lista) {
             <div class="tabla" tabindex="0" role="region" aria-label="Lista de accesos">
@@ -89,9 +95,9 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
             <button class="boton" [disabled]="acceso.enviando()">Dar acceso</button>
           </form>
           <p class="nuevo">¿Aún no tiene usuario? <button type="button" class="boton" (click)="alta.abrir()">Crear usuario</button></p>
+          </div>
         </section>
       }
-    </div>
     <h-dialogo #alta [fallo]="nuevo.fallo()" (cerrado)="nuevo.marcar({})" titulo="Crear usuario">
       <form class="pila" novalidate (submit)="$event.preventDefault(); crearUsuario()">
         <h-campo etiqueta="Nombre" [maximo]="120" [(valor)]="nombreNuevo" [error]="nuevo.errores()['nombre']" />
@@ -113,14 +119,15 @@ const opciones = (nombres: Record<string, string>) => Object.entries(nombres).ma
     </h-dialogo>
   `,
   styles: `
-    form.filtros { margin: 1.25rem 0 0; align-items: start; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+    form.filtros { margin: 1.5rem 0 0; align-items: start; }
     form.filtros h-campo { flex: 0 1 17rem; }
     form.filtros .boton { margin-top: 1.6rem; }
-    .nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+    .nuevo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1.5rem; }
     td { vertical-align: middle; }
     td h-campo { min-width: 10.5rem; }
-    .seccion .tabla { margin-inline: -1rem; }
     h-dialogo .botones { margin-top: 1.25rem; }
+    @media (max-width: 40rem) { form.filtros .boton { margin-top: 0; } form.filtros h-campo { flex: 1 1 100%; } }
   `,
 })
 export class Ajustes {

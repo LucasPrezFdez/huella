@@ -39,7 +39,7 @@ const texto = (valor?: string) => valor ?? '';
     <h-espera [de]="lista" />
     @if (lista.datos(); as p) {
       @if (p.elementos.length) {
-        <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de facturas">
+        <div class="tabla" tabindex="0" role="region" aria-label="Lista de facturas">
           <table>
             <thead><tr><th>Número</th><th class="solo-ancho">Cliente</th><th class="solo-ancho">Fecha</th><th class="solo-ancho">Vence</th><th class="solo-ancho">Tipo</th><th class="solo-ancho">Estado</th><th class="derecha">Total</th></tr></thead>
             <tbody>
@@ -57,7 +57,7 @@ const texto = (valor?: string) => valor ?? '';
                   <td class="num solo-ancho">{{ fecha(f.vencimiento) }}</td>
                   <td class="solo-ancho">{{ nombreFactura[f.tipo] }}</td>
                   <td class="solo-ancho"><span class="etiqueta {{ f.cobro ?? f.estado }}">{{ f.cobro ? nombreCobro[f.cobro] : nombreEstado[f.estado] }}</span></td>
-                  <td class="derecha num">{{ euros(f.total) }}</td>
+                  <td class="derecha num total">{{ euros(f.total) }}</td>
                 </tr>
               }
             </tbody>
@@ -65,13 +65,13 @@ const texto = (valor?: string) => valor ?? '';
         </div>
         <h-paginador [pagina]="p.pagina" [paginas]="p.paginas" (paginaChange)="filtrar({ pagina: $event || null })" />
       } @else if (elegido() || buscado()) {
-        <div class="papel vacio">
+        <div class="vacio">
           <h2>No hay facturas así</h2>
           <p>Prueba con otro estado o con otro texto.</p>
           <button type="button" class="boton" (click)="filtrar({ estado: null, cobro: null, texto: null })">Ver todas</button>
         </div>
       } @else {
-        <div class="papel vacio">
+        <div class="vacio">
           <h2>Todavía no hay facturas</h2>
           <p>Cuando crees la primera, aparecerá aquí como borrador hasta que la emitas.</p>
           @if (sesion.escribe()) { <a class="boton principal" routerLink="nueva">Nueva factura</a> }
@@ -79,7 +79,13 @@ const texto = (valor?: string) => valor ?? '';
       }
     }
   `,
-  styles: `.filtros { justify-content: space-between; align-items: end; } .buscar { flex: 0 1 19rem; }`,
+  styles: `
+    .filtros { justify-content: space-between; align-items: end; }
+    .buscar { flex: 0 1 19rem; }
+    .total { font-weight: 600; }
+    .solo-movil .etiqueta { margin-top: 0.3rem; }
+    @media (max-width: 40rem) { .buscar { flex: 1 1 100%; } }
+  `,
 })
 export class Facturas {
   protected readonly sesion = inject(Sesion);

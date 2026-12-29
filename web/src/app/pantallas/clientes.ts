@@ -21,13 +21,13 @@ import { FormularioCliente } from './formulario-cliente';
     <h-espera [de]="lista" />
     @if (lista.datos(); as p) {
       @if (p.elementos.length) {
-        <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de clientes">
+        <div class="tabla" tabindex="0" role="region" aria-label="Lista de clientes">
           <table>
             <thead><tr><th>Nombre</th><th>NIF</th><th class="solo-ancho">Domicilio</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
             <tbody>
               @for (c of p.elementos; track c.id) {
                 <tr>
-                  <td>{{ c.nombre }}</td>
+                  <td class="nombre">{{ c.nombre }}</td>
                   <td class="num">{{ c.nif }}</td>
                   <td class="solo-ancho">{{ c.domicilio }}, {{ c.codigoPostal }} {{ c.municipio }}</td>
                   @if (sesion.escribe()) {
@@ -40,7 +40,7 @@ import { FormularioCliente } from './formulario-cliente';
         </div>
         <h-paginador [(pagina)]="pagina" [paginas]="p.paginas" />
       } @else {
-        <div class="papel vacio">
+        <div class="vacio">
           <h2>{{ texto() ? 'Ningún cliente coincide' : 'Todavía no hay clientes' }}</h2>
           <p>{{ texto() ? 'Prueba con parte del nombre o del NIF.' : 'Los necesitas para hacer facturas completas.' }}</p>
         </div>
@@ -53,7 +53,7 @@ import { FormularioCliente } from './formulario-cliente';
       }
     </h-dialogo>
   `,
-  styles: `.explica { margin-bottom: 1rem; } .filtros h-campo { flex: 0 1 22rem; }`,
+  styles: `.explica { margin-bottom: 1rem; } .filtros h-campo { flex: 0 1 22rem; } .nombre { font-weight: 600; }`,
 })
 export class Clientes {
   protected readonly sesion = inject(Sesion);

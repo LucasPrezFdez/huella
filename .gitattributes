@@ -10,6 +10,7 @@ m0/aeat/esquemas/** -text
 m0/aeat/ejemplos/** -text
 
 *.png binary
+*.woff2 binary
 *.jpg binary
 *.pdf binary
 *.jar binary

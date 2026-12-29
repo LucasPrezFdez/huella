@@ -34,7 +34,7 @@ export function leer<T>(peticion: () => string | HttpResourceRequest | undefined
   selector: 'h-espera',
   template: `
     @if (de().error()) {
-      <div class="papel vacio" role="alert">
+      <div class="vacio" role="alert">
         <h2>No se han podido cargar los datos</h2>
         <p>{{ mensaje() }}</p>
         <button type="button" class="boton" (click)="de().repetir()">Volver a intentarlo</button>

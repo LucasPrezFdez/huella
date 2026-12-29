@@ -13,9 +13,11 @@ let siguiente = 0;
     </dialog>
   `,
   styles: `
-    dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.5rem; border: 1px solid var(--raya); border-radius: 14px; background: var(--papel); color: var(--tinta); box-shadow: var(--sombra); }
-    dialog::backdrop { background: rgb(10 20 25 / 55%); }
-    h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+    dialog { width: min(35rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: clamp(1.25rem, 4vw, 2rem); border: 0; border-top: 8px solid var(--calco); background: var(--fondo); color: var(--tinta); box-shadow: var(--sombra); }
+    dialog[open] { animation: subir 0.16s ease-out; }
+    dialog::backdrop { background: rgb(10 14 36 / 62%); }
+    @keyframes subir { from { opacity: 0; translate: 0 0.75rem; } }
+    h2 { font-size: 1.5rem; line-height: 1.15; font-stretch: 116%; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 1.25rem; overflow-wrap: anywhere; }
     .nota { margin-bottom: 1rem; }
   `,
 })

@@ -41,7 +41,7 @@ import { CobrosFactura } from './cobros-de-factura';
       </div>
 
       <div class="columnas">
-        <article class="papel hoja" aria-label="La factura">
+        <article class="hoja {{ f.estado }}" aria-label="La factura">
           <header>
             <div>
               <h2>{{ nombreFactura[f.tipo] }}</h2>
@@ -97,6 +97,7 @@ import { CobrosFactura } from './cobros-de-factura';
               </tbody>
             </table>
           </div>
+          @if (f.estado === 'ANULADA') { <p class="sello ancha" aria-hidden="true">Anulada</p> }
           <dl class="totales num">
             @for (d of f.totales.desgloses; track d.tipoIva) {
               <dt>Base al {{ porcentaje(d.tipoIva) }}</dt><dd>{{ euros(d.base) }}</dd>
@@ -111,14 +112,14 @@ import { CobrosFactura } from './cobros-de-factura';
         </article>
 
         @if (f.numero) {
-          <aside class="pila" aria-label="Cobro y registros">
+          <aside aria-label="Cobro y registros">
             @if (f.estado === 'EMITIDA' && !f.rectifica && !f.serie.startsWith('PRU')) { <h-cobros-de-factura [facturaId]="f.id" /> }
-            @if (f.estado === 'EMITIDA' && f.rectifica; as r) { <p class="papel seccion">No se cobra aparte: ajusta lo pendiente de <a [routerLink]="['..', r.id]">{{ r.numero }}</a>.</p> }
-            <section class="papel seccion">
+            @if (f.estado === 'EMITIDA' && f.rectifica; as r) { <p class="copia SALDADA picado">No se cobra aparte: ajusta lo pendiente de <a [routerLink]="['..', r.id]">{{ r.numero }}</a>.</p> }
+            <section class="copia picado ALTA">
               <h2 id="sus-registros">Su huella</h2>
               @for (r of registros.datos()?.elementos; track r.id) {
                 <div class="registro">
-                  <h-dibujo-huella [huella]="r.huella" [lado]="4.5" />
+                  <h-dibujo-huella [huella]="r.huella" />
                   <div>
                     <p><strong>Registro {{ r.posicion }}</strong> <span class="etiqueta {{ r.tipo }}">{{ r.tipo === 'ALTA' ? 'Alta' : 'Anulación' }}</span></p>
                     <p class="suave chico num">{{ momento(r.generado) }}</p>
@@ -129,8 +130,8 @@ import { CobrosFactura } from './cobros-de-factura';
               } @empty {
                 <p class="suave">Cargando…</p>
               }
+              <p class="chico qr">El QR del PDF lleva a la página de cotejo de la AEAT, que no encontrará esta factura: huella no envía registros.</p>
             </section>
-            <p class="nota chico">El QR del PDF lleva a la página de cotejo de la AEAT, que no encontrará esta factura: huella no envía registros.</p>
           </aside>
         }
       </div>
@@ -188,26 +189,44 @@ import { CobrosFactura } from './cobros-de-factura';
   `,
   styles: `
     .volver { margin-bottom: 0.75rem; }
-    h1 .etiqueta { vertical-align: middle; letter-spacing: 0; }
-    .columnas { display: grid; gap: 1.25rem; align-items: start; }
-    .hoja { padding: clamp(1rem, 3vw, 2.25rem); box-shadow: var(--sombra); min-width: 0; }
+    h1 .etiqueta { vertical-align: middle; }
+    .columnas { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+
+    /* La hoja, y su talón al otro lado de la línea de puntos */
+    .hoja { position: relative; padding: clamp(1.125rem, 3vw, 2.5rem); border: 1px solid var(--borde); min-width: 0; }
+    .hoja.BORRADOR, .hoja.DESCARTADA { border-style: dashed; }
     .hoja > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--tinta); }
-    .hoja h2 { font-size: 1.375rem; }
-    .partes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; margin: 1.25rem 0; overflow-wrap: anywhere; }
-    h3 { font-size: 0.8125rem; font-weight: 550; color: var(--suave); margin-bottom: 0.2rem; }
-    .nexo { margin-bottom: 1rem; }
-    .hoja .tabla { margin-inline: -0.75rem; }
-    .hoja th, .hoja td { padding-inline: 0.75rem; }
+    .hoja h2 { font-size: 1.625rem; font-stretch: 116%; font-weight: 700; letter-spacing: -0.02em; }
+    .partes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; margin: 1.5rem 0 2rem; overflow-wrap: anywhere; }
+    h3 { font-size: 0.875rem; font-weight: 600; font-stretch: 88%; color: var(--suave); margin-bottom: 0.2rem; }
+    .nexo { margin-bottom: 1.25rem; }
+    .hoja th:first-child, .hoja td:first-child { padding-left: 0; }
+    .hoja th:last-child, .hoja td:last-child { padding-right: 0; }
     .descripcion { min-width: 9rem; overflow-wrap: anywhere; }
-    .totales { display: grid; grid-template-columns: max-content max-content; justify-content: end; gap: 0.35rem 1.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--raya); text-align: right; }
+    .totales { display: grid; grid-template-columns: max-content max-content; justify-content: end; gap: 0.35rem 1.75rem; margin-top: 1.5rem; text-align: right; }
     .totales dt { color: var(--suave); }
-    .totales .total { font-size: 1.25rem; font-weight: 700; color: var(--tinta); }
-    .registro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 1rem; align-items: center; }
-    .registro + .registro { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--raya); }
-    .registro > p { grid-column: 1 / -1; }
+    .totales .total { font-size: 1.5rem; line-height: 1.3; font-weight: 700; font-stretch: 108%; color: var(--tinta); }
+    .sello { position: absolute; margin: 2.25rem 0 0 2rem; padding: 0.1em 0.35em; border: 5px solid; color: var(--error); font-size: clamp(1.5rem, 4vw, 2.75rem); line-height: 1.15; rotate: -8deg; pointer-events: none; }
+
+    aside { display: grid; }
+    aside h2 { margin-bottom: 0.875rem; }
+    .registro h-dibujo-huella { width: 11.5rem; margin-bottom: 1.25rem; }
+    .registro:has(+ .registro) h-dibujo-huella, .registro + .registro h-dibujo-huella { width: 7rem; }
+    .registro + .registro { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); }
+    /* Las 64 cifras, en cuatro renglones de 16 */
+    .registro .codigo { width: 16ch; margin: 0.75rem 0; font-size: 1.25rem; line-height: 1.3; }
+    .qr { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
     .explica { margin: 0.9rem 0 1.25rem; }
     h-dialogo .nota { margin-bottom: 1rem; }
-    @media (min-width: 80rem) { .columnas:has(aside) { grid-template-columns: minmax(0, 1fr) 19rem; } }
+    @media (max-width: 40rem) { .sello { position: static; width: fit-content; margin: 2rem auto; } }
+    @media (max-width: 71.99rem) { aside { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); } .columnas:has(aside) .hoja { border-bottom: 0; } }
+    @media (min-width: 72rem) {
+      .columnas:has(aside) { grid-template-columns: minmax(0, 1fr) 19rem; }
+      .columnas:has(aside) .hoja { border-right: 0; }
+      aside { position: relative; display: flex; flex-direction: column; }
+      aside > section { flex: 1; }
+      aside::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 -4px; width: 8px; background: var(--puntos) 0 0 / 8px 10px repeat-y; }
+    }
   `,
 })
 export class VerFactura {

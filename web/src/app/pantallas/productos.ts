@@ -22,13 +22,13 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
     <h-espera [de]="lista" />
     @if (lista.datos(); as p) {
       @if (p.elementos.length) {
-        <div class="papel tabla" tabindex="0" role="region" aria-label="Lista de productos">
+        <div class="tabla" tabindex="0" role="region" aria-label="Lista de productos">
           <table>
             <thead><tr><th>Nombre</th><th class="derecha">Precio sin IVA</th><th class="solo-ancho">IVA</th>@if (sesion.escribe()) { <th><span class="solo-lector">Acciones</span></th> }</tr></thead>
             <tbody>
               @for (p of p.elementos; track p.id) {
                 <tr>
-                  <td>{{ p.nombre }}<span class="solo-movil suave chico">{{ nombreIva(p.claseIva) }}</span></td>
+                  <td><strong>{{ p.nombre }}</strong><span class="solo-movil suave chico">{{ nombreIva(p.claseIva) }}</span></td>
                   <td class="derecha num">{{ conDosDecimales(p.precio) }}</td>
                   <td class="solo-ancho">{{ nombreIva(p.claseIva) }}</td>
                   @if (sesion.escribe()) {
@@ -41,7 +41,7 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
         </div>
         <h-paginador [(pagina)]="pagina" [paginas]="p.paginas" />
       } @else {
-        <div class="papel vacio">
+        <div class="vacio">
           <h2>{{ texto() ? 'Ningún producto coincide' : 'Todavía no hay productos' }}</h2>
           <p>{{ texto() ? 'Prueba con parte del nombre.' : 'Guarda lo que vendes a menudo y rellena una línea de factura con solo escribir su nombre.' }}</p>
         </div>
@@ -59,7 +59,7 @@ import { ClaseIva, NOMBRE_IVA, Pagina, Producto, TipoIva } from '../comun/tipos'
       </form>
     </h-dialogo>
   `,
-  styles: `.filtros h-campo { flex: 0 1 22rem; }`,
+  styles: `.filtros h-campo { flex: 0 1 22rem; } strong { font-weight: 600; }`,
 })
 export class Productos {
   protected readonly sesion = inject(Sesion);
